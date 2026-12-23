@@ -780,7 +780,10 @@
               <p class="promo-tagline">Layanan darurat satu pintu: <strong>Lapor → Dicek → Dibantu → Bukti Foto → Anda Konfirmasi.</strong></p>
             </div>
           </div>
-          <button type="button" class="btn btn-secondary btn-sm" id="btn-promo-toggle">${state.promoCollapsed ? 'Tampilkan' : 'Sembunyikan'}</button>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="promo-live-pill"><i class="promo-live-dot"></i> Simulasi Live</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-promo-toggle">${state.promoCollapsed ? 'Tampilkan' : 'Sembunyikan'}</button>
+          </div>
         </div>
         ${state.promoCollapsed ? '' : `
           <div class="promo-body">
@@ -789,15 +792,33 @@
             </div>
             <div class="promo-stage">
               <div class="promo-flow-wrap">
+                <svg viewBox="0 0 420 86" class="promo-scene-svg" role="img" aria-label="Animasi alur sinyal bantuan ResiliGov">
+                  <line x1="60" y1="42" x2="360" y2="42" stroke="rgba(255,255,255,0.16)" stroke-width="4" stroke-linecap="round"></line>
+                  <line x1="60" y1="42" x2="360" y2="42" stroke="#f09e86" stroke-width="3" stroke-linecap="round" class="promo-route-dash"></line>
+                  <circle cx="60" cy="42" r="10" fill="none" stroke="#e5534b" stroke-width="2.5" class="promo-radar-ring"></circle>
+                  <circle cx="60" cy="42" r="10" fill="none" stroke="#f09e86" stroke-width="2" class="promo-radar-ring r2"></circle>
+                  <circle cx="60" cy="42" r="8" fill="#e5534b" stroke="#fff" stroke-width="2"></circle>
+                  <circle cx="160" cy="42" r="7" fill="#c97556" stroke="#fff" stroke-width="2"></circle>
+                  <circle cx="260" cy="42" r="7" fill="#f59e0b" stroke="#fff" stroke-width="2"></circle>
+                  <circle cx="360" cy="42" r="8" fill="#10b981" stroke="#fff" stroke-width="2"></circle>
+                  <g class="promo-orb">
+                    <circle cx="60" cy="42" r="11" fill="rgba(240,158,134,0.35)"></circle>
+                    <circle cx="60" cy="42" r="5" fill="#fff"></circle>
+                  </g>
+                  <text x="60" y="72" text-anchor="middle" fill="#faf2ec" font-size="10" font-weight="700">Warga</text>
+                  <text x="160" y="72" text-anchor="middle" fill="#faf2ec" font-size="10" font-weight="700">Kelurahan</text>
+                  <text x="260" y="72" text-anchor="middle" fill="#faf2ec" font-size="10" font-weight="700">BPBD</text>
+                  <text x="360" y="72" text-anchor="middle" fill="#a7f3d0" font-size="10" font-weight="700">Selesai</text>
+                </svg>
                 <div class="promo-progress-track"><span class="promo-progress-fill" id="promo-progress-fill" style="width:${pct}%"></span></div>
                 <div class="promo-flow">${nodes}</div>
-                <small style="color:var(--text-muted);font-size:11.5px;text-align:center" id="promo-step-caption">Simulasi alur otomatis — arahkan kursor untuk menjeda.</small>
+                <small style="color:var(--text-muted);font-size:11px;text-align:center">Berganti otomatis tiap langkah — arahkan kursor untuk menjeda.</small>
               </div>
-              <div class="promo-demo-box">
+              <div class="promo-demo-box" id="promo-demo-box">
                 <div>
-                  <span class="badge" style="background:rgba(201,117,86,0.28);color:#fbd3c5;border-color:rgba(201,117,86,0.5);margin-bottom:6px">${esc(c.badge)}</span>
-                  <strong>${esc(c.title)}</strong>
-                  <p>${esc(c.desc)}</p>
+                  <span class="badge" id="promo-case-badge" style="background:rgba(201,117,86,0.28);color:#fbd3c5;border-color:rgba(201,117,86,0.5);margin-bottom:6px">${esc(c.badge)}</span>
+                  <strong id="promo-case-title">${esc(c.title)}</strong>
+                  <p id="promo-case-desc">${esc(c.desc)}</p>
                 </div>
                 <button type="button" class="btn btn-primary btn-sm" id="btn-try-promo" style="width:100%">Coba Ajukan Contoh Ini →</button>
               </div>
@@ -806,7 +827,7 @@
       </section>`;
   }
 
-  function updatePromoStepDom() {
+  function updatePromoStepDom(caseChanged = false) {
     const card = document.getElementById('resili-promo-card');
     if (!card || state.promoCollapsed) return;
     const fill = document.getElementById('promo-progress-fill');
@@ -818,6 +839,22 @@
       const circle = el.querySelector('span');
       if (circle) circle.textContent = i < state.promoStep ? '✓' : String(i + 1);
     });
+    if (caseChanged) {
+      const c = PROMO_CASES[state.promoIndex] || PROMO_CASES[0];
+      card.querySelectorAll('[data-promo-idx]').forEach((b) => {
+        const active = Number(b.getAttribute('data-promo-idx')) === state.promoIndex;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+      const bEl = document.getElementById('promo-case-badge');
+      const tEl = document.getElementById('promo-case-title');
+      const dEl = document.getElementById('promo-case-desc');
+      const box = document.getElementById('promo-demo-box');
+      if (bEl) bEl.textContent = c.badge;
+      if (tEl) tEl.textContent = c.title;
+      if (dEl) dEl.textContent = c.desc;
+      if (box) { box.classList.remove('promo-swap'); void box.offsetWidth; box.classList.add('promo-swap'); }
+    }
   }
 
   let promoTimer = null;
@@ -827,9 +864,15 @@
     if (prefersReduce) return;
     promoTimer = setInterval(() => {
       if (state.view !== 'dashboard' || state.promoCollapsed || state.promoPaused) return;
-      state.promoStep = (state.promoStep + 1) % PROMO_FLOW_LABELS.length;
-      updatePromoStepDom();
-    }, 1800);
+      if (state.promoStep >= PROMO_FLOW_LABELS.length - 1) {
+        state.promoStep = 0;
+        state.promoIndex = (state.promoIndex + 1) % PROMO_CASES.length;
+        updatePromoStepDom(true);
+      } else {
+        state.promoStep += 1;
+        updatePromoStepDom(false);
+      }
+    }, 1350);
   }
 
   function renderDashboard() {

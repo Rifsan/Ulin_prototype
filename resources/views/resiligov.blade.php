@@ -6,7 +6,7 @@
   <meta name="description" content="ResiliGov — Siaga Saat Dibutuhkan. Pusat Kendali Layanan Darurat Publik (AXIS 2026 Kategori B)">
   <title>ResiliGov — Siaga Saat Dibutuhkan.</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link rel="stylesheet" href="/css/resiligov.css">
+  <link rel="stylesheet" href="/css/resiligov.css?v={{ filemtime(public_path('css/resiligov.css')) }}">
 </head>
 <body>
   <a href="#main-region" class="skip-link">Lewati ke konten utama</a>
@@ -240,6 +240,6 @@
     </div>
   </div>
 
-  <script src="/js/resiligov.js" defer></script>
+  <script src="/js/resiligov.js?v={{ filemtime(public_path('js/resiligov.js')) }}" defer></script>
 </body>
 </html>

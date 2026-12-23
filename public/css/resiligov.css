@@ -858,3 +858,82 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .promo-pulse-badge::after { animation: none; }
 }
+
+
+/* ============================================================
+   Vivid Continuous SVG/CSS Animation inside ResiliGov Profile
+   ============================================================ */
+.promo-live-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: var(--radius-full);
+  background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.35);
+  color: var(--success); font-size: 11px; font-weight: 800;
+}
+.promo-live-dot {
+  width: 8px; height: 8px; border-radius: 50%; background: var(--success);
+  animation: rg-live-blink 1.1s ease-in-out infinite;
+}
+@keyframes rg-live-blink {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.45); opacity: 0.45; }
+}
+
+.promo-scene-svg {
+  display: block; width: 100%; height: 86px; border-radius: var(--radius-sm);
+  background: linear-gradient(120deg, #2b2026 0%, #3e3037 58%, #5e3836 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.promo-radar-ring {
+  transform-box: fill-box; transform-origin: center;
+  animation: rg-radar 2.2s ease-out infinite;
+}
+.promo-radar-ring.r2 { animation-delay: 1.1s; }
+@keyframes rg-radar {
+  0% { transform: scale(0.5); opacity: 0.9; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+.promo-route-dash {
+  stroke-dasharray: 8 7;
+  animation: rg-dash-flow 1.1s linear infinite;
+}
+@keyframes rg-dash-flow {
+  from { stroke-dashoffset: 30; }
+  to { stroke-dashoffset: 0; }
+}
+.promo-orb {
+  animation: rg-orb-slide 3.6s ease-in-out infinite;
+}
+@keyframes rg-orb-slide {
+  0% { transform: translateX(0px); }
+  50% { transform: translateX(300px); }
+  100% { transform: translateX(0px); }
+}
+
+.promo-progress-fill {
+  background: linear-gradient(90deg, var(--plum-800), var(--terra-500), #f09e86, var(--terra-500));
+  background-size: 220% 100%;
+  animation: rg-bar-shine 2.2s linear infinite;
+}
+@keyframes rg-bar-shine {
+  from { background-position: 220% 0; }
+  to { background-position: 0% 0; }
+}
+.promo-node.now span {
+  animation: rg-node-bob 1.2s ease-in-out infinite;
+}
+@keyframes rg-node-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+.promo-swap {
+  animation: rg-card-swap 300ms ease;
+}
+@keyframes rg-card-swap {
+  from { opacity: 0.25; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .promo-live-dot, .promo-radar-ring, .promo-route-dash, .promo-orb, .promo-progress-fill, .promo-node.now span {
+    animation: none;
+  }
+}
