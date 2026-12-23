@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AdminController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ChatController;
 use App\Http\Controllers\Api\EmergencyRequestController;
+use App\Http\Controllers\Api\ExportController;
 use App\Http\Controllers\Api\ResourceController;
 use App\Http\Controllers\Api\SystemController;
 use Illuminate\Support\Facades\Route;
@@ -38,3 +39,7 @@ Route::post('/requests/{id}/transition', [EmergencyRequestController::class, 'tr
 
 Route::get('/resources', [ResourceController::class, 'index']);
 Route::patch('/resources/{id}', [ResourceController::class, 'update']);
+
+// Ekspor CSV Resmi (utf-8 BOM)
+Route::get('/export/requests.csv', [ExportController::class, 'requestsCsv']);
+Route::get('/export/audit.csv', [ExportController::class, 'auditCsv']);

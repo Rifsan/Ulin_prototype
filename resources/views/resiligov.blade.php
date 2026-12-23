@@ -49,6 +49,9 @@
               <option value="admin">Admin</option>
             </select>
           </label>
+          <button type="button" id="btn-open-guide" class="util-btn" title="Lihat tutorial singkat">
+            <span>? Panduan</span>
+          </button>
           <button type="button" id="btn-theme-toggle" class="util-btn" aria-label="Ganti mode gelap atau terang">
             <svg id="theme-icon-moon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
             <svg id="theme-icon-sun" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
@@ -136,6 +139,13 @@
               <p id="banner-sub" class="banner-sub">Ringkasan operasional layanan darurat publik.</p>
             </div>
             <div class="banner-right">
+              <div class="notif-wrap">
+                <button type="button" id="btn-notif-bell" class="notif-btn" aria-label="Notifikasi SLA dan stok" aria-expanded="false">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                  <span id="notif-count" class="notif-badge" hidden>0</span>
+                </button>
+                <div id="notif-panel" class="notif-panel" hidden></div>
+              </div>
               <span id="conn-pill" class="conn-pill api">API Laravel</span>
               <span class="banner-pill" id="banner-role-pill">Warga / Pemohon</span>
             </div>
@@ -158,7 +168,10 @@
               <div class="drawer-code" id="drawer-code">RGV-2026-000</div>
               <h2 id="drawer-title" class="drawer-title">Detail Tiket</h2>
             </div>
-            <button type="button" class="icon-close-btn" id="btn-close-drawer" aria-label="Tutup detail tiket">✕</button>
+            <div style="display:flex;gap:8px;align-items:center">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-print-ticket" title="Cetak atau Simpan PDF Berita Acara">Cetak / PDF</button>
+              <button type="button" class="icon-close-btn" id="btn-close-drawer" aria-label="Tutup detail tiket">✕</button>
+            </div>
           </div>
           <div id="drawer-body" class="drawer-body"></div>
         </div>
@@ -189,6 +202,34 @@
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
           <span>Asisten</span>
         </button>
+      </div>
+
+      <!-- Post-Login Interactive Onboarding Tutorial Modal -->
+      <div id="onboarding-modal" class="onboard-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="onboard-title">
+        <div class="onboard-card">
+          <div class="onboard-head">
+            <div>
+              <span class="onboard-kicker" id="onboard-step-label">Langkah 1 dari 4</span>
+              <h2 id="onboard-title" class="onboard-title">Selamat Datang di ResiliGov!</h2>
+            </div>
+            <button type="button" class="icon-close-btn" id="btn-onboard-close" aria-label="Tutup panduan">✕</button>
+          </div>
+          <div class="onboard-body">
+            <div class="onboard-steps" id="onboard-dots" aria-hidden="true"></div>
+            <div id="onboard-content"></div>
+          </div>
+          <div class="onboard-footer">
+            <label class="onboard-check">
+              <input type="checkbox" id="onboard-dont-show">
+              Jangan tampilkan otomatis lagi
+            </label>
+            <div class="onboard-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-onboard-skip">Lewati</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-onboard-prev">Sebelumnya</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-onboard-next">Lanjut →</button>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div id="toast-container" class="toast-container" role="status" aria-live="polite" aria-atomic="true"></div>

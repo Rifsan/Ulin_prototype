@@ -99,6 +99,7 @@
     auditStatus: 'ALL',
     selectedTicketId: null,
     pendingEvidenceUrl: '',
+    onboardingStep: 0,
     submit: { category: 'LOGISTIK', disasterType: 'Banjir', severity: 'tinggi', affectedCount: 10, vulnerableGroups: [], district: DISTRICTS[0].name },
     chatMessages: [{ who: 'bot', text: 'Halo! Saya Asisten Siaga ResiliGov.\nTanyakan kode tiket (mis. RGV-2026-002), stok posko, atau kondisi darurat.', source: 'ResiliGov Live Data Engine', actions: [] }],
   };
@@ -248,6 +249,138 @@
       document.getElementById('banner-title').textContent = state.view === 'settings' && state.settingsTab === 'admin' ? 'Admin Panel' : info.title;
       document.getElementById('banner-sub').textContent = state.view === 'settings' && state.settingsTab === 'admin' ? 'Kelola akun pengguna, peran sistem, dan pemantauan layanan.' : info.sub;
     }
+    renderNotifications();
+  }
+
+  function renderNotifications() {
+    const badge = document.getElementById('notif-count');
+    const panel = document.getElementById('notif-panel');
+    if (!badge || !panel) return;
+    const alerts = [];
+    state.requests.forEach((r) => {
+      if (r.sla?.overdue) alerts.push({ type: 'ticket', id: r.id, title: `Lewat SLA: ${r.id}`, sub: `${r.district} · ${r.sla.label}` });
+      else if (r.urgency?.level === 'KRITIS' && r.status !== 'SELESAI' && r.status !== 'DITOLAK') {
+        alerts.push({ type: 'ticket', id: r.id, title: `Kritis Aktif: ${r.id}`, sub: `${r.district} · Skor ${r.urgency.score}/100` });
+      }
+    });
+    state.resources.forEach((res) => {
+      const pct = Math.round((res.stock / Math.max(1, res.capacity)) * 100);
+      if (pct <= 30) alerts.push({ type: 'stock', title: `Stok Menipis: ${res.name}`, sub: `Sisa ${res.stock} ${res.unit} (${pct}%)` });
+    });
+    badge.textContent = String(alerts.length);
+    badge.hidden = alerts.length === 0;
+    panel.innerHTML = `<div class="notif-head">Peringatan SLA &amp; Stok (${alerts.length})</div>`
+      + (alerts.length
+        ? alerts.slice(0, 8).map((a) => `<button type="button" class="notif-item" ${a.type === 'ticket' ? `data-notif-ticket="${esc(a.id)}"` : 'data-notif-stock="1"'}><strong>${esc(a.title)}</strong><small>${esc(a.sub)}</small></button>`).join('')
+        : '<div style="padding:14px;font-size:12.5px;color:var(--text-muted)">Semua SLA dan stok posko aman.</div>');
+    panel.querySelectorAll('[data-notif-ticket]').forEach((b) => b.addEventListener('click', () => {
+      panel.hidden = true;
+      document.getElementById('btn-notif-bell').setAttribute('aria-expanded', 'false');
+      openTicket(b.getAttribute('data-notif-ticket'));
+    }));
+    panel.querySelectorAll('[data-notif-stock]').forEach((b) => b.addEventListener('click', () => {
+      panel.hidden = true;
+      document.getElementById('btn-notif-bell').setAttribute('aria-expanded', 'false');
+      navigate('execution');
+    }));
+  }
+
+  function getOnboardingSteps() {
+    const displayName = state.user?.name || roleObj(state.role).label;
+    return [
+      {
+        title: `Selamat Datang, ${displayName}!`,
+        html: `
+          <p style="margin:0;font-size:13.5px;color:var(--text-secondary)">Ini panduan singkat (30 detik) cara menggunakan <strong>ResiliGov</strong> sesuai peran Anda: <strong>${esc(roleObj(state.role).label)}</strong>.</p>
+          <div class="onboard-visual-box">
+            <ul class="onboard-list">
+              <li><span class="onboard-num">1</span><span>Gunakan <strong>sidebar gelap di kiri</strong> untuk pindah antara Dashboard, Pengajuan, Persetujuan, Peta Respons, Tindak Lanjut, Pelacakan, dan Audit Trail.</span></li>
+              <li><span class="onboard-num">2</span><span>Butuh ganti peran demo, mode gelap/terang, atau pratinjau HP/tablet? Semuanya ada di <strong>bar atas</strong>.</span></li>
+            </ul>
+          </div>`,
+      },
+      {
+        title: 'Cara Membuat Kartu / Tiket Darurat',
+        html: `
+          <div class="onboard-visual-box">
+            <ul class="onboard-list">
+              <li><span class="onboard-num">1</span><span>Klik menu <strong>Pengajuan</strong> di sidebar kiri.</span></li>
+              <li><span class="onboard-num">2</span><span>Pilih <strong>Kategori</strong>, <strong>Tingkat Keparahan</strong>, <strong>Jumlah Jiwa</strong>, &amp; kelompok rentan — sistem otomatis menghitung <strong>Skor Urgensi &amp; Target SLA</strong> di panel kanan.</span></li>
+              <li><span class="onboard-num">3</span><span>Isi judul, kontak, alamat &amp; kronologi, lalu klik <strong>Kirim Permohonan</strong>. Anda langsung mendapat <strong>kartu tiket unik</strong> (mis. <code>RGV-2026-008</code>).</span></li>
+            </ul>
+            <div><button type="button" class="btn btn-primary btn-sm" id="onboard-go-submit">Buka Form Pengajuan Sekarang →</button></div>
+          </div>`,
+      },
+      {
+        title: 'Proses, Bukti & Ekspor Laporan',
+        html: `
+          <div class="onboard-visual-box">
+            <ul class="onboard-list">
+              <li><span class="onboard-num">1</span><span>Klik <strong>kartu tiket mana saja</strong> untuk membuka panel detail, memverifikasi L1/L2, mengunggah foto bukti lapangan, atau mengonfirmasi selesai.</span></li>
+              <li><span class="onboard-num">2</span><span>Di dalam detail tiket, klik <strong>Cetak / PDF</strong> untuk mencetak berita acara resmi.</span></li>
+              <li><span class="onboard-num">3</span><span>Di <strong>Pelacakan</strong> dan <strong>Audit Trail</strong>, tersedia tombol <strong>Export CSV</strong> dan <strong>lonceng notifikasi SLA</strong> di kanan atas banner.</span></li>
+            </ul>
+          </div>`,
+      },
+      {
+        title: 'Ada Chatbox Asisten Siaga!',
+        html: `
+          <p style="margin:0;font-size:13.5px;color:var(--text-secondary)">Perhatikan tombol <strong>Asisten</strong> yang menyala di sudut <strong>kanan bawah</strong> layar Anda!</p>
+          <div class="onboard-visual-box">
+            <ul class="onboard-list">
+              <li><span class="onboard-num">?</span><span>Ketik <code>Cek tiket RGV-2026-002</code> untuk melacak status instan.</span></li>
+              <li><span class="onboard-num">!</span><span>Tanya <em>"Apa yang paling kritis sekarang?"</em> atau <em>"Bagaimana stok masker?"</em>.</span></li>
+              <li><span class="onboard-num">+</span><span>Ceritakan kejadian darurat untuk mendapat rekomendasi kategori &amp; saran keselamatan cepat (mendukung AI <strong>9Router</strong>).</span></li>
+            </ul>
+            <div><button type="button" class="btn btn-primary btn-sm" id="onboard-open-chat">Buka Chatbox Sekarang →</button></div>
+          </div>`,
+      },
+    ];
+  }
+
+  function renderOnboarding() {
+    const steps = getOnboardingSteps();
+    const idx = Math.max(0, Math.min(steps.length - 1, state.onboardingStep));
+    const step = steps[idx];
+    document.getElementById('onboard-step-label').textContent = `Langkah ${idx + 1} dari ${steps.length}`;
+    document.getElementById('onboard-title').textContent = step.title;
+    document.getElementById('onboard-content').innerHTML = step.html;
+    document.getElementById('onboard-dots').innerHTML = steps.map((_, i) => `<span class="onboard-step-dot ${i < idx ? 'done' : i === idx ? 'active' : ''}"></span>`).join('');
+    document.getElementById('btn-onboard-prev').hidden = idx === 0;
+    document.getElementById('btn-onboard-next').textContent = idx === steps.length - 1 ? 'Selesai & Mulai' : 'Lanjut →';
+    document.getElementById('btn-open-chat').classList.toggle('spotlight', idx === steps.length - 1);
+
+    const goSub = document.getElementById('onboard-go-submit');
+    if (goSub) goSub.addEventListener('click', () => { closeOnboarding(); navigate('submit'); });
+    const goChat = document.getElementById('onboard-open-chat');
+    if (goChat) goChat.addEventListener('click', () => {
+      closeOnboarding();
+      document.getElementById('chat-panel').hidden = false;
+      document.getElementById('chat-input')?.focus();
+    });
+  }
+
+  function openOnboarding(startStep = 0) {
+    state.onboardingStep = startStep;
+    document.getElementById('onboard-dont-show').checked = loadPref('resiligov_tutorial_done', '0', ['0', '1']) === '1';
+    document.getElementById('onboarding-modal').hidden = false;
+    renderOnboarding();
+  }
+
+  function maybeOpenOnboarding() {
+    if (loadPref('resiligov_tutorial_done', '0', ['0', '1']) !== '1') {
+      openOnboarding(0);
+    }
+  }
+
+  function closeOnboarding() {
+    if (document.getElementById('onboard-dont-show').checked) {
+      savePref('resiligov_tutorial_done', '1');
+    } else {
+      savePref('resiligov_tutorial_done', '0');
+    }
+    document.getElementById('onboarding-modal').hidden = true;
+    document.getElementById('btn-open-chat').classList.remove('spotlight');
   }
 
   function closeSidebar() {
@@ -680,6 +813,10 @@
         <div class="sdg-row"><span class="sdg-chip"><strong>SDG 16</strong> Transparan</span><span class="sdg-chip"><strong>SDG 11</strong> Kota Tangguh</span><span class="sdg-chip"><strong>SDG 13</strong> Iklim</span><span class="sdg-chip"><strong>SDG 3</strong> Sehat</span></div>
       </div>
       <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+          <h2 class="card-title" style="margin:0">Daftar Permohonan (${filtered.length})</h2>
+          <a class="btn btn-secondary btn-sm" href="/api/export/requests.csv?role=${encodeURIComponent(state.role)}" download style="text-decoration:none">⬇ Export CSV</a>
+        </div>
         <div class="filter-bar" style="margin-bottom:12px">
           <input id="tr-q" class="input" type="search" placeholder="Cari kode RGV-2026-..., judul..." value="${esc(state.trackQuery)}">
           <select id="tr-status" class="select"><option value="ALL">Semua Status</option>${Object.entries(STATUS_META).map(([k, m]) => `<option value="${k}" ${state.trackStatus === k ? 'selected' : ''}>${esc(m.label)}</option>`).join('')}</select>
@@ -705,7 +842,10 @@
         <div class="filter-bar" style="margin-bottom:12px">
           <input id="au-q" class="input" type="search" placeholder="Cari kode, aksi, catatan..." value="${esc(state.auditQuery)}">
           <select id="au-status" class="select"><option value="ALL">Semua Status</option>${Object.entries(STATUS_META).map(([k, m]) => `<option value="${k}" ${state.auditStatus === k ? 'selected' : ''}>${esc(m.label)}</option>`).join('')}</select>
-          <button type="button" class="btn btn-secondary btn-sm" id="au-clear">Reset Filter</button>
+          <div style="display:flex;gap:8px">
+            <button type="button" class="btn btn-secondary btn-sm" id="au-clear">Reset Filter</button>
+            <a class="btn btn-primary btn-sm" href="/api/export/audit.csv?role=${encodeURIComponent(state.role)}" download style="text-decoration:none">⬇ Export CSV</a>
+          </div>
         </div>
         <div class="table-wrap">
           <table class="data-table">
@@ -782,6 +922,7 @@
         <div class="card">
           <h2 class="card-title">Tampilan &amp; Demo</h2>
           <div style="display:grid;gap:9px">
+            <button type="button" class="btn btn-primary btn-sm" id="set-guide-btn">? Putar Ulang Panduan Pemula</button>
             <button type="button" class="btn btn-secondary btn-sm" id="set-theme-btn">Ganti ke Mode ${state.theme === 'dark' ? 'Terang' : 'Gelap'}</button>
             <button type="button" class="btn btn-danger btn-sm" id="btn-reset-demo">Reset Data Demo Awal</button>
           </div>
@@ -896,6 +1037,7 @@
         toast(`Masuk cepat via ${provider === 'google' ? 'Google' : 'Facebook'} berhasil!`, 'success');
         state.view = 'dashboard';
         await loadAll();
+        maybeOpenOnboarding();
       } catch (err) { toast(err.message, 'error'); }
     }));
     const loginForm = document.getElementById('login-form');
@@ -908,6 +1050,7 @@
         state.view = res.user.role === 'admin' ? 'settings' : 'dashboard';
         if (res.user.role === 'admin') state.settingsTab = 'admin';
         await loadAll();
+        maybeOpenOnboarding();
       } catch (err) { toast(err.message, 'error'); }
     });
     const forgot = document.getElementById('btn-forgot-pw');
@@ -930,6 +1073,7 @@
         state.view = res.user.role === 'admin' ? 'settings' : 'dashboard';
         if (res.user.role === 'admin') state.settingsTab = 'admin';
         await loadAll();
+        maybeOpenOnboarding();
       } catch (err) { toast(err.message, 'error'); }
     });
 
@@ -1004,6 +1148,8 @@
     // Settings & Admin Panel
     const setTheme = document.getElementById('set-theme-btn');
     if (setTheme) setTheme.addEventListener('click', () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; savePref('resiligov_theme', state.theme); applyPrefs(); renderView(); });
+    const setGuide = document.getElementById('set-guide-btn');
+    if (setGuide) setGuide.addEventListener('click', () => openOnboarding(0));
     const resetBtn = document.getElementById('btn-reset-demo');
     if (resetBtn) resetBtn.addEventListener('click', async () => {
       if (!window.confirm('Reset seluruh data ke data demo awal?')) return;
@@ -1087,8 +1233,36 @@
     document.getElementById('sidebar-backdrop').addEventListener('click', closeSidebar);
     document.getElementById('btn-close-drawer').addEventListener('click', () => { document.getElementById('ticket-drawer').hidden = true; });
     document.getElementById('ticket-drawer').addEventListener('click', (e) => { if (e.target.id === 'ticket-drawer') e.target.hidden = true; });
-    document.getElementById('btn-open-chat').addEventListener('click', () => { document.getElementById('chat-panel').hidden = !document.getElementById('chat-panel').hidden; });
+    document.getElementById('btn-open-chat').addEventListener('click', () => {
+      document.getElementById('btn-open-chat').classList.remove('spotlight');
+      document.getElementById('chat-panel').hidden = !document.getElementById('chat-panel').hidden;
+    });
     document.getElementById('btn-close-chat').addEventListener('click', () => { document.getElementById('chat-panel').hidden = true; });
+    document.getElementById('btn-print-ticket').addEventListener('click', () => window.print());
+    document.getElementById('btn-open-guide').addEventListener('click', () => {
+      if (state.view === 'landing' || state.view === 'auth' || state.view === 'register') navigate('dashboard');
+      openOnboarding(0);
+    });
+    document.getElementById('btn-onboard-close').addEventListener('click', closeOnboarding);
+    document.getElementById('btn-onboard-skip').addEventListener('click', closeOnboarding);
+    document.getElementById('btn-onboard-prev').addEventListener('click', () => { state.onboardingStep = Math.max(0, state.onboardingStep - 1); renderOnboarding(); });
+    document.getElementById('btn-onboard-next').addEventListener('click', () => {
+      if (state.onboardingStep >= getOnboardingSteps().length - 1) closeOnboarding();
+      else { state.onboardingStep += 1; renderOnboarding(); }
+    });
+    document.getElementById('btn-notif-bell').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const panel = document.getElementById('notif-panel');
+      const open = panel.hidden;
+      panel.hidden = !open;
+      document.getElementById('btn-notif-bell').setAttribute('aria-expanded', String(open));
+    });
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest?.('.notif-wrap')) {
+        document.getElementById('notif-panel').hidden = true;
+        document.getElementById('btn-notif-bell').setAttribute('aria-expanded', 'false');
+      }
+    });
     document.querySelectorAll('#chat-quick [data-chat-prompt]').forEach((b) => b.addEventListener('click', () => sendChat(b.getAttribute('data-chat-prompt'))));
     document.getElementById('chat-form').addEventListener('submit', (e) => { e.preventDefault(); const inp = document.getElementById('chat-input'); sendChat(inp.value); inp.value = ''; });
     loadAll();

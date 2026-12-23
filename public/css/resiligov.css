@@ -625,3 +625,115 @@ body {
   .auth-left { padding: 28px 22px; }
   .auth-right { padding: 24px 18px; }
 }
+
+
+/* ============================================================
+   Onboarding Tutorial Modal, Chatbox Spotlight,
+   Notification Bell & Print Berita Acara (@media print)
+   ============================================================ */
+.notif-wrap { position: relative; }
+.notif-btn {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  width: 34px; height: 34px; border-radius: var(--radius-full);
+  border: 1px solid rgba(255, 255, 255, 0.24); background: rgba(255, 255, 255, 0.12);
+  color: #fff; cursor: pointer; transition: var(--transition);
+}
+.notif-btn:hover { background: rgba(255, 255, 255, 0.22); }
+.notif-badge {
+  position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px;
+  border-radius: var(--radius-full); background: #ef4444; color: #fff;
+  font-size: 10px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center;
+  border: 2px solid var(--plum-800);
+}
+.notif-panel {
+  position: absolute; right: 0; top: 42px; z-index: 65;
+  width: min(320px, calc(100vw - 32px)); max-height: 360px; overflow-y: auto;
+  border-radius: var(--radius-md); background: var(--bg-surface);
+  border: 1px solid var(--border-strong); box-shadow: var(--shadow-lg);
+  color: var(--text-primary);
+}
+.notif-head { padding: 10px 12px; font-size: 12.5px; font-weight: 800; border-bottom: 1px solid var(--border-subtle); background: var(--peach-100); }
+.notif-item {
+  display: block; width: 100%; padding: 10px 12px; text-align: left;
+  border: 0; border-bottom: 1px solid var(--border-subtle); background: transparent;
+  color: inherit; font: inherit; font-size: 12.5px; cursor: pointer;
+}
+.notif-item:hover { background: var(--bg-subtle); }
+.notif-item strong { display: block; margin-bottom: 2px; }
+.notif-item small { color: var(--text-muted); }
+
+/* Onboarding Modal */
+.onboard-backdrop {
+  position: fixed; inset: 0; z-index: 95;
+  background: rgba(20, 12, 18, 0.66); backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.onboard-card {
+  width: min(560px, 100%); max-height: calc(100vh - 36px); overflow-y: auto;
+  border-radius: var(--radius-xl); background: var(--bg-surface);
+  border: 1px solid var(--border-strong); box-shadow: var(--shadow-lg);
+  animation: rg-enter 200ms ease;
+}
+.onboard-head {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+  padding: 18px 22px; background: var(--plum-800); color: #fff;
+}
+.onboard-kicker { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--terra-400); margin-bottom: 3px; }
+.onboard-title { margin: 0; font-family: var(--font-serif); font-size: 1.4rem; font-weight: 700; }
+.onboard-body { padding: 18px 22px; display: grid; gap: 14px; }
+.onboard-steps { display: flex; gap: 7px; }
+.onboard-step-dot { height: 6px; flex: 1; border-radius: var(--radius-full); background: var(--border-subtle); transition: background 200ms ease; }
+.onboard-step-dot.active { background: var(--terra-500); }
+.onboard-step-dot.done { background: var(--success); }
+.onboard-visual-box {
+  padding: 14px 16px; border-radius: var(--radius-md);
+  background: var(--peach-100); border: 1px solid var(--peach-200);
+  display: grid; gap: 10px; font-size: 13.5px; color: var(--text-primary);
+}
+.onboard-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.onboard-list li { display: flex; gap: 10px; align-items: flex-start; }
+.onboard-num {
+  width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
+  background: var(--terra-500); color: #fff; font-size: 12px; font-weight: 800;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.onboard-footer {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 14px 22px; border-top: 1px solid var(--border-subtle); background: var(--bg-subtle);
+}
+.onboard-check { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); cursor: pointer; }
+.onboard-check input { accent-color: var(--terra-500); }
+.onboard-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+
+/* Chatbox Spotlight during Onboarding Step 4 */
+.chat-fab.spotlight {
+  z-index: 98; position: relative;
+  box-shadow: 0 0 0 6px rgba(201, 117, 86, 0.45), 0 0 0 14px rgba(201, 117, 86, 0.2), var(--shadow-lg);
+  animation: rg-spot 1.3s ease-in-out infinite;
+}
+.chat-fab.spotlight::before {
+  content: 'Tanya Asisten Siaga di sini!';
+  position: absolute; right: 0; bottom: 54px; white-space: nowrap;
+  padding: 7px 12px; border-radius: var(--radius-md);
+  background: var(--plum-800); color: #fff; font-size: 12px; font-weight: 700;
+  box-shadow: var(--shadow-md);
+}
+@keyframes rg-spot {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.07); }
+}
+
+/* Print Berita Acara (PDF via browser print) */
+@media print {
+  .utility-strip, .figma-sidebar, .mobile-topbar, .page-banner, .workspace-content,
+  .chat-widget, .toast-container, .onboard-backdrop, .icon-close-btn, #btn-print-ticket,
+  .device-stage-bar { display: none !important; }
+  body, .app-shell, .drawer-backdrop, .drawer-panel {
+    position: static !important; width: 100% !important; max-width: none !important;
+    height: auto !important; overflow: visible !important;
+    background: #fff !important; color: #000 !important; box-shadow: none !important; border: 0 !important;
+  }
+  .drawer-header { background: #fff !important; color: #000 !important; border-bottom: 2px solid #000; }
+  .drawer-code { color: #000 !important; }
+  .drawer-box { background: #fff !important; border: 1px solid #ccc !important; break-inside: avoid; }
+}
