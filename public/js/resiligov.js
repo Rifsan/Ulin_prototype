@@ -1096,7 +1096,7 @@
         <div class="card">
           <h2 class="card-title">Tampilan &amp; Demo</h2>
           <div style="display:grid;gap:9px">
-            <button type="button" class="btn btn-primary btn-sm" id="set-guide-btn">? Putar Ulang Panduan Pemula</button>
+            <button type="button" class="btn btn-primary btn-sm" id="set-guide-btn">Putar Ulang Panduan Pemula</button>
             <button type="button" class="btn btn-secondary btn-sm" id="set-theme-btn">Ganti ke Mode ${state.theme === 'dark' ? 'Terang' : 'Gelap'}</button>
             <button type="button" class="btn btn-danger btn-sm" id="btn-reset-demo">Reset Data Demo Awal</button>
           </div>
