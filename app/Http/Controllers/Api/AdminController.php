@@ -55,7 +55,7 @@ class AdminController extends Controller
             'lowStock' => $resources->filter(
                 fn ($r) => $r->capacity > 0 && $r->stock / $r->capacity <= 0.3
             )->count(),
-            'chatbotMode' => config('services.nine_router.api_key') ? '9Router AI' : 'Rule Fallback',
+            'chatbotMode' => config('services.nine_router.api_key') ? 'Aktif (API)' : 'Mode Standar',
             'dbDriver' => config('database.default'),
         ]);
     }

@@ -33,13 +33,13 @@ class ChatController extends Controller
 
         if ($raw === '') {
             return response()->json([
-                'reply' => 'Halo! Saya **Asisten Siaga ResiliGov**. Tanyakan status kode tiket (mis. `RGV-2026-002`), kondisi darurat paling kritis, stok logistik posko, atau ceritakan keluhanmu agar saya bantu arahkan ke layanan yang tepat.',
+                'reply' => 'Masukkan kode tiket (misalnya `RGV-2026-002`), tanyakan kondisi darurat paling kritis, cek stok logistik posko, atau jelaskan keluhan Anda.',
                 'actions' => [
                     ['label' => 'Ringkasan Kritis', 'prompt' => 'Apa yang paling kritis sekarang?'],
                     ['label' => 'Cek Stok Posko', 'prompt' => 'Bagaimana kondisi stok logistik?'],
                     ['label' => 'Cara Mengajukan', 'prompt' => 'Bagaimana alur persetujuan di ResiliGov?'],
                 ],
-                'source' => config('services.nine_router.api_key') ? '9Router AI Ready' : 'ResiliGov Live Data Engine',
+                'source' => config('services.nine_router.api_key') ? 'Asisten ResiliGov' : 'Data ResiliGov',
             ]);
         }
 
@@ -65,7 +65,7 @@ class ChatController extends Controller
         $context = $this->buildLiveContext($message, $role);
         $systemPrompt = implode("\n", [
             'Kamu adalah Asisten Siaga ResiliGov, pusat kendali layanan darurat publik (AXIS 2026).',
-            'Jawab dalam Bahasa Indonesia yang ringkas, jelas, empatik, dan mudah dibaca (gunakan bullet/tebal secukupnya).',
+            'Gunakan bahasa Indonesia yang lugas, jelas, tanpa basa-basi berlebihan, tanpa tanda seru berlebihan, dan tanpa emoji atau emotikon.',
             'Gunakan HANYA data live ResiliGov di bawah untuk status tiket, stok, dan SLA. Jangan mengarang kode tiket atau angka stok.',
             'Jika pengguna melaporkan kondisi darurat, beri saran keselamatan cepat + rekomendasi kategori layanan (EVAKUASI/LOGISTIK/PEMULIHAN/SURAT).',
             'Jangan pernah membocorkan nama/nomor telepon asli pelapor yang disamarkan.',
@@ -104,7 +104,7 @@ class ChatController extends Controller
             return [
                 'reply' => $reply,
                 'actions' => $this->suggestActions($message),
-                'source' => "9Router AI ({$usedModel})",
+                'source' => 'Asisten ResiliGov',
             ];
         } catch (\Throwable $e) {
             Log::warning('9Router chat error', ['error' => $e->getMessage()]);
@@ -192,13 +192,13 @@ class ChatController extends Controller
                 return [
                     'reply' => "Saya tidak menemukan tiket **{$m[0]}** di data saat ini. Pastikan kode tiket benar atau buka halaman **Lacak & Publik** untuk mencari berdasarkan wilayah.",
                     'actions' => [['label' => 'Buka Lacak & Publik', 'navigate' => 'track']],
-                    'source' => 'ResiliGov Live Data Engine',
+                    'source' => 'Data ResiliGov',
                 ];
             }
             $sla = UrgencyCalculator::getSlaInfo($item->created_at, $item->sla_hours, $item->status);
             $last = $item->auditLogs->last();
             $label = ['KRITIS' => 'Kritis', 'TINGGI' => 'Tinggi', 'SEDANG' => 'Sedang'][$item->urgency_level] ?? $item->urgency_level;
-            $reply = "Status tiket **{$item->ticket_code}** — *{$item->title}*:\n"
+            $reply = "Status tiket **{$item->ticket_code}**: *{$item->title}*\n"
                 .'• **Status:** '.(self::STATUS_LABELS[$item->status] ?? $item->status)."\n"
                 ."• **Prioritas:** {$label} (Skor {$item->urgency_score}/100 · {$sla['label']})\n"
                 ."• **Wilayah:** {$item->district}\n"
@@ -211,7 +211,7 @@ class ChatController extends Controller
                     ['label' => "Buka Detail {$item->ticket_code}", 'openTicketId' => $item->ticket_code],
                     ['label' => 'Lihat Antrean Proses', 'navigate' => 'queue'],
                 ],
-                'source' => 'ResiliGov Live Data Engine',
+                'source' => 'Data ResiliGov',
             ];
         }
 
@@ -220,7 +220,7 @@ class ChatController extends Controller
             $resources = Resource::orderBy('id')->get();
             $lines = $resources->map(function ($r) {
                 $pct = (int) round($r->stock / max(1, $r->capacity) * 100);
-                return "• **{$r->name}:** {$r->stock} {$r->unit} ({$pct}%)".($pct <= 30 ? ' ⚠️ menipis' : '');
+                return "• **{$r->name}:** {$r->stock} {$r->unit} ({$pct}%)".($pct <= 30 ? ' (menipis)' : '');
             });
             $low = $resources->filter(fn ($r) => $r->stock / max(1, $r->capacity) <= 0.3);
 
@@ -230,7 +230,7 @@ class ChatController extends Controller
                         ? "\n\nPerhatian: **".$low->pluck('name')->implode(', ').'** berada di bawah 30% kapasitas dan perlu segera di-restok oleh peran BPBD (L2).'
                         : "\n\nSeluruh stok saat ini berada pada level aman."),
                 'actions' => [['label' => 'Buka Menu Stok Posko', 'navigate' => 'inventory']],
-                'source' => 'ResiliGov Live Data Engine',
+                'source' => 'Data ResiliGov',
             ];
         }
 
@@ -255,7 +255,7 @@ class ChatController extends Controller
                     .'• **Menunggu konfirmasi warga:** '.$active->where('status', 'MENUNGGU_KONFIRMASI')->count()."\n\n"
                     ."**Prioritas teratas:**\n".($topLines->isNotEmpty() ? $topLines->implode("\n") : '• Belum ada tiket aktif.'),
                 'actions' => [['label' => 'Buka Antrean Proses', 'navigate' => 'queue']],
-                'source' => 'ResiliGov Live Data Engine',
+                'source' => 'Data ResiliGov',
             ];
         }
 
@@ -297,7 +297,7 @@ class ChatController extends Controller
             $preview = UrgencyCalculator::calculateUrgency($category, $vulnerable ? 10 : 5, $vulnerable, $severity);
 
             return [
-                'reply' => "Dari ceritamu, saya merekomendasikan pengajuan kategori **{$category}** untuk kondisi **{$disaster}**.\n"
+                'reply' => "Berdasarkan keterangan Anda, kategori yang sesuai adalah **{$category}** untuk kejadian **{$disaster}**.\n"
                     ."• **Estimasi prioritas awal:** {$preview['label']} (skor ~{$preview['score']}/100 · target SLA {$preview['slaHours']} jam)\n"
                     .($vulnerable ? '• **Kelompok rentan terdeteksi:** '.implode(', ', $vulnerable)."\n" : '')
                     ."• **Saran keselamatan cepat:** {$tips}",
@@ -305,13 +305,13 @@ class ChatController extends Controller
                     ['label' => 'Buka Form Pengajuan', 'navigate' => 'submit'],
                     ['label' => 'Cek Tiket Serupa', 'navigate' => 'track'],
                 ],
-                'source' => 'ResiliGov Triase Rule Engine',
+                'source' => 'Panduan Triase',
             ];
         }
 
         if (preg_match('/(alur|cara|proses|persetujuan|approval|privasi|aman|sdg|axis|peran|role|bukti|konfirmasi)/', $q)) {
             return [
-                'reply' => "Alur tata kelola **ResiliGov** dirancang transparan dan berlapis:\n"
+                'reply' => "Alur penanganan permohonan di **ResiliGov**:\n"
                     ."1. **Warga** mengajukan layanan (skor urgensi & SLA otomatis).\n"
                     ."2. **Operator Kelurahan (L1)** memverifikasi validitas wilayah.\n"
                     ."3. **BPBD / Dinas (L2)** mengecek stok logistik, menyetujui, & menugaskan tim.\n"
@@ -322,7 +322,7 @@ class ChatController extends Controller
                     ['label' => 'Ajukan Layanan', 'navigate' => 'submit'],
                     ['label' => 'Lihat Antrean Proses', 'navigate' => 'queue'],
                 ],
-                'source' => 'ResiliGov Governance Guide',
+                'source' => 'Panduan Layanan',
             ];
         }
 
@@ -331,13 +331,13 @@ class ChatController extends Controller
                 ."• Ketik kode tiket seperti **`RGV-2026-002`** untuk cek status.\n"
                 ."• Tanya **\"Apa yang paling kritis sekarang?\"** untuk ringkasan SLA.\n"
                 ."• Tanya **\"Bagaimana stok masker?\"** untuk memantau logistik posko.\n"
-                .'• Ceritakan kondisi daruratmu (mis. *"Banjir setinggi lutut dan ada lansia"*) untuk panduan triase cepat.',
+                .'• Jelaskan kondisi darurat Anda (misalnya *"Banjir setinggi lutut dan ada lansia"*) untuk panduan triase cepat.',
             'actions' => [
                 ['label' => 'Ringkasan Kritis', 'prompt' => 'Apa yang paling kritis sekarang?'],
                 ['label' => 'Cek Stok Posko', 'prompt' => 'Bagaimana kondisi stok logistik?'],
                 ['label' => 'Cek RGV-2026-002', 'prompt' => 'Cek tiket RGV-2026-002'],
             ],
-            'source' => 'ResiliGov Live Data Engine',
+            'source' => 'Data ResiliGov',
         ];
     }
 }

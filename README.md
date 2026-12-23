@@ -1,8 +1,8 @@
-# ResiliGov — Pusat Kendali Layanan Darurat Publik
+# ResiliGov - Sistem Layanan Darurat Publik
 
-**Kategori Studi Kasus:** Kategori B — *Organizational Management & Governance* (AXIS 2026 / GALAKSI 2026)
+**Kategori Studi Kasus:** Kategori B - *Organizational Management & Governance* (AXIS 2026 / GALAKSI 2026)
 
-Aplikasi web tata kelola layanan dan bantuan darurat publik berbasis **Laravel 13 Native (Blade + Pure CSS + Vanilla JS)** — tanpa Vue, React, atau build step tambahan.
+Aplikasi web tata kelola layanan dan bantuan darurat publik berbasis **Laravel 13 Native (Blade + Pure CSS + Vanilla JS)** tanpa Vue, React, atau build step tambahan.
 
 ## Fitur Utama
 - **UI Selaras Figma:** Beranda publik (*"Siaga Saat Dibutuhkan."*), Login & Register split-screen, Sidebar gelap `#3E3037` dengan pill aktif terracotta `#C97556`, Mode Gelap/Terang, dan Pratinjau Multi-Perangkat (Laptop, MacBook, Tablet, iPhone, Android).
@@ -10,7 +10,7 @@ Aplikasi web tata kelola layanan dan bantuan darurat publik berbasis **Laravel 1
 - **Peta Respons Interaktif, Pelacakan & Audit Trail:** Sebaran 6 kelurahan, statistik SVG (Donut, Gauge, alur 6 tahap, SDG), tabel Audit Trail lengkap, dan penyamaran privasi otomatis untuk peran publik/pimpinan.
 - **Stok Logistik Posko Atomik:** Pengecekan dan pengurangan stok bersyarat (`WHERE stock >= qty`) di dalam `DB::transaction()`.
 - **Autentikasi & Admin Panel:** Login email/username + sandi, Register akun baru, quick login demo Google/Facebook, serta Admin Panel untuk manajemen pengguna & ringkasan sistem.
-- **Asisten Siaga Hybrid (9Router AI):** Otomatis memakai API 9Router jika `NINEROUTER_API_KEY` diisi di `.env`, dan fallback mulus ke rule engine jika kosong/offline.
+- **Asisten Siaga Hybrid (9Router API):** Otomatis memakai API 9Router jika `NINEROUTER_API_KEY` diisi di `.env`, dan fallback otomatis ke rule engine jika kosong atau offline.
 
 ## Cara Menjalankan Lokal
 ```bash

@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="ResiliGov — Siaga Saat Dibutuhkan. Pusat Kendali Layanan Darurat Publik (AXIS 2026 Kategori B)">
-  <title>ResiliGov — Siaga Saat Dibutuhkan.</title>
+  <meta name="description" content="ResiliGov - Siaga Saat Dibutuhkan. Sistem Manajemen Layanan Darurat Publik.">
+  <title>ResiliGov - Siaga Saat Dibutuhkan</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/css/resiligov.css?v={{ filemtime(public_path('css/resiligov.css')) }}">
 </head>
@@ -18,7 +18,7 @@
     </div>
 
     <div id="app-shell" class="app-shell">
-      <!-- Compact Utility Bar (Demo controls for judges) -->
+      <!-- Utility Bar -->
       <div class="utility-strip" role="region" aria-label="Pengaturan demo dan perangkat">
         <div class="utility-left">
           <button type="button" class="util-link" data-view="landing">Landing</button>
@@ -64,7 +64,7 @@
       <!-- Full-bleed region for Beranda Publik (Landing), Login & Register -->
       <div id="fullbleed-region" class="fullbleed-region"></div>
 
-      <!-- Workspace Layout: Exact 8 Figma Sidebar Menu Items + Keluar -->
+      <!-- Workspace Layout -->
       <div id="workspace-layout" class="workspace-layout" hidden>
         <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
 
@@ -78,7 +78,7 @@
               </svg>
               <span class="brand-name-side">ResiliGov</span>
             </button>
-            <button type="button" class="sidebar-close-btn" id="btn-close-sidebar" aria-label="Tutup sidebar">✕</button>
+            <button type="button" class="sidebar-close-btn" id="btn-close-sidebar" aria-label="Tutup sidebar">&times;</button>
           </div>
 
           <nav class="sidebar-nav" aria-label="Menu Figma ResiliGov">
@@ -147,7 +147,7 @@
                 </button>
                 <div id="notif-panel" class="notif-panel" hidden></div>
               </div>
-              <span id="conn-pill" class="conn-pill api">API Laravel</span>
+              <span id="conn-pill" class="conn-pill api">Terhubung</span>
               <span class="banner-pill" id="banner-role-pill">Warga / Pemohon</span>
             </div>
           </header>
@@ -171,22 +171,22 @@
             </div>
             <div style="display:flex;gap:8px;align-items:center">
               <button type="button" class="btn btn-secondary btn-sm" id="btn-print-ticket" title="Cetak atau Simpan PDF Berita Acara">Cetak / PDF</button>
-              <button type="button" class="icon-close-btn" id="btn-close-drawer" aria-label="Tutup detail tiket">✕</button>
+              <button type="button" class="icon-close-btn" id="btn-close-drawer" aria-label="Tutup detail tiket">&times;</button>
             </div>
           </div>
           <div id="drawer-body" class="drawer-body"></div>
         </div>
       </div>
 
-      <!-- Floating Asisten Siaga (Hybrid 9Router AI Chatbot) -->
+      <!-- Floating Asisten Siaga -->
       <div id="chat-widget" class="chat-widget">
         <div id="chat-panel" class="chat-panel" hidden>
           <div class="chat-header">
             <div>
               <strong>Asisten Siaga</strong>
-              <span class="chat-sub" id="chat-source-label">Laravel Live Data</span>
+              <span class="chat-sub" id="chat-source-label">Data Terkini</span>
             </div>
-            <button type="button" class="icon-close-btn" id="btn-close-chat" aria-label="Tutup Asisten Siaga">✕</button>
+            <button type="button" class="icon-close-btn" id="btn-close-chat" aria-label="Tutup Asisten Siaga">&times;</button>
           </div>
           <div id="chat-messages" class="chat-messages"></div>
           <div class="chat-quick" id="chat-quick">
@@ -205,7 +205,7 @@
         </button>
       </div>
 
-      <!-- Real-Time Interactive Spotlight Coachmark Walkthrough (Non-Tech Friendly) -->
+      <!-- Panduan Interaktif -->
       <div id="tour-layer" class="tour-layer" hidden>
         <div id="tour-highlight" class="tour-highlight" aria-hidden="true"></div>
         <div id="tour-popover" class="tour-popover" role="dialog" aria-modal="false" aria-labelledby="tour-title">
@@ -214,12 +214,12 @@
               <span class="tour-kicker" id="tour-step-label">Langkah 1 dari 5</span>
               <h2 id="tour-title" class="tour-title">Klik Menu Pengajuan</h2>
             </div>
-            <button type="button" class="icon-close-btn" id="btn-tour-close" aria-label="Tutup panduan">✕</button>
+            <button type="button" class="icon-close-btn" id="btn-tour-close" aria-label="Tutup panduan">&times;</button>
           </div>
           <div class="tour-body">
             <div class="tour-dots" id="tour-dots" aria-hidden="true"></div>
             <p id="tour-desc" class="tour-desc"></p>
-            <div id="tour-cue" class="tour-cue">👉 Klik area yang menyala</div>
+            <div id="tour-cue" class="tour-cue">Klik area yang disorot</div>
             <div id="tour-helper"></div>
           </div>
           <div class="tour-footer">
@@ -229,8 +229,8 @@
             </label>
             <div class="tour-actions">
               <button type="button" class="btn btn-secondary btn-sm" id="btn-tour-skip">Lewati</button>
-              <button type="button" class="btn btn-secondary btn-sm" id="btn-tour-prev">←</button>
-              <button type="button" class="btn btn-primary btn-sm" id="btn-tour-next">Lanjut →</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-tour-prev">Kembali</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-tour-next">Lanjut</button>
             </div>
           </div>
         </div>

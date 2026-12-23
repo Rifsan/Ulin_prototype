@@ -148,7 +148,7 @@ class WorkflowService
                             return $this->error(400, 'Jelaskan mengapa bantuan/layanan belum sesuai (minimal 8 karakter).');
                         }
                         $next = 'DITUGASKAN';
-                        $label = 'Dibuka ulang oleh warga — perlu tindak lanjut';
+                        $label = 'Dibuka ulang oleh warga, perlu tindak lanjut';
                         break;
 
                     default:

@@ -219,6 +219,7 @@ body {
   background: rgba(255, 255, 255, 0.72); border: 1px solid var(--peach-200);
   color: var(--terra-600); font-size: 11px; font-weight: 700; margin-bottom: 16px;
 }
+.pill-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--terra-500); display: inline-block; flex-shrink: 0; }
 :root[data-theme="dark"] .fig-pill-tag { background: rgba(36, 25, 32, 0.85); color: var(--terra-400); }
 .fig-hero-title {
   margin: 0 0 16px;
@@ -723,7 +724,7 @@ body {
   animation: rg-spot 1.3s ease-in-out infinite;
 }
 .chat-fab.spotlight::before {
-  content: 'Tanya Asisten Siaga di sini!';
+  content: 'Buka Asisten Siaga di sini';
   position: absolute; right: 0; bottom: 54px; white-space: nowrap;
   padding: 7px 12px; border-radius: var(--radius-md);
   background: var(--plum-800); color: #fff; font-size: 12px; font-weight: 700;
@@ -813,8 +814,10 @@ body {
 }
 .promo-progress-fill {
   display: block; height: 100%; border-radius: var(--radius-full);
-  background: linear-gradient(90deg, var(--plum-800), var(--terra-500));
+  background: linear-gradient(90deg, var(--plum-800), var(--terra-500), #f09e86, var(--terra-500));
+  background-size: 220% 100%;
   transition: width 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: rg-bar-shine 2.2s linear infinite;
 }
 .promo-flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .promo-node {
@@ -836,6 +839,7 @@ body {
 .promo-node.now span {
   background: var(--terra-500); border-color: var(--terra-500); color: #fff;
   box-shadow: 0 0 0 4px rgba(201, 117, 86, 0.28);
+  animation: rg-node-bob 1.2s ease-in-out infinite;
 }
 
 .promo-demo-box {
@@ -875,29 +879,13 @@ body {
   0%, 100% { transform: scale(1); opacity: 1; }
   50% { transform: scale(1.45); opacity: 0.45; }
 }
-
-.promo-progress-fill {
-  background: linear-gradient(90deg, var(--plum-800), var(--terra-500), #f09e86, var(--terra-500));
-  background-size: 220% 100%;
-  animation: rg-bar-shine 2.2s linear infinite;
-}
 @keyframes rg-bar-shine {
   from { background-position: 220% 0; }
   to { background-position: 0% 0; }
 }
-.promo-node.now span {
-  animation: rg-node-bob 1.2s ease-in-out infinite;
-}
 @keyframes rg-node-bob {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-4px); }
-}
-.promo-swap {
-  animation: rg-card-swap 300ms ease;
-}
-@keyframes rg-card-swap {
-  from { opacity: 0.25; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
 }
 @media (prefers-reduced-motion: reduce) {
   .promo-live-dot, .promo-progress-fill, .promo-node.now span {
