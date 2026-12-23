@@ -38,185 +38,65 @@
     { id: 'darurat', label: 'Darurat', bonus: 30 },
   ];
   const TEAMS = ['Tim Reaksi Cepat Alpha', 'Tim Reaksi Cepat Bravo', 'Unit Logistik & Kesehatan 01', 'Tim Sarana & Pemulihan PU', 'Relawan Siaga Kecamatan'];
-  const CARTOON_SCENES = [
-    {
-      label: '1. Lapor',
-      subtitle: '1. Warga cukup lapor lewat HP — cepat, ramah, dan gampang dipakai!',
-      svg: `
-        <svg viewBox="0 0 480 210" class="cartoon-svg" role="img" aria-label="Animasi kartun warga melapor banjir lewat HP">
-          <defs><linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c9dce8"/><stop offset="100%" stop-color="#eef5f9"/></linearGradient></defs>
-          <rect width="480" height="210" fill="url(#sky1)"/>
-          <!-- Cloud -->
-          <g fill="#94a3b8" class="ct-wave">
-            <circle cx="95" cy="36" r="18"/><circle cx="118" cy="30" r="22"/><circle cx="142" cy="37" r="17"/>
-            <rect x="92" y="34" width="52" height="20" rx="10"/>
-          </g>
-          <g fill="#cbd5e1" class="ct-wave">
-            <circle cx="345" cy="34" r="15"/><circle cx="366" cy="28" r="19"/><circle cx="386" cy="35" r="14"/>
-          </g>
-          <!-- Rain -->
-          <g stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round">
-            <line x1="95" y1="62" x2="90" y2="74" class="ct-rain"/>
-            <line x1="120" y1="60" x2="115" y2="72" class="ct-rain d2"/>
-            <line x1="145" y1="64" x2="140" y2="76" class="ct-rain d3"/>
-            <line x1="348" y1="58" x2="343" y2="70" class="ct-rain d2"/>
-            <line x1="372" y1="56" x2="367" y2="68" class="ct-rain"/>
-          </g>
-          <!-- Ground & Water -->
-          <rect x="0" y="156" width="480" height="54" fill="#60a5fa" opacity="0.82"/>
-          <path d="M-20 162 Q20 152 60 162 T140 162 T220 162 T300 162 T380 162 T460 162 T520 162 V210 H-20 Z" fill="#3b82f6" opacity="0.7" class="ct-wave"/>
-          <!-- Cozy House -->
-          <rect x="64" y="110" width="96" height="58" rx="4" fill="#fae5d3" stroke="#7c5042" stroke-width="2"/>
-          <polygon points="52,114 112,72 172,114" fill="#c97556" stroke="#7c3e2a" stroke-width="2"/>
-          <rect x="98" y="128" width="26" height="40" rx="4" fill="#5c3d31"/>
-          <rect x="74" y="124" width="18" height="18" rx="3" fill="#fef3c7" stroke="#7c5042" stroke-width="2"/>
-          <!-- Cute Citizen Holding Phone -->
-          <g class="ct-bob">
-            <rect x="242" y="118" width="38" height="46" rx="14" fill="#c97556"/>
-            <circle cx="261" cy="96" r="22" fill="#f9d2b0" stroke="#7c5042" stroke-width="2"/>
-            <path d="M239 94 C240 72 282 72 283 94 C276 84 246 84 239 94 Z" fill="#3e3037"/>
-            <circle cx="253" cy="96" r="2.5" fill="#261b20"/><circle cx="269" cy="96" r="2.5" fill="#261b20"/>
-            <path d="M254 105 Q261 111 268 105" fill="none" stroke="#7c3e2a" stroke-width="2" stroke-linecap="round"/>
-            <!-- Phone + Signal Waves -->
-            <rect x="284" y="102" width="16" height="26" rx="4" fill="#1e293b" stroke="#fff" stroke-width="1.5"/>
-            <rect x="287" y="106" width="10" height="15" rx="1.5" fill="#38bdf8"/>
-            <circle cx="292" cy="108" r="10" fill="none" stroke="#d96b4f" stroke-width="2.5" class="ct-phone-wave"/>
-            <circle cx="292" cy="108" r="10" fill="none" stroke="#ef4444" stroke-width="2" class="ct-phone-wave w2"/>
-          </g>
-          <!-- Speech Bubble -->
-          <g class="ct-pop">
-            <rect x="314" y="64" width="128" height="40" rx="14" fill="#fff" stroke="#c97556" stroke-width="2.5"/>
-            <polygon points="318,98 304,108 328,104" fill="#fff"/>
-            <text x="378" y="89" text-anchor="middle" fill="#261b20" font-size="13" font-weight="800">Tolong, banjir!</text>
-          </g>
-        </svg>`,
-    },
-    {
-      label: '2. Dicek',
-      subtitle: '2. Kelurahan & BPBD langsung cek laporan dan siapkan bantuan.',
-      svg: `
-        <svg viewBox="0 0 480 210" class="cartoon-svg" role="img" aria-label="Animasi kartun petugas mengecek laporan di komputer">
-          <rect width="480" height="210" fill="#f7ece5"/>
-          <rect x="0" y="156" width="480" height="54" fill="#ead8cb"/>
-          <!-- Window -->
-          <rect x="40" y="28" width="90" height="66" rx="8" fill="#dbeafe" stroke="#b5836d" stroke-width="4"/>
-          <circle cx="85" cy="54" r="14" fill="#fbbf24"/>
-          <!-- Friendly Officer -->
-          <g class="ct-bob">
-            <rect x="150" y="114" width="52" height="48" rx="16" fill="#3e3037"/>
-            <polygon points="176,116 164,132 188,132" fill="#f7ece5"/>
-            <circle cx="176" cy="88" r="24" fill="#f9d2b0" stroke="#5c3d31" stroke-width="2"/>
-            <!-- Hijab / Helmet style cap -->
-            <path d="M150 90 C150 58 202 58 202 90 L198 76 C186 68 166 68 154 76 Z" fill="#c97556"/>
-            <circle cx="168" cy="88" r="2.6" fill="#261b20"/><circle cx="184" cy="88" r="2.6" fill="#261b20"/>
-            <path d="M168 98 Q176 105 184 98" fill="none" stroke="#7c3e2a" stroke-width="2.2" stroke-linecap="round"/>
-          </g>
-          <!-- Desk & Laptop -->
-          <rect x="122" y="146" width="170" height="16" rx="5" fill="#7c5042"/>
-          <rect x="206" y="106" width="66" height="42" rx="5" fill="#1e293b"/>
-          <rect x="212" y="112" width="54" height="30" rx="3" fill="#34d399"/>
-          <path d="M228 127 L237 135 L252 119" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-          <!-- Priority Badge Pop -->
-          <g class="ct-pop">
-            <rect x="296" y="42" width="146" height="48" rx="14" fill="#fff" stroke="#10b981" stroke-width="2.5"/>
-            <circle cx="322" cy="66" r="13" fill="#10b981"/>
-            <path d="M316 66 L321 71 L329 61" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
-            <text x="382" y="62" text-anchor="middle" fill="#261b20" font-size="11.5" font-weight="800">Siap, tim</text>
-            <text x="382" y="77" text-anchor="middle" fill="#047857" font-size="12" font-weight="900">berangkat!</text>
-          </g>
-          <!-- Stars -->
-          <text x="275" y="42" font-size="22" class="ct-star">⭐</text>
-          <text x="444" y="118" font-size="18" class="ct-star s2">✨</text>
-        </svg>`,
-    },
-    {
-      label: '3. Dibantu',
-      subtitle: '3. Mobil bantuan datang ke lokasi & petugas ambil foto bukti.',
-      svg: `
-        <svg viewBox="0 0 480 210" class="cartoon-svg" role="img" aria-label="Animasi kartun mobil bantuan datang dan foto bukti">
-          <defs><linearGradient id="sky3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fde6d8"/><stop offset="100%" stop-color="#fff8f2"/></linearGradient></defs>
-          <rect width="480" height="210" fill="url(#sky3)"/>
-          <circle cx="72" cy="48" r="24" fill="#fbbf24"/>
-          <!-- Road & Grass -->
-          <rect x="0" y="138" width="480" height="20" fill="#86efac"/>
-          <rect x="0" y="156" width="480" height="54" fill="#475569"/>
-          <line x1="0" y1="183" x2="480" y2="183" stroke="#fef08a" stroke-width="4" stroke-dasharray="22 18"/>
-          <!-- Destination House -->
-          <rect x="358" y="96" width="88" height="52" rx="4" fill="#fae5d3" stroke="#7c5042" stroke-width="2"/>
-          <polygon points="348,99 402,60 456,99" fill="#c97556" stroke="#7c3e2a" stroke-width="2"/>
-          <rect x="390" y="114" width="24" height="34" rx="4" fill="#5c3d31"/>
-          <!-- Driving Rescue Truck -->
-          <g class="ct-truck">
-            <rect x="30" y="114" width="88" height="44" rx="8" fill="#c97556" stroke="#7c3e2a" stroke-width="2"/>
-            <rect x="116" y="126" width="38" height="32" rx="6" fill="#3e3037"/>
-            <rect x="124" y="131" width="22" height="14" rx="3" fill="#bae6fd"/>
-            <rect x="126" y="117" width="12" height="9" rx="3" class="ct-siren"/>
-            <rect x="52" y="126" width="42" height="20" rx="4" fill="#fff"/>
-            <text x="73" y="140" text-anchor="middle" fill="#c97556" font-size="9.5" font-weight="900">BPBD</text>
-            <g class="ct-wheel"><circle cx="62" cy="160" r="13" fill="#1e293b"/><circle cx="62" cy="160" r="5" fill="#cbd5e1"/><line x1="62" y1="150" x2="62" y2="170" stroke="#94a3b8" stroke-width="2"/></g>
-            <g class="ct-wheel"><circle cx="132" cy="160" r="13" fill="#1e293b"/><circle cx="132" cy="160" r="5" fill="#cbd5e1"/><line x1="132" y1="150" x2="132" y2="170" stroke="#94a3b8" stroke-width="2"/></g>
-          </g>
-          <!-- Camera Flash Proof Icon -->
-          <g transform="translate(260,38)">
-            <rect x="0" y="10" width="50" height="34" rx="8" fill="#3e3037"/>
-            <circle cx="25" cy="27" r="10" fill="#bae6fd" stroke="#fff" stroke-width="2.5"/>
-            <rect x="16" y="4" width="18" height="8" rx="3" fill="#c97556"/>
-            <circle cx="44" cy="12" r="14" fill="#fef08a" class="ct-flash"/>
-          </g>
-          <text x="285" y="100" text-anchor="middle" fill="#261b20" font-size="11.5" font-weight="800">📸 Foto Bukti</text>
-        </svg>`,
-    },
-    {
-      label: '4. Beres!',
-      subtitle: '4. Warga senang & klik Selesai — transparan sampai tuntas!',
-      svg: `
-        <svg viewBox="0 0 480 210" class="cartoon-svg" role="img" aria-label="Animasi kartun warga senang dan konfirmasi selesai">
-          <defs><linearGradient id="sky4" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#d1fae5"/><stop offset="100%" stop-color="#f7fee7"/></linearGradient></defs>
-          <rect width="480" height="210" fill="url(#sky4)"/>
-          <rect x="0" y="156" width="480" height="54" fill="#86efac"/>
-          <!-- Big Happy Checkmark Circle -->
-          <g class="ct-pop">
-            <circle cx="240" cy="68" r="34" fill="#10b981" stroke="#fff" stroke-width="5"/>
-            <path d="M224 68 L235 79 L258 55" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-          </g>
-          <!-- Happy Person 1 -->
-          <g class="ct-bob">
-            <rect x="128" y="124" width="40" height="44" rx="14" fill="#c97556"/>
-            <rect x="112" y="114" width="14" height="32" rx="7" fill="#f9d2b0" class="ct-wave-hand"/>
-            <circle cx="148" cy="100" r="22" fill="#f9d2b0" stroke="#7c5042" stroke-width="2"/>
-            <path d="M126 98 C128 74 168 74 170 98 C162 88 134 88 126 98 Z" fill="#3e3037"/>
-            <circle cx="140" cy="99" r="2.5" fill="#261b20"/><circle cx="156" cy="99" r="2.5" fill="#261b20"/>
-            <path d="M138 106 Q148 117 158 106" fill="none" stroke="#7c3e2a" stroke-width="2.5" stroke-linecap="round"/>
-          </g>
-          <!-- Happy Person 2 (Grandparent/Elder style) -->
-          <g class="ct-bob" style="animation-delay:0.25s">
-            <rect x="312" y="124" width="40" height="44" rx="14" fill="#3e3037"/>
-            <rect x="354" y="114" width="14" height="32" rx="7" fill="#f9d2b0" class="ct-wave-hand"/>
-            <circle cx="332" cy="100" r="22" fill="#f9d2b0" stroke="#5c3d31" stroke-width="2"/>
-            <path d="M310 98 C312 76 352 76 354 98 C346 89 318 89 310 98 Z" fill="#e2e8f0"/>
-            <circle cx="324" cy="99" r="2.5" fill="#261b20"/><circle cx="340" cy="99" r="2.5" fill="#261b20"/>
-            <path d="M322 106 Q332 117 342 106" fill="none" stroke="#7c3e2a" stroke-width="2.5" stroke-linecap="round"/>
-          </g>
-          <!-- Floating Hearts & Stars -->
-          <text x="148" y="88" font-size="20" class="ct-heart">❤️</text>
-          <text x="330" y="88" font-size="20" class="ct-heart h2">❤️</text>
-          <text x="240" y="130" font-size="22" class="ct-heart h3">🎉</text>
-          <text x="86" y="64" font-size="20" class="ct-star">✨</text>
-          <text x="392" y="64" font-size="20" class="ct-star s2">⭐</text>
-          <!-- Speech Bubble -->
-          <rect x="176" y="132" width="128" height="34" rx="12" fill="#fff" stroke="#10b981" stroke-width="2"/>
-          <text x="240" y="153" text-anchor="middle" fill="#047857" font-size="13" font-weight="900">Terima kasih! ✔</text>
-        </svg>`,
-    },
-  ];
+  const PROMO_FLOW_LABELS = ['Lapor', 'Cek L1', 'BPBD', 'Bukti', 'Selesai'];
+  const SCENE_TO_STEP = [0, 2, 3, 4];
+
+  function cartoonOfficerScene(accent, headline, subline) {
+    return `
+      <svg viewBox="0 0 480 210" class="cartoon-svg" role="img" aria-label="Petugas memeriksa laporan di komputer">
+        <rect width="480" height="210" fill="#f7ece5"/>
+        <rect x="0" y="156" width="480" height="54" fill="#ead8cb"/>
+        <rect x="40" y="28" width="90" height="66" rx="8" fill="#dbeafe" stroke="#b5836d" stroke-width="4"/>
+        <circle cx="85" cy="54" r="14" fill="#fbbf24"/>
+        <g class="ct-bob">
+          <rect x="150" y="114" width="52" height="48" rx="16" fill="#3e3037"/>
+          <polygon points="176,116 164,132 188,132" fill="#f7ece5"/>
+          <circle cx="176" cy="88" r="24" fill="#f9d2b0" stroke="#5c3d31" stroke-width="2"/>
+          <path d="M150 90 C150 58 202 58 202 90 L198 76 C186 68 166 68 154 76 Z" fill="${accent}"/>
+          <circle cx="168" cy="88" r="2.6" fill="#261b20"/><circle cx="184" cy="88" r="2.6" fill="#261b20"/>
+          <path d="M168 98 Q176 105 184 98" fill="none" stroke="#7c3e2a" stroke-width="2.2" stroke-linecap="round"/>
+        </g>
+        <rect x="122" y="146" width="170" height="16" rx="5" fill="#7c5042"/>
+        <rect x="206" y="106" width="66" height="42" rx="5" fill="#1e293b"/>
+        <rect x="212" y="112" width="54" height="30" rx="3" fill="#34d399"/>
+        <path d="M228 127 L237 135 L252 119" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <g class="ct-pop">
+          <rect x="292" y="42" width="154" height="50" rx="14" fill="#fff" stroke="#10b981" stroke-width="2.5"/>
+          <circle cx="318" cy="67" r="13" fill="#10b981"/>
+          <path d="M312 67 L317 72 L325 62" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+          <text x="386" y="62" text-anchor="middle" fill="#261b20" font-size="11.5" font-weight="800">${headline}</text>
+          <text x="386" y="79" text-anchor="middle" fill="#047857" font-size="11.5" font-weight="900">${subline}</text>
+        </g>
+        <text x="274" y="42" font-size="22" class="ct-star">⭐</text>
+        <text x="446" y="120" font-size="18" class="ct-star s2">✨</text>
+      </svg>`;
+  }
+
   const PROMO_CASES = [
     {
       tab: 'Banjir & Lansia',
       badge: 'Kritis · SLA 4 jam',
       title: 'Evakuasi Lansia Banjir',
-      desc: 'Warga lapor genangan tinggi → otomatis prioritas Kritis → tim langsung ditugaskan.',
+      desc: 'Warga lapor genangan tinggi → otomatis prioritas Kritis → mobil BPBD langsung berangkat.',
       category: 'EVAKUASI', disasterType: 'Banjir', severity: 'darurat', affectedCount: 15, vulnerableGroups: ['lansia'],
-      highlightStep: 2,
+      scenes: [
+        {
+          label: '1. Lapor',
+          subtitle: 'Banjir 1 — Warga lapor genangan tinggi lewat HP.',
+          svg: `<svg viewBox="0 0 480 210" class="cartoon-svg"><defs><linearGradient id="skyB1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c9dce8"/><stop offset="100%" stop-color="#eef5f9"/></linearGradient></defs><rect width="480" height="210" fill="url(#skyB1)"/><g fill="#94a3b8" class="ct-wave"><circle cx="95" cy="36" r="18"/><circle cx="118" cy="30" r="22"/><circle cx="142" cy="37" r="17"/></g><g stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round"><line x1="95" y1="62" x2="90" y2="74" class="ct-rain"/><line x1="120" y1="60" x2="115" y2="72" class="ct-rain d2"/><line x1="145" y1="64" x2="140" y2="76" class="ct-rain d3"/></g><rect x="0" y="156" width="480" height="54" fill="#60a5fa" opacity="0.82"/><path d="M-20 162 Q20 152 60 162 T140 162 T220 162 T300 162 T380 162 T460 162 T520 162 V210 H-20 Z" fill="#3b82f6" opacity="0.7" class="ct-wave"/><rect x="64" y="110" width="96" height="58" rx="4" fill="#fae5d3" stroke="#7c5042" stroke-width="2"/><polygon points="52,114 112,72 172,114" fill="#c97556" stroke="#7c3e2a" stroke-width="2"/><rect x="98" y="128" width="26" height="40" rx="4" fill="#5c3d31"/><g class="ct-bob"><rect x="242" y="118" width="38" height="46" rx="14" fill="#c97556"/><circle cx="261" cy="96" r="22" fill="#f9d2b0" stroke="#7c5042" stroke-width="2"/><path d="M239 94 C240 72 282 72 283 94 C276 84 246 84 239 94 Z" fill="#3e3037"/><circle cx="253" cy="96" r="2.5" fill="#261b20"/><circle cx="269" cy="96" r="2.5" fill="#261b20"/><path d="M254 105 Q261 111 268 105" fill="none" stroke="#7c3e2a" stroke-width="2" stroke-linecap="round"/><rect x="284" y="102" width="16" height="26" rx="4" fill="#1e293b" stroke="#fff" stroke-width="1.5"/><circle cx="292" cy="108" r="10" fill="none" stroke="#d96b4f" stroke-width="2.5" class="ct-phone-wave"/><circle cx="292" cy="108" r="10" fill="none" stroke="#ef4444" stroke-width="2" class="ct-phone-wave w2"/></g><g class="ct-pop"><rect x="314" y="64" width="132" height="40" rx="14" fill="#fff" stroke="#c97556" stroke-width="2.5"/><text x="380" y="89" text-anchor="middle" fill="#261b20" font-size="12.5" font-weight="800">Tolong, banjir!</text></g></svg>`,
+        },
+        { label: '2. Dicek', subtitle: 'Banjir 2 — Kelurahan & BPBD tetapkan prioritas Kritis (SLA 4 jam).', svg: cartoonOfficerScene('#c97556', 'Prioritas Kritis!', 'Tim meluncur!') },
+        {
+          label: '3. Dibantu',
+          subtitle: 'Banjir 3 — Mobil BPBD datang evakuasi & ambil foto bukti.',
+          svg: `<svg viewBox="0 0 480 210" class="cartoon-svg"><rect width="480" height="210" fill="#fde6d8"/><circle cx="72" cy="48" r="24" fill="#fbbf24"/><rect x="0" y="138" width="480" height="20" fill="#86efac"/><rect x="0" y="156" width="480" height="54" fill="#475569"/><line x1="0" y1="183" x2="480" y2="183" stroke="#fef08a" stroke-width="4" stroke-dasharray="22 18"/><rect x="358" y="96" width="88" height="52" rx="4" fill="#fae5d3" stroke="#7c5042" stroke-width="2"/><polygon points="348,99 402,60 456,99" fill="#c97556" stroke="#7c3e2a" stroke-width="2"/><g class="ct-truck"><rect x="30" y="114" width="88" height="44" rx="8" fill="#c97556" stroke="#7c3e2a" stroke-width="2"/><rect x="116" y="126" width="38" height="32" rx="6" fill="#3e3037"/><rect x="124" y="131" width="22" height="14" rx="3" fill="#bae6fd"/><rect x="126" y="117" width="12" height="9" rx="3" class="ct-siren"/><rect x="52" y="126" width="42" height="20" rx="4" fill="#fff"/><text x="73" y="140" text-anchor="middle" fill="#c97556" font-size="9.5" font-weight="900">BPBD</text><g class="ct-wheel"><circle cx="62" cy="160" r="13" fill="#1e293b"/><circle cx="62" cy="160" r="5" fill="#cbd5e1"/></g><g class="ct-wheel"><circle cx="132" cy="160" r="13" fill="#1e293b"/><circle cx="132" cy="160" r="5" fill="#cbd5e1"/></g></g><g transform="translate(256,36)"><rect x="0" y="10" width="50" height="34" rx="8" fill="#3e3037"/><circle cx="25" cy="27" r="10" fill="#bae6fd" stroke="#fff" stroke-width="2.5"/><circle cx="44" cy="12" r="14" fill="#fef08a" class="ct-flash"/></g><text x="281" y="99" text-anchor="middle" fill="#261b20" font-size="11.5" font-weight="800">📸 Foto Bukti</text></svg>`,
+        },
+        {
+          label: '4. Beres!',
+          subtitle: 'Banjir 4 — Lansia & keluarga aman, warga klik Selesai!',
+          svg: `<svg viewBox="0 0 480 210" class="cartoon-svg"><rect width="480" height="210" fill="#d1fae5"/><rect x="0" y="156" width="480" height="54" fill="#86efac"/><g class="ct-pop"><circle cx="240" cy="68" r="34" fill="#10b981" stroke="#fff" stroke-width="5"/><path d="M224 68 L235 79 L258 55" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g><g class="ct-bob"><rect x="128" y="124" width="40" height="44" rx="14" fill="#c97556"/><rect x="112" y="114" width="14" height="32" rx="7" fill="#f9d2b0" class="ct-wave-hand"/><circle cx="148" cy="100" r="22" fill="#f9d2b0" stroke="#7c5042" stroke-width="2"/><path d="M126 98 C128 74 168 74 170 98 Z" fill="#3e3037"/><circle cx="140" cy="99" r="2.5" fill="#261b20"/><circle cx="156" cy="99" r="2.5" fill="#261b20"/><path d="M138 106 Q148 117 158 106" fill="none" stroke="#7c3e2a" stroke-width="2.5"/></g><g class="ct-bob" style="animation-delay:0.25s"><rect x="312" y="124" width="40" height="44" rx="14" fill="#3e3037"/><rect x="354" y="114" width="14" height="32" rx="7" fill="#f9d2b0" class="ct-wave-hand"/><circle cx="332" cy="100" r="22" fill="#f9d2b0" stroke="#5c3d31" stroke-width="2"/><path d="M310 98 C312 76 352 76 354 98 Z" fill="#e2e8f0"/><circle cx="324" cy="99" r="2.5" fill="#261b20"/><circle cx="340" cy="99" r="2.5" fill="#261b20"/><path d="M322 106 Q332 117 342 106" fill="none" stroke="#7c3e2a" stroke-width="2.5"/></g><text x="148" y="88" font-size="20" class="ct-heart">❤️</text><text x="330" y="88" font-size="20" class="ct-heart h2">❤️</text><text x="240" y="130" font-size="22" class="ct-heart h3">🎉</text><rect x="176" y="134" width="128" height="32" rx="12" fill="#fff" stroke="#10b981" stroke-width="2"/><text x="240" y="155" text-anchor="middle" fill="#047857" font-size="13" font-weight="900">Terima kasih! ✔</text></svg>`,
+        },
+      ],
     },
     {
       tab: 'Kabut Asap & Masker',
@@ -224,15 +104,49 @@
       title: 'Bantuan 25 Boks Masker N95',
       desc: 'BPBD menyetujui → stok posko tercek & berkurang otomatis tanpa hitung manual.',
       category: 'LOGISTIK', disasterType: 'Kabut Asap', severity: 'tinggi', affectedCount: 25, vulnerableGroups: ['balita'],
-      highlightStep: 3,
+      scenes: [
+        {
+          label: '1. Lapor',
+          subtitle: 'Kabut Asap 1 — Udara berkabut tebal, warga minta masker N95.',
+          svg: `<svg viewBox="0 0 480 210" class="cartoon-svg"><rect width="480" height="210" fill="#e5e0dc"/><rect x="0" y="156" width="480" height="54" fill="#d4c7bd"/><g fill="#9ca3af" class="ct-smoke"><ellipse cx="120" cy="60" rx="68" ry="24"/><ellipse cx="180" cy="72" rx="52" ry="18"/></g><g fill="#a8a29e" class="ct-smoke s2"><ellipse cx="350" cy="52" rx="70" ry="22"/><ellipse cx="290" cy="84" rx="55" ry="17"/></g><g class="ct-bob"><rect x="160" y="118" width="42" height="46" rx="14" fill="#0f766e"/><circle cx="181" cy="94" r="22" fill="#f9d2b0" stroke="#5c3d31" stroke-width="2"/><path d="M159 92 C161 70 201 70 203 92 Z" fill="#3e3037"/><circle cx="173" cy="91" r="2.5" fill="#261b20"/><circle cx="189" cy="91" r="2.5" fill="#261b20"/><rect x="167" y="99" width="28" height="12" rx="5" fill="#fff" stroke="#0f766e" stroke-width="1.5"/><rect x="206" y="102" width="16" height="26" rx="4" fill="#1e293b" stroke="#fff" stroke-width="1.5"/><circle cx="214" cy="108" r="10" fill="none" stroke="#c97556" stroke-width="2.5" class="ct-phone-wave"/></g><g class="ct-pop"><rect x="242" y="98" width="174" height="44" rx="14" fill="#fff" stroke="#0f766e" stroke-width="2.5"/><text x="329" y="125" text-anchor="middle" fill="#115e59" font-size="12.5" font-weight="800">Butuh masker N95! 😷</text></g></svg>`,
+        },
+        { label: '2. Dicek', subtitle: 'Kabut Asap 2 — BPBD cek stok otomatis (140 → 115 boks).', svg: cartoonOfficerScene('#0f766e', 'Stok Aman!', '140 → 115 boks') },
+        {
+          label: '3. Diantar',
+          subtitle: 'Kabut Asap 3 — Kotak masker N95 dikirim + foto serah terima.',
+          svg: `<svg viewBox="0 0 480 210" class="cartoon-svg"><rect width="480" height="210" fill="#ecfdf5"/><rect x="0" y="156" width="480" height="54" fill="#a7f3d0"/><g class="ct-box-drop"><rect x="118" y="84" width="84" height="72" rx="10" fill="#d97706" stroke="#92400e" stroke-width="3"/><rect x="148" y="84" width="24" height="72" fill="#fef3c7" opacity="0.75"/><rect x="128" y="108" width="64" height="24" rx="5" fill="#fff"/><text x="160" y="124" text-anchor="middle" fill="#0f766e" font-size="11" font-weight="900">N95 x25</text></g><g class="ct-bob"><rect x="260" y="114" width="44" height="46" rx="14" fill="#0f766e"/><circle cx="282" cy="90" r="22" fill="#f9d2b0" stroke="#5c3d31" stroke-width="2"/><circle cx="274" cy="90" r="2.5" fill="#261b20"/><circle cx="290" cy="90" r="2.5" fill="#261b20"/><path d="M274 99 Q282 105 290 99" fill="none" stroke="#7c3e2a" stroke-width="2"/></g><g transform="translate(344,50)"><rect x="0" y="10" width="52" height="34" rx="8" fill="#3e3037"/><circle cx="26" cy="27" r="10" fill="#bae6fd" stroke="#fff" stroke-width="2.5"/><circle cx="44" cy="12" r="14" fill="#fef08a" class="ct-flash"/></g><text x="370" y="112" text-anchor="middle" fill="#065f46" font-size="11.5" font-weight="800">📸 Bukti Terima</text></svg>`,
+        },
+        {
+          label: '4. Beres!',
+          subtitle: 'Kabut Asap 4 — Keluarga terlindungi & udara mulai cerah!',
+          svg: `<svg viewBox="0 0 480 210" class="cartoon-svg"><rect width="480" height="210" fill="#dbeafe"/><circle cx="88" cy="52" r="26" fill="#fbbf24" class="ct-pop"/><rect x="0" y="156" width="480" height="54" fill="#86efac"/><g class="ct-pop"><circle cx="240" cy="70" r="32" fill="#0f766e" stroke="#fff" stroke-width="5"/><path d="M225 70 L236 81 L257 58" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g><g class="ct-bob"><rect x="145" y="122" width="40" height="44" rx="14" fill="#0f766e"/><circle cx="165" cy="98" r="22" fill="#f9d2b0"/><rect x="152" y="103" width="26" height="11" rx="4" fill="#fff"/><circle cx="157" cy="95" r="2.5" fill="#261b20"/><circle cx="173" cy="95" r="2.5" fill="#261b20"/></g><g class="ct-bob" style="animation-delay:0.25s"><rect x="295" y="126" width="34" height="40" rx="12" fill="#c97556"/><circle cx="312" cy="105" r="19" fill="#f9d2b0"/><rect x="301" y="109" width="22" height="9" rx="4" fill="#fff"/><circle cx="305" cy="102" r="2.3" fill="#261b20"/><circle cx="319" cy="102" r="2.3" fill="#261b20"/></g><text x="240" y="146" text-anchor="middle" fill="#0f766e" font-size="14" font-weight="900">Aman &amp; Sehat! ✔</text><text x="382" y="64" font-size="22" class="ct-star">✨</text><text x="165" y="76" font-size="18" class="ct-heart">💚</text></svg>`,
+        },
+      ],
     },
     {
       tab: 'Pohon Tumbang',
       badge: 'Wajib Foto Bukti',
       title: 'Buka Akses Jalan Utama',
-      desc: 'Petugas wajib unggah foto bukti lapangan → warga konfirmasi sudah beres.',
+      desc: 'Petugas PU bersihkan pohon & wajib unggah foto bukti → warga konfirmasi jalan lancar.',
       category: 'PEMULIHAN', disasterType: 'Angin Kencang / Pohon Tumbang', severity: 'tinggi', affectedCount: 30, vulnerableGroups: [],
-      highlightStep: 4,
+      scenes: [
+        {
+          label: '1. Lapor',
+          subtitle: 'Pohon Tumbang 1 — Angin kencang tumbangkan pohon ke jalan.',
+          svg: `<svg viewBox="0 0 480 210" class="cartoon-svg"><rect width="480" height="210" fill="#e0f2fe"/><rect x="0" y="148" width="480" height="62" fill="#475569"/><line x1="0" y1="179" x2="480" y2="179" stroke="#fef08a" stroke-width="4" stroke-dasharray="20 16"/><g stroke="#38bdf8" stroke-width="3" stroke-linecap="round"><line x1="40" y1="44" x2="140" y2="44" class="ct-wind"/><line x1="80" y1="74" x2="195" y2="74" class="ct-wind w2"/><line x1="55" y1="104" x2="160" y2="104" class="ct-wind w3"/></g><g transform="rotate(64 250 152)"><rect x="242" y="54" width="18" height="100" rx="5" fill="#78350f"/><circle cx="251" cy="52" r="34" fill="#16a34a"/><circle cx="232" cy="64" r="22" fill="#22c55e"/><circle cx="272" cy="62" r="22" fill="#15803d"/></g><g class="ct-bob"><rect x="66" y="114" width="38" height="44" rx="14" fill="#d97706"/><circle cx="85" cy="92" r="21" fill="#f9d2b0"/><circle cx="78" cy="91" r="2.5" fill="#261b20"/><circle cx="92" cy="91" r="2.5" fill="#261b20"/><rect x="108" y="98" width="15" height="24" rx="4" fill="#1e293b"/><circle cx="115" cy="105" r="9" fill="none" stroke="#ef4444" stroke-width="2" class="ct-phone-wave"/></g><g class="ct-pop"><rect x="284" y="42" width="158" height="40" rx="14" fill="#fff" stroke="#d97706" stroke-width="2.5"/><text x="363" y="67" text-anchor="middle" fill="#92400e" font-size="12" font-weight="800">Jalan tertutup pohon!</text></g></svg>`,
+        },
+        { label: '2. Dicek', subtitle: 'Pohon Tumbang 2 — Tim Sarana & PU langsung ditugaskan.', svg: cartoonOfficerScene('#d97706', 'Tim PU Siap!', 'Akses segera dibuka') },
+        {
+          label: '3. Bersihkan',
+          subtitle: 'Pohon Tumbang 3 — Truk PU bersihkan jalan & kirim foto bukti.',
+          svg: `<svg viewBox="0 0 480 210" class="cartoon-svg"><rect width="480" height="210" fill="#fef3c7"/><rect x="0" y="148" width="480" height="62" fill="#475569"/><line x1="0" y1="179" x2="480" y2="179" stroke="#fef08a" stroke-width="4" stroke-dasharray="20 16"/><g class="ct-truck"><rect x="30" y="110" width="90" height="42" rx="7" fill="#d97706" stroke="#92400e" stroke-width="2"/><rect x="118" y="120" width="40" height="32" rx="6" fill="#1e293b"/><rect x="126" y="125" width="22" height="13" rx="3" fill="#bae6fd"/><rect x="128" y="112" width="12" height="8" rx="3" class="ct-siren"/><text x="75" y="135" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="900">TIM PU</text><g class="ct-wheel"><circle cx="62" cy="154" r="12" fill="#111827"/><circle cx="62" cy="154" r="4" fill="#e2e8f0"/></g><g class="ct-wheel"><circle cx="136" cy="154" r="12" fill="#111827"/><circle cx="136" cy="154" r="4" fill="#e2e8f0"/></g></g><g transform="translate(306,42)"><rect x="0" y="10" width="52" height="34" rx="8" fill="#3e3037"/><circle cx="26" cy="27" r="10" fill="#bae6fd" stroke="#fff" stroke-width="2.5"/><circle cx="44" cy="12" r="14" fill="#fef08a" class="ct-flash"/></g><text x="332" y="104" text-anchor="middle" fill="#78350f" font-size="11.5" font-weight="800">📸 Bukti Bersih</text></svg>`,
+        },
+        {
+          label: '4. Beres!',
+          subtitle: 'Pohon Tumbang 4 — Jalan lancar kembali, warga konfirmasi Beres!',
+          svg: `<svg viewBox="0 0 480 210" class="cartoon-svg"><rect width="480" height="210" fill="#dcfce7"/><rect x="0" y="148" width="480" height="62" fill="#475569"/><line x1="0" y1="179" x2="480" y2="179" stroke="#fef08a" stroke-width="4" stroke-dasharray="20 16"/><g class="ct-pop"><circle cx="240" cy="68" r="34" fill="#16a34a" stroke="#fff" stroke-width="5"/><path d="M224 68 L235 79 L258 55" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g><text x="240" y="128" text-anchor="middle" fill="#166534" font-size="15" font-weight="900">Jalan Bersih &amp; Lancar! ✔</text><text x="90" y="64" font-size="24" class="ct-star">✨</text><text x="390" y="66" font-size="24" class="ct-star s2">🎉</text><text x="160" y="114" font-size="20" class="ct-heart">👍</text><text x="320" y="114" font-size="20" class="ct-heart h2">❤️</text></svg>`,
+        },
+      ],
     },
   ];
   const STATUS_META = {
@@ -935,19 +849,26 @@
   /* ---------- WORKSPACE VIEWS ---------- */
   function renderPromoPanel() {
     const c = PROMO_CASES[state.promoIndex] || PROMO_CASES[0];
-    const sc = CARTOON_SCENES[state.cartoonScene] || CARTOON_SCENES[0];
-    const bars = CARTOON_SCENES.map((_, i) => {
+    const scenes = c.scenes;
+    const sc = scenes[state.cartoonScene] || scenes[0];
+    const activeStep = SCENE_TO_STEP[state.cartoonScene] ?? 0;
+    const pct = Math.round(((activeStep + 1) / PROMO_FLOW_LABELS.length) * 100);
+    const bars = scenes.map((_, i) => {
       const cls = i < state.cartoonScene ? 'done' : i === state.cartoonScene && state.cartoonPlaying ? 'active' : '';
       return `<button type="button" class="cartoon-bar ${cls}" data-ct-scene="${i}" aria-label="Adegan ${i + 1}"><span></span></button>`;
     }).join('');
+    const nodes = PROMO_FLOW_LABELS.map((lbl, i) => {
+      const cls = i < activeStep ? 'done' : i === activeStep ? 'now' : '';
+      return `<div class="promo-node ${cls}" data-promo-node="${i}"><span>${i < activeStep ? '✓' : i + 1}</span>${esc(lbl)}</div>`;
+    }).join('');
     return `
-      <section id="resili-promo-card" class="promo-card" aria-label="Klip kartun cara kerja ResiliGov">
+      <section id="resili-promo-card" class="promo-card" aria-label="Profil dan klip kartun ResiliGov">
         <div class="promo-head">
           <div class="promo-brand">
             <span class="promo-pulse-badge" aria-hidden="true">${triLogoSvg(22)}</span>
             <div>
-              <h2 class="promo-title">Cerita Singkat: Cara Kerja ResiliGov</h2>
-              <p class="promo-tagline">Tonton klip kartun 15 detik biar langsung paham — ramah untuk semua usia!</p>
+              <h2 class="promo-title">Apa itu ResiliGov?</h2>
+              <p class="promo-tagline">Layanan darurat satu pintu — pilih contoh kasus untuk melihat klip kartunnya!</p>
             </div>
           </div>
           <div style="display:flex;align-items:center;gap:8px">
@@ -957,6 +878,10 @@
         </div>
         ${state.promoCollapsed ? '' : `
           <div class="promo-body">
+            <div class="promo-tabs" role="tablist" aria-label="Pilih tema kartun contoh kasus">
+              ${PROMO_CASES.map((item, idx) => `<button type="button" role="tab" aria-selected="${idx === state.promoIndex}" class="promo-tab ${idx === state.promoIndex ? 'active' : ''}" data-promo-idx="${idx}">${esc(item.tab)}</button>`).join('')}
+            </div>
+
             <div class="cartoon-player">
               <div class="cartoon-bars" id="cartoon-bars">${bars}</div>
               <div class="cartoon-viewport" id="cartoon-viewport">${sc.svg}</div>
@@ -964,35 +889,58 @@
               <div class="cartoon-controls">
                 <button type="button" class="btn btn-primary btn-sm" id="btn-ct-play">${state.cartoonPlaying ? '⏸ Jeda' : '▶ Putar'}</button>
                 <div class="cartoon-chapters">
-                  ${CARTOON_SCENES.map((item, i) => `<button type="button" class="chip-btn" style="${i === state.cartoonScene ? 'background:var(--plum-800);color:#fff;border-color:var(--plum-800)' : ''}" data-ct-scene="${i}">${esc(item.label)}</button>`).join('')}
+                  ${scenes.map((item, i) => `<button type="button" class="chip-btn" style="${i === state.cartoonScene ? 'background:var(--plum-800);color:#fff;border-color:var(--plum-800)' : ''}" data-ct-scene="${i}">${esc(item.label)}</button>`).join('')}
                 </div>
               </div>
             </div>
 
-            <div class="promo-tabs" role="tablist" aria-label="Contoh kasus cepat">
-              ${PROMO_CASES.map((item, idx) => `<button type="button" role="tab" aria-selected="${idx === state.promoIndex}" class="promo-tab ${idx === state.promoIndex ? 'active' : ''}" data-promo-idx="${idx}">${esc(item.tab)}</button>`).join('')}
-              <button type="button" class="btn btn-primary btn-sm" id="btn-try-promo" style="margin-left:auto">Coba Ajukan: ${esc(c.title)} →</button>
+            <div class="promo-stage">
+              <div class="promo-flow-wrap">
+                <div class="promo-progress-track"><span class="promo-progress-fill" id="promo-progress-fill" style="width:${pct}%"></span></div>
+                <div class="promo-flow">${nodes}</div>
+                <small style="color:var(--text-muted);font-size:11px;text-align:center">Alur 5 tahap otomatis sinkron dengan adegan kartun di atas.</small>
+              </div>
+              <div class="promo-demo-box">
+                <div>
+                  <span class="badge" style="background:rgba(201,117,86,0.28);color:#fbd3c5;border-color:rgba(201,117,86,0.5);margin-bottom:6px">${esc(c.badge)}</span>
+                  <strong>${esc(c.title)}</strong>
+                  <p>${esc(c.desc)}</p>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-try-promo" style="width:100%">Coba Ajukan Contoh Ini →</button>
+              </div>
             </div>
           </div>`}
       </section>`;
   }
 
   function swapCartoonScene() {
-    const sc = CARTOON_SCENES[state.cartoonScene] || CARTOON_SCENES[0];
+    const c = PROMO_CASES[state.promoIndex] || PROMO_CASES[0];
+    const scenes = c.scenes;
+    const sc = scenes[state.cartoonScene] || scenes[0];
+    const activeStep = SCENE_TO_STEP[state.cartoonScene] ?? 0;
+
     const vp = document.getElementById('cartoon-viewport');
     const sub = document.getElementById('cartoon-subtitle');
     const barsEl = document.getElementById('cartoon-bars');
+    const fill = document.getElementById('promo-progress-fill');
     if (vp) vp.innerHTML = sc.svg;
     if (sub) sub.textContent = sc.subtitle;
+    if (fill) fill.style.width = `${Math.round(((activeStep + 1) / PROMO_FLOW_LABELS.length) * 100)}%`;
+    document.querySelectorAll('[data-promo-node]').forEach((el) => {
+      const i = Number(el.getAttribute('data-promo-node'));
+      el.classList.toggle('done', i < activeStep);
+      el.classList.toggle('now', i === activeStep);
+      const circle = el.querySelector('span');
+      if (circle) circle.textContent = i < activeStep ? '✓' : String(i + 1);
+    });
     if (barsEl) {
-      barsEl.innerHTML = CARTOON_SCENES.map((_, i) => {
+      barsEl.innerHTML = scenes.map((_, i) => {
         const cls = i < state.cartoonScene ? 'done' : i === state.cartoonScene && state.cartoonPlaying ? 'active' : '';
         return `<button type="button" class="cartoon-bar ${cls}" data-ct-scene="${i}" aria-label="Adegan ${i + 1}"><span></span></button>`;
       }).join('');
       barsEl.querySelectorAll('[data-ct-scene]').forEach((b) => b.addEventListener('click', () => {
         state.cartoonScene = Number(b.getAttribute('data-ct-scene')) || 0;
         swapCartoonScene();
-        renderCartoonChapters();
       }));
     }
     renderCartoonChapters();
@@ -1012,7 +960,8 @@
     if (promoTimer) return;
     promoTimer = setInterval(() => {
       if (state.view !== 'dashboard' || state.promoCollapsed || !state.cartoonPlaying) return;
-      state.cartoonScene = (state.cartoonScene + 1) % CARTOON_SCENES.length;
+      const c = PROMO_CASES[state.promoIndex] || PROMO_CASES[0];
+      state.cartoonScene = (state.cartoonScene + 1) % c.scenes.length;
       swapCartoonScene();
     }, 3600);
   }
@@ -1466,6 +1415,7 @@
     });
     document.querySelectorAll('[data-promo-idx]').forEach((b) => b.addEventListener('click', () => {
       state.promoIndex = Number(b.getAttribute('data-promo-idx')) || 0;
+      state.cartoonScene = 0;
       renderView();
     }));
     const tryPromo = document.getElementById('btn-try-promo');

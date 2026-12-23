@@ -860,9 +860,7 @@ body {
 }
 
 
-/* ============================================================
-   Vivid Continuous SVG/CSS Animation inside ResiliGov Profile
-   ============================================================ */
+/* Live indicator pill */
 .promo-live-pill {
   display: inline-flex; align-items: center; gap: 6px;
   padding: 4px 10px; border-radius: var(--radius-full);
@@ -876,37 +874,6 @@ body {
 @keyframes rg-live-blink {
   0%, 100% { transform: scale(1); opacity: 1; }
   50% { transform: scale(1.45); opacity: 0.45; }
-}
-
-.promo-scene-svg {
-  display: block; width: 100%; height: 86px; border-radius: var(--radius-sm);
-  background: linear-gradient(120deg, #2b2026 0%, #3e3037 58%, #5e3836 100%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
-.promo-radar-ring {
-  transform-box: fill-box; transform-origin: center;
-  animation: rg-radar 2.2s ease-out infinite;
-}
-.promo-radar-ring.r2 { animation-delay: 1.1s; }
-@keyframes rg-radar {
-  0% { transform: scale(0.5); opacity: 0.9; }
-  100% { transform: scale(2.6); opacity: 0; }
-}
-.promo-route-dash {
-  stroke-dasharray: 8 7;
-  animation: rg-dash-flow 1.1s linear infinite;
-}
-@keyframes rg-dash-flow {
-  from { stroke-dashoffset: 30; }
-  to { stroke-dashoffset: 0; }
-}
-.promo-orb {
-  animation: rg-orb-slide 3.6s ease-in-out infinite;
-}
-@keyframes rg-orb-slide {
-  0% { transform: translateX(0px); }
-  50% { transform: translateX(300px); }
-  100% { transform: translateX(0px); }
 }
 
 .promo-progress-fill {
@@ -933,7 +900,7 @@ body {
   to { opacity: 1; transform: translateY(0); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .promo-live-dot, .promo-radar-ring, .promo-route-dash, .promo-orb, .promo-progress-fill, .promo-node.now span {
+  .promo-live-dot, .promo-progress-fill, .promo-node.now span {
     animation: none;
   }
 }
@@ -1047,8 +1014,30 @@ body {
 .ct-wave-hand { transform-box: fill-box; transform-origin: bottom center; animation: rg-hand-wave 0.9s ease-in-out infinite; }
 @keyframes rg-hand-wave { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(18deg); } }
 
+.ct-smoke { animation: rg-smoke-drift 3.8s ease-in-out infinite; }
+.ct-smoke.s2 { animation-delay: 1.2s; }
+@keyframes rg-smoke-drift {
+  0%, 100% { transform: translateX(-12px); opacity: 0.62; }
+  50% { transform: translateX(22px); opacity: 0.9; }
+}
+
+.ct-wind { animation: rg-wind-gust 1.25s linear infinite; }
+.ct-wind.w2 { animation-delay: 0.4s; }
+.ct-wind.w3 { animation-delay: 0.8s; }
+@keyframes rg-wind-gust {
+  0% { transform: translateX(-30px); opacity: 0; }
+  30% { opacity: 0.9; }
+  100% { transform: translateX(55px); opacity: 0; }
+}
+
+.ct-box-drop { transform-box: fill-box; transform-origin: center bottom; animation: rg-box-drop 1.4s ease-in-out infinite; }
+@keyframes rg-box-drop {
+  0%, 100% { transform: translateY(0); }
+  45% { transform: translateY(-9px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .ct-bob, .ct-rain, .ct-wave, .ct-phone-wave, .ct-pop, .ct-truck, .ct-wheel, .ct-siren, .ct-flash, .ct-heart, .ct-star, .ct-wave-hand, .cartoon-bar.active > span {
+  .ct-bob, .ct-rain, .ct-wave, .ct-phone-wave, .ct-pop, .ct-truck, .ct-wheel, .ct-siren, .ct-flash, .ct-heart, .ct-star, .ct-wave-hand, .ct-smoke, .ct-wind, .ct-box-drop, .cartoon-bar.active > span {
     animation: none;
   }
 }
