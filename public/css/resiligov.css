@@ -937,3 +937,118 @@ body {
     animation: none;
   }
 }
+
+
+/* ============================================================
+   Cute 4-Scene Cartoon Mini-Clip Player (Dashboard)
+   Friendly illustrated story for all ages (Pure CSS + SVG)
+   ============================================================ */
+.cartoon-player {
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 2px solid var(--peach-200);
+  background: #fdf6ee;
+  box-shadow: var(--shadow-sm);
+}
+:root[data-theme="dark"] .cartoon-player { border-color: var(--border-strong); background: #231920; }
+
+.cartoon-bars {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+  padding: 8px 10px 6px; background: var(--plum-800);
+}
+.cartoon-bar {
+  height: 5px; border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.22); overflow: hidden; cursor: pointer; border: 0; padding: 0;
+}
+.cartoon-bar > span {
+  display: block; height: 100%; width: 0%;
+  background: var(--terra-400); border-radius: var(--radius-full);
+}
+.cartoon-bar.done > span { width: 100%; background: #6ee7b7; }
+.cartoon-bar.active > span { width: 100%; animation: rg-chapter-fill 3.6s linear forwards; }
+@keyframes rg-chapter-fill { from { width: 0%; } to { width: 100%; } }
+
+.cartoon-viewport {
+  position: relative; width: 100%; aspect-ratio: 16 / 7.2; min-height: 170px;
+  overflow: hidden;
+}
+.cartoon-svg {
+  display: block; width: 100%; height: 100%;
+  animation: rg-scene-in 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes rg-scene-in {
+  from { opacity: 0.2; transform: scale(0.97); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.cartoon-subtitle {
+  padding: 10px 14px;
+  background: var(--plum-800); color: #fff;
+  font-size: 13.5px; font-weight: 700; text-align: center; line-height: 1.4;
+}
+.cartoon-controls {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  padding: 8px 10px; background: var(--bg-surface); border-top: 1px solid var(--border-subtle);
+}
+.cartoon-chapters { display: flex; flex-wrap: wrap; gap: 5px; }
+
+/* Cartoon Character & Prop Animations */
+.ct-bob { transform-box: fill-box; transform-origin: center bottom; animation: rg-char-bounce 1.4s ease-in-out infinite; }
+@keyframes rg-char-bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+
+.ct-rain { animation: rg-rain-fall 0.9s linear infinite; }
+.ct-rain.d2 { animation-delay: 0.3s; }
+.ct-rain.d3 { animation-delay: 0.6s; }
+@keyframes rg-rain-fall {
+  0% { transform: translate(0, -10px); opacity: 0; }
+  25% { opacity: 0.9; }
+  100% { transform: translate(-8px, 60px); opacity: 0; }
+}
+
+.ct-wave { animation: rg-wave-bob 2.2s ease-in-out infinite; }
+@keyframes rg-wave-bob { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(10px); } }
+
+.ct-phone-wave { transform-box: fill-box; transform-origin: center; animation: rg-phone-wave 1.3s ease-out infinite; }
+.ct-phone-wave.w2 { animation-delay: 0.45s; }
+@keyframes rg-phone-wave { 0% { transform: scale(0.6); opacity: 0.95; } 100% { transform: scale(1.9); opacity: 0; } }
+
+.ct-pop { transform-box: fill-box; transform-origin: center; animation: rg-pop-in 0.8s ease-in-out infinite alternate; }
+@keyframes rg-pop-in { from { transform: scale(0.95); } to { transform: scale(1.06); } }
+
+.ct-truck { animation: rg-truck-drive 3.4s cubic-bezier(0.25, 0.8, 0.35, 1) infinite; }
+@keyframes rg-truck-drive {
+  0% { transform: translateX(-110px); }
+  45%, 80% { transform: translateX(105px); }
+  100% { transform: translateX(260px); }
+}
+
+.ct-wheel { transform-box: fill-box; transform-origin: center; animation: rg-wheel-spin 0.6s linear infinite; }
+@keyframes rg-wheel-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+.ct-siren { animation: rg-siren-flash 0.45s steps(2) infinite; }
+@keyframes rg-siren-flash { 0%, 49% { fill: #ef4444; } 50%, 100% { fill: #3b82f6; } }
+
+.ct-flash { transform-box: fill-box; transform-origin: center; animation: rg-camera-flash 1.6s ease-out infinite; }
+@keyframes rg-camera-flash { 0%, 60% { opacity: 0; transform: scale(0.4); } 70% { opacity: 1; transform: scale(1.3); } 100% { opacity: 0; transform: scale(1.6); } }
+
+.ct-heart { transform-box: fill-box; transform-origin: center; animation: rg-heart-float 2.1s ease-out infinite; }
+.ct-heart.h2 { animation-delay: 0.7s; }
+.ct-heart.h3 { animation-delay: 1.3s; }
+@keyframes rg-heart-float {
+  0% { transform: translateY(8px) scale(0.7); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translateY(-34px) scale(1.1); opacity: 0; }
+}
+
+.ct-star { transform-box: fill-box; transform-origin: center; animation: rg-star-twinkle 1.4s ease-in-out infinite; }
+.ct-star.s2 { animation-delay: 0.5s; }
+@keyframes rg-star-twinkle { 0%, 100% { transform: scale(0.7) rotate(0deg); opacity: 0.55; } 50% { transform: scale(1.2) rotate(20deg); opacity: 1; } }
+
+.ct-wave-hand { transform-box: fill-box; transform-origin: bottom center; animation: rg-hand-wave 0.9s ease-in-out infinite; }
+@keyframes rg-hand-wave { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(18deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ct-bob, .ct-rain, .ct-wave, .ct-phone-wave, .ct-pop, .ct-truck, .ct-wheel, .ct-siren, .ct-flash, .ct-heart, .ct-star, .ct-wave-hand, .cartoon-bar.active > span {
+    animation: none;
+  }
+}
