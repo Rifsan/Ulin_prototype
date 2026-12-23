@@ -981,6 +981,7 @@
       </div>
       <div class="split-2col">
         <div style="display:grid;gap:14px">
+          ${renderPromoPanel()}
           <div class="card map-card">
             <div class="map-head">
               <h2 class="card-title" style="margin:0">Peta Respons Ringkas</h2>
@@ -988,7 +989,6 @@
             </div>
             ${renderMapSvg()}
           </div>
-          ${renderPromoPanel()}
         </div>
         <div class="card">
           <h2 class="card-title">Prioritas Teratas</h2>
