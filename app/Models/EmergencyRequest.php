@@ -11,20 +11,23 @@ class EmergencyRequest extends Model
 {
     protected $fillable = [
         'ticket_code', 'title', 'category', 'disaster_type', 'reporter_name',
-        'reporter_phone', 'district', 'address', 'severity', 'affected_people',
-        'vulnerable_groups', 'requested_resource_id', 'requested_qty', 'description',
-        'urgency_level', 'urgency_score', 'urgency_reasons', 'sla_hours', 'status',
-        'assigned_team', 'evidence_photo_path', 'evidence_note',
+        'reporter_phone', 'district', 'unit_name', 'lead_agency', 'supporting_agencies',
+        'address', 'severity', 'affected_people', 'vulnerable_groups',
+        'requested_resource_id', 'requested_qty', 'description',
+        'urgency_level', 'urgency_score', 'urgency_reasons', 'sla_hours', 'due_at',
+        'status', 'assigned_team', 'evidence_photo_path', 'evidence_note',
         'evidence_uploaded_by', 'evidence_uploaded_at', 'rejection_reason',
     ];
 
     protected $casts = [
         'vulnerable_groups' => 'array',
+        'supporting_agencies' => 'array',
         'urgency_reasons' => 'array',
         'affected_people' => 'integer',
         'requested_qty' => 'integer',
         'urgency_score' => 'integer',
         'sla_hours' => 'integer',
+        'due_at' => 'datetime',
         'evidence_uploaded_at' => 'datetime',
     ];
 
@@ -61,6 +64,9 @@ class EmergencyRequest extends Model
             'category' => $this->category,
             'disasterType' => $this->disaster_type,
             'district' => $this->district,
+            'unitName' => $this->unit_name,
+            'leadAgency' => $this->lead_agency,
+            'supportingAgencies' => $this->supporting_agencies ?? [],
             'address' => $this->address,
             'reporterName' => $maskPublic ? UrgencyCalculator::maskName($this->reporter_name) : $this->reporter_name,
             'reporterPhone' => $maskPublic ? UrgencyCalculator::maskPhone($this->reporter_phone) : $this->reporter_phone,
@@ -76,6 +82,7 @@ class EmergencyRequest extends Model
             ] : null,
             'urgency' => $urgency,
             'sla' => UrgencyCalculator::getSlaInfo($this->created_at, $this->sla_hours, $this->status),
+            'dueAt' => $this->due_at?->toISOString(),
             'status' => $this->status,
             'assignedTeam' => $this->assigned_team,
             'createdAt' => $this->created_at?->toISOString(),

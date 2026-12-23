@@ -12,17 +12,20 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Asisten Siaga ResiliGov (Hybrid):
- * - Jika NINEROUTER_API_KEY diisi di .env, gunakan AI 9Router dengan konteks
- *   data live ResiliGov (tiket & stok posko, tetap hormati masking privasi).
- * - Jika belum diisi atau 9Router gagal/timeout, otomatis fallback ke rule engine.
+ * Asisten ULIN (Kota Samarinda):
+ * - Jika NINEROUTER_API_KEY diisi di .env, gunakan API 9Router dengan konteks data live ULIN.
+ * - Jika belum diisi atau gagal/timeout, otomatis fallback ke rule engine.
  */
 class ChatController extends Controller
 {
     private const STATUS_LABELS = [
-        'DIAJUKAN' => 'Diajukan', 'PERLU_REVISI' => 'Perlu Revisi',
-        'PERSETUJUAN_L2' => 'Menunggu Persetujuan BPBD', 'DITUGASKAN' => 'Ditugaskan ke Petugas',
-        'MENUNGGU_KONFIRMASI' => 'Menunggu Konfirmasi Warga', 'SELESAI' => 'Selesai Terkonfirmasi',
+        'DIAJUKAN' => 'Diajukan',
+        'PERLU_REVISI' => 'Perlu Revisi',
+        'PERSETUJUAN_INSTANSI' => 'Persetujuan Admin Instansi',
+        'KEPUTUSAN_KOORDINATOR' => 'Menunggu Keputusan Koordinator',
+        'DITUGASKAN' => 'Ditugaskan ke Petugas',
+        'VERIFIKASI_BUKTI' => 'Verifikasi Bukti',
+        'SELESAI' => 'Selesai Terverifikasi',
         'DITOLAK' => 'Ditolak',
     ];
 
@@ -33,17 +36,16 @@ class ChatController extends Controller
 
         if ($raw === '') {
             return response()->json([
-                'reply' => 'Masukkan kode tiket (misalnya `RGV-2026-002`), tanyakan kondisi darurat paling kritis, cek stok logistik posko, atau jelaskan keluhan Anda.',
+                'reply' => 'Masukkan kode tiket (misalnya `ULIN-0151`), tanyakan kondisi darurat paling kritis, cek stok logistik posko Samarinda, atau jelaskan keluhan Anda.',
                 'actions' => [
                     ['label' => 'Ringkasan Kritis', 'prompt' => 'Apa yang paling kritis sekarang?'],
                     ['label' => 'Cek Stok Posko', 'prompt' => 'Bagaimana kondisi stok logistik?'],
-                    ['label' => 'Cara Mengajukan', 'prompt' => 'Bagaimana alur persetujuan di ResiliGov?'],
+                    ['label' => 'Cek ULIN-0151', 'prompt' => 'Cek tiket ULIN-0151'],
                 ],
-                'source' => config('services.nine_router.api_key') ? 'Asisten ResiliGov' : 'Data ResiliGov',
+                'source' => config('services.nine_router.api_key') ? 'Asisten ULIN' : 'Data ULIN',
             ]);
         }
 
-        // Jalur AI via 9Router (OpenAI-compatible) jika API key tersedia
         $apiKey = (string) config('services.nine_router.api_key', '');
         if ($apiKey !== '') {
             $aiResponse = $this->tryNineRouter($raw, $role, $apiKey);
@@ -52,7 +54,6 @@ class ChatController extends Controller
             }
         }
 
-        // Fallback otomatis ke Rule Engine
         return response()->json($this->ruleBasedReply($raw, $role));
     }
 
@@ -64,11 +65,11 @@ class ChatController extends Controller
 
         $context = $this->buildLiveContext($message, $role);
         $systemPrompt = implode("\n", [
-            'Kamu adalah Asisten Siaga ResiliGov, pusat kendali layanan darurat publik (AXIS 2026).',
+            'Kamu adalah Asisten ULIN untuk koordinasi layanan darurat publik Kota Samarinda.',
             'Gunakan bahasa Indonesia yang lugas, jelas, tanpa basa-basi berlebihan, tanpa tanda seru berlebihan, dan tanpa emoji atau emotikon.',
-            'Gunakan HANYA data live ResiliGov di bawah untuk status tiket, stok, dan SLA. Jangan mengarang kode tiket atau angka stok.',
-            'Jika pengguna melaporkan kondisi darurat, beri saran keselamatan cepat + rekomendasi kategori layanan (EVAKUASI/LOGISTIK/PEMULIHAN/SURAT).',
-            'Jangan pernah membocorkan nama/nomor telepon asli pelapor yang disamarkan.',
+            'Gunakan HANYA data ULIN di bawah untuk status tiket, instansi utama, instansi pendukung, stok, dan SLA. Jangan mengarang kode tiket atau angka stok.',
+            'ULIN tidak menggantikan BPBD, Damkar, kepolisian, rumah sakit, PLN, atau PDAM.',
+            'Jangan pernah membocorkan nama atau nomor telepon asli pelapor yang disamarkan.',
             '',
             "=== PERAN AKTIF PENGGUNA: {$role} ===",
             $context,
@@ -99,12 +100,10 @@ class ChatController extends Controller
                 return null;
             }
 
-            $usedModel = (string) data_get($data, 'model', $model);
-
             return [
                 'reply' => $reply,
                 'actions' => $this->suggestActions($message),
-                'source' => 'Asisten ResiliGov',
+                'source' => 'Asisten ULIN',
             ];
         } catch (\Throwable $e) {
             Log::warning('9Router chat error', ['error' => $e->getMessage()]);
@@ -114,7 +113,7 @@ class ChatController extends Controller
 
     private function buildLiveContext(string $message, string $role): string
     {
-        $maskPublic = in_array($role, ['pimpinan', 'warga'], true);
+        $maskPublic = $role === 'warga';
         $requests = EmergencyRequest::with('auditLogs')->orderByDesc('urgency_score')->get();
         $resources = Resource::orderBy('id')->get();
 
@@ -133,24 +132,24 @@ class ChatController extends Controller
             $sla = UrgencyCalculator::getSlaInfo($r->created_at, $r->sla_hours, $r->status);
             $name = $maskPublic ? UrgencyCalculator::maskName($r->reporter_name) : $r->reporter_name;
             $statusLabel = self::STATUS_LABELS[$r->status] ?? $r->status;
+            $support = $r->supporting_agencies ? implode(', ', $r->supporting_agencies) : '-';
             $last = $r->auditLogs->last();
-            $lines[] = "- {$r->ticket_code} | {$statusLabel} | {$r->urgency_level} ({$r->urgency_score}/100) | {$sla['label']} | {$r->district} | Pelapor: {$name} | Judul: {$r->title}"
+            $lines[] = "- {$r->ticket_code} | {$statusLabel} | {$r->urgency_level} ({$r->urgency_score}/100) | {$sla['label']} | {$r->district} | PJ Utama: {$r->lead_agency} | Pendukung: {$support} | Pelapor: {$name} | Judul: {$r->title}"
                 .($r->assigned_team ? " | Tim: {$r->assigned_team}" : '')
                 .($last ? " | Update: {$last->action}" : '');
         }
 
-        $lines[] = 'Stok Logistik Posko:';
+        $lines[] = 'Stok Logistik Posko Samarinda:';
         foreach ($resources as $res) {
             $pct = (int) round($res->stock / max(1, $res->capacity) * 100);
             $flag = $pct <= 30 ? ' [MENIPIS]' : '';
             $lines[] = "- {$res->code} {$res->name}: {$res->stock}/{$res->capacity} {$res->unit} ({$pct}%){$flag}";
         }
 
-        // Pastikan tiket yang disebut eksplisit selalu disertakan
-        if (preg_match('/RGV-\d{4}-\d{3}/', strtoupper($message), $m)) {
+        if (preg_match('/(?:ULIN-\d{4}|RGV-\d{4}-\d{3})/', strtoupper($message), $m)) {
             $exact = $requests->firstWhere('ticket_code', $m[0]);
             if ($exact) {
-                $lines[] = "Detail Tiket {$exact->ticket_code}: deskripsi=\"{$exact->description}\", terdampak={$exact->affected_people} jiwa, kategori={$exact->category}, bencana={$exact->disaster_type}.";
+                $lines[] = "Detail Tiket {$exact->ticket_code}: unit=\"{$exact->unit_name}\", deskripsi=\"{$exact->description}\", terdampak={$exact->affected_people} jiwa, kategori={$exact->category}, bencana={$exact->disaster_type}.";
             }
         }
 
@@ -160,24 +159,24 @@ class ChatController extends Controller
     private function suggestActions(string $raw): array
     {
         $q = mb_strtolower($raw);
-        if (preg_match('/RGV-\d{4}-\d{3}/', strtoupper($raw), $m)) {
+        if (preg_match('/(?:ULIN-\d{4}|RGV-\d{4}-\d{3})/', strtoupper($raw), $m)) {
             return [
                 ['label' => "Buka Detail {$m[0]}", 'openTicketId' => $m[0]],
-                ['label' => 'Lihat Antrean Proses', 'navigate' => 'queue'],
+                ['label' => 'Lihat Persetujuan', 'navigate' => 'queue'],
             ];
         }
-        if (preg_match('/(stok|logistik|masker|air|pangan|selimut|tenda|posko)/', $q)) {
-            return [['label' => 'Buka Menu Stok Posko', 'navigate' => 'inventory']];
+        if (preg_match('/(stok|logistik|masker|air|pangan|selimut|tenda|posko|hepa)/', $q)) {
+            return [['label' => 'Buka Tindak Lanjut & Stok', 'navigate' => 'inventory']];
         }
         if (preg_match('/(banjir|asap|longsor|evakuasi|lapor|ajukan|butuh|minta)/', $q)) {
             return [
                 ['label' => 'Buka Form Pengajuan', 'navigate' => 'submit'],
-                ['label' => 'Cek Tiket Serupa', 'navigate' => 'track'],
+                ['label' => 'Lacak Permohonan', 'navigate' => 'track'],
             ];
         }
 
         return [
-            ['label' => 'Buka Antrean Proses', 'navigate' => 'queue'],
+            ['label' => 'Lihat Persetujuan', 'navigate' => 'queue'],
             ['label' => 'Cek Stok Posko', 'navigate' => 'inventory'],
         ];
     }
@@ -186,22 +185,25 @@ class ChatController extends Controller
     {
         $q = mb_strtolower($raw);
 
-        if (preg_match('/RGV-\d{4}-\d{3}/', strtoupper($raw), $m)) {
+        if (preg_match('/(?:ULIN-\d{4}|RGV-\d{4}-\d{3})/', strtoupper($raw), $m)) {
             $item = EmergencyRequest::with('auditLogs')->where('ticket_code', $m[0])->first();
             if (!$item) {
                 return [
-                    'reply' => "Saya tidak menemukan tiket **{$m[0]}** di data saat ini. Pastikan kode tiket benar atau buka halaman **Lacak & Publik** untuk mencari berdasarkan wilayah.",
-                    'actions' => [['label' => 'Buka Lacak & Publik', 'navigate' => 'track']],
-                    'source' => 'Data ResiliGov',
+                    'reply' => "Tiket **{$m[0]}** tidak ditemukan di data ULIN saat ini. Pastikan kode tiket benar atau buka halaman **Pelacakan Permohonan**.",
+                    'actions' => [['label' => 'Buka Pelacakan', 'navigate' => 'track']],
+                    'source' => 'Data ULIN',
                 ];
             }
             $sla = UrgencyCalculator::getSlaInfo($item->created_at, $item->sla_hours, $item->status);
             $last = $item->auditLogs->last();
             $label = ['KRITIS' => 'Kritis', 'TINGGI' => 'Tinggi', 'SEDANG' => 'Sedang'][$item->urgency_level] ?? $item->urgency_level;
+            $support = $item->supporting_agencies ? implode(', ', $item->supporting_agencies) : 'Tidak ada';
             $reply = "Status tiket **{$item->ticket_code}**: *{$item->title}*\n"
                 .'• **Status:** '.(self::STATUS_LABELS[$item->status] ?? $item->status)."\n"
                 ."• **Prioritas:** {$label} (Skor {$item->urgency_score}/100 · {$sla['label']})\n"
-                ."• **Wilayah:** {$item->district}\n"
+                ."• **Lokasi:** {$item->district}\n"
+                .'• **PJ Utama:** '.($item->lead_agency ?: 'BPBD Kota Samarinda')."\n"
+                ."• **Pendukung:** {$support}\n"
                 .($last ? "• **Update terakhir:** {$last->action} oleh {$last->actor_role}\n" : '')
                 .($item->assigned_team ? "• **Tim lapangan:** {$item->assigned_team}" : '');
 
@@ -209,13 +211,13 @@ class ChatController extends Controller
                 'reply' => $reply,
                 'actions' => [
                     ['label' => "Buka Detail {$item->ticket_code}", 'openTicketId' => $item->ticket_code],
-                    ['label' => 'Lihat Antrean Proses', 'navigate' => 'queue'],
+                    ['label' => 'Lihat Persetujuan', 'navigate' => 'queue'],
                 ],
-                'source' => 'Data ResiliGov',
+                'source' => 'Data ULIN',
             ];
         }
 
-        if (preg_match('/(stok|logistik|masker|air bersih|pangan|selimut|tenda|gudang|posko)/', $q)
+        if (preg_match('/(stok|logistik|masker|air bersih|pangan|selimut|tenda|gudang|posko|hepa)/', $q)
             && !preg_match('/(ajukan|butuh|minta|kirim)/', $q)) {
             $resources = Resource::orderBy('id')->get();
             $lines = $resources->map(function ($r) {
@@ -225,12 +227,12 @@ class ChatController extends Controller
             $low = $resources->filter(fn ($r) => $r->stock / max(1, $r->capacity) <= 0.3);
 
             return [
-                'reply' => "Kondisi **Stok Logistik Posko** terkini:\n".$lines->implode("\n")
+                'reply' => "Kondisi **Stok Logistik Posko Samarinda**:\n".$lines->implode("\n")
                     .($low->isNotEmpty()
-                        ? "\n\nPerhatian: **".$low->pluck('name')->implode(', ').'** berada di bawah 30% kapasitas dan perlu segera di-restok oleh peran BPBD (L2).'
+                        ? "\n\nPerhatian: **".$low->pluck('name')->implode(', ').'** berada di bawah 30% kapasitas dan perlu ditambah oleh Admin Instansi, Koordinator, atau Admin ULIN.'
                         : "\n\nSeluruh stok saat ini berada pada level aman."),
-                'actions' => [['label' => 'Buka Menu Stok Posko', 'navigate' => 'inventory']],
-                'source' => 'Data ResiliGov',
+                'actions' => [['label' => 'Buka Tindak Lanjut & Stok', 'navigate' => 'inventory']],
+                'source' => 'Data ULIN',
             ];
         }
 
@@ -248,26 +250,27 @@ class ChatController extends Controller
             });
 
             return [
-                'reply' => "Ringkasan kondisi **ResiliGov** saat ini (peran aktif: **{$role}**):\n"
+                'reply' => "Ringkasan kondisi **ULIN Samarinda** (peran aktif: **{$role}**):\n"
                     ."• **Tiket aktif:** {$active->count()} dari {$all->count()} total\n"
                     ."• **Prioritas kritis aktif:** {$critical->count()}\n"
                     ."• **Melewati batas SLA:** {$overdue->count()}\n"
-                    .'• **Menunggu konfirmasi warga:** '.$active->where('status', 'MENUNGGU_KONFIRMASI')->count()."\n\n"
+                    .'• **Menunggu verifikasi bukti:** '.$active->where('status', 'VERIFIKASI_BUKTI')->count()."\n\n"
                     ."**Prioritas teratas:**\n".($topLines->isNotEmpty() ? $topLines->implode("\n") : '• Belum ada tiket aktif.'),
-                'actions' => [['label' => 'Buka Antrean Proses', 'navigate' => 'queue']],
-                'source' => 'Data ResiliGov',
+                'actions' => [['label' => 'Lihat Persetujuan', 'navigate' => 'queue']],
+                'source' => 'Data ULIN',
             ];
         }
 
         if (preg_match('/(banjir|asap|kabut|longsor|pohon|gempa|evakuasi|terjebak|lansia|balita|sakit|surat|dispensasi|lapor|ajukan|butuh|minta)/', $q)) {
             $category = 'LOGISTIK';
-            $disaster = 'Banjir';
+            $disaster = 'Kabut Asap';
             $severity = 'tinggi';
-            $tips = 'Jaga barang penting di tempat tinggi dan koordinasikan titik temu aman bersama RT/RW.';
+            $tips = 'Jaga barang penting di tempat aman dan koordinasikan titik temu bersama pengurus setempat.';
             if (preg_match('/(evakuasi|terjebak|arus|tenggelam|mengungsi|tenda)/', $q)) {
                 $category = 'EVAKUASI';
+                $disaster = str_contains($q, 'banjir') ? 'Banjir' : 'Kabut Asap';
                 $severity = 'darurat';
-                $tips = 'Segera pindah ke area lebih tinggi/zona aman, jauhi instalasi listrik yang terendam, dan siapkan kontak darurat.';
+                $tips = 'Segera pindah ke area yang lebih tinggi atau ruang aman, jauhi instalasi listrik yang terendam, dan siapkan kontak darurat.';
             } elseif (preg_match('/(pohon|jalan|tertutup|jembatan|drainase|fasilitas|lampu|sanitasi)/', $q)) {
                 $category = 'PEMULIHAN';
                 $disaster = str_contains($q, 'pohon') ? 'Angin Kencang / Pohon Tumbang' : 'Banjir';
@@ -275,18 +278,16 @@ class ChatController extends Controller
             } elseif (preg_match('/(surat|dispensasi|izin|sekolah|kerja|keterangan)/', $q)) {
                 $category = 'SURAT';
                 $severity = 'sedang';
-                $tips = 'Siapkan nama instansi/sekolah tujuan serta nomor RT/RW sesuai KTP agar verifikasi kelurahan lebih cepat.';
+                $tips = 'Siapkan nama unit atau instansi tujuan serta lokasi sesuai identitas agar verifikasi lebih cepat.';
             }
             if (preg_match('/(asap|kabut|sesak|napas|ispa)/', $q)) {
                 $disaster = 'Kabut Asap';
-                $tips = 'Kurangi aktivitas luar ruang, tutup celah ventilasi, dan gunakan masker filtrasi (N95/KF94) terutama bagi kelompok rentan.';
+                $tips = 'Kurangi aktivitas luar ruang, tutup celah ventilasi, dan gunakan masker filtrasi (N95/KF94).';
             } elseif (str_contains($q, 'longsor')) {
                 $disaster = 'Tanah Longsor';
-                $tips = 'Segera menjauh dari lereng atau tebing retak dan pantau arahan petugas setempat.';
+                $tips = 'Menjauh dari lereng atau tebing retak dan ikuti arahan petugas setempat.';
             } elseif (str_contains($q, 'gempa')) {
                 $disaster = 'Gempa Bumi';
-            } elseif (preg_match('/(kering|air bersih)/', $q)) {
-                $disaster = 'Kekeringan / Krisis Air';
             }
             $vulnerable = [];
             if (preg_match('/(lansia|nenek|kakek|orang tua)/', $q)) $vulnerable[] = 'lansia';
@@ -300,44 +301,46 @@ class ChatController extends Controller
                 'reply' => "Berdasarkan keterangan Anda, kategori yang sesuai adalah **{$category}** untuk kejadian **{$disaster}**.\n"
                     ."• **Estimasi prioritas awal:** {$preview['label']} (skor ~{$preview['score']}/100 · target SLA {$preview['slaHours']} jam)\n"
                     .($vulnerable ? '• **Kelompok rentan terdeteksi:** '.implode(', ', $vulnerable)."\n" : '')
-                    ."• **Saran keselamatan cepat:** {$tips}",
+                    ."• **Saran keselamatan:** {$tips}\n\n"
+                    .'Catatan: ULIN tidak menggantikan BPBD, Damkar, kepolisian, rumah sakit, PLN, atau PDAM.',
                 'actions' => [
                     ['label' => 'Buka Form Pengajuan', 'navigate' => 'submit'],
-                    ['label' => 'Cek Tiket Serupa', 'navigate' => 'track'],
+                    ['label' => 'Lacak Permohonan', 'navigate' => 'track'],
                 ],
                 'source' => 'Panduan Triase',
             ];
         }
 
-        if (preg_match('/(alur|cara|proses|persetujuan|approval|privasi|aman|sdg|axis|peran|role|bukti|konfirmasi)/', $q)) {
+        if (preg_match('/(alur|cara|proses|persetujuan|approval|privasi|aman|peran|role|bukti|konfirmasi|verifikasi)/', $q)) {
             return [
-                'reply' => "Alur penanganan permohonan di **ResiliGov**:\n"
-                    ."1. **Warga** mengajukan layanan (skor urgensi & SLA otomatis).\n"
-                    ."2. **Operator Kelurahan (L1)** memverifikasi validitas wilayah.\n"
-                    ."3. **BPBD / Dinas (L2)** mengecek stok logistik, menyetujui, & menugaskan tim.\n"
-                    ."4. **Petugas Lapangan** wajib mengunggah foto bukti pelaksanaan.\n"
-                    ."5. **Warga** mengonfirmasi selesai (*closed-loop*) atau membuka ulang tiket.\n\n"
-                    .'Identitas pelapor otomatis disamarkan pada tampilan publik/pimpinan.',
+                'reply' => "Alur penanganan permohonan di **ULIN Kota Samarinda**:\n"
+                    ."1. **Warga** mengajukan permohonan dengan 1 instansi penanggung jawab utama dan instansi pendukung.\n"
+                    ."2. **Verifikator** memeriksa kelengkapan pengajuan dan koordinasi instansi.\n"
+                    ."3. **Admin Instansi** menyetujui kesiapan sumber daya tingkat 1.\n"
+                    ."4. **Koordinator** menetapkan keputusan akhir (Setujui, Minta revisi, atau Tolak).\n"
+                    ."5. **Petugas** melaksanakan tindak lanjut dan mengunggah bukti (PDF/JPG/PNG).\n"
+                    ."6. **Verifikator** memverifikasi bukti sebelum laporan ditutup (gerbang verifikasi).\n\n"
+                    .'Identitas pelapor otomatis disamarkan pada tampilan warga/publik.',
                 'actions' => [
-                    ['label' => 'Ajukan Layanan', 'navigate' => 'submit'],
-                    ['label' => 'Lihat Antrean Proses', 'navigate' => 'queue'],
+                    ['label' => 'Ajukan Permohonan', 'navigate' => 'submit'],
+                    ['label' => 'Lihat Persetujuan', 'navigate' => 'queue'],
                 ],
                 'source' => 'Panduan Layanan',
             ];
         }
 
         return [
-            'reply' => "Saya bisa membantu beberapa hal secara langsung dari data ResiliGov:\n"
-                ."• Ketik kode tiket seperti **`RGV-2026-002`** untuk cek status.\n"
+            'reply' => "Saya dapat membantu beberapa hal dari data ULIN Samarinda:\n"
+                ."• Ketik kode tiket seperti **`ULIN-0151`** untuk memeriksa status.\n"
                 ."• Tanya **\"Apa yang paling kritis sekarang?\"** untuk ringkasan SLA.\n"
                 ."• Tanya **\"Bagaimana stok masker?\"** untuk memantau logistik posko.\n"
-                .'• Jelaskan kondisi darurat Anda (misalnya *"Banjir setinggi lutut dan ada lansia"*) untuk panduan triase cepat.',
+                .'• Jelaskan kondisi darurat Anda untuk panduan kategori dan triase awal.',
             'actions' => [
                 ['label' => 'Ringkasan Kritis', 'prompt' => 'Apa yang paling kritis sekarang?'],
                 ['label' => 'Cek Stok Posko', 'prompt' => 'Bagaimana kondisi stok logistik?'],
-                ['label' => 'Cek RGV-2026-002', 'prompt' => 'Cek tiket RGV-2026-002'],
+                ['label' => 'Cek ULIN-0151', 'prompt' => 'Cek tiket ULIN-0151'],
             ],
-            'source' => 'Data ResiliGov',
+            'source' => 'Data ULIN',
         ];
     }
 }

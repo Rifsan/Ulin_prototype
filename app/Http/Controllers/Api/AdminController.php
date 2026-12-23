@@ -13,14 +13,14 @@ use Illuminate\Validation\Rule;
 
 class AdminController extends Controller
 {
-    private const ALLOWED_ROLES = ['warga', 'kelurahan', 'bpbd', 'petugas', 'pimpinan', 'admin'];
+    private const ALLOWED_ROLES = ['warga', 'petugas', 'verifikator', 'admin_instansi', 'koordinator', 'admin_ulin'];
 
     private function guard(Request $request): ?JsonResponse
     {
         $roleId = (string) ($request->query('roleId') ?? $request->input('roleId') ?? '');
-        if (!in_array($roleId, ['admin', 'pimpinan'], true)) {
+        if (!in_array($roleId, ['admin_ulin', 'koordinator'], true)) {
             return response()->json([
-                'error' => 'Akses Admin Panel hanya untuk peran Admin atau Pimpinan.',
+                'error' => 'Akses Admin ULIN hanya untuk peran Admin ULIN atau Koordinator.',
             ], 403);
         }
 
@@ -121,8 +121,8 @@ class AdminController extends Controller
             $user->name = trim($validated['name']);
         }
         if (isset($validated['role'])) {
-            if ($user->role === 'admin' && $validated['role'] !== 'admin' && User::where('role', 'admin')->count() <= 1) {
-                return response()->json(['error' => 'Minimal harus ada 1 akun Admin aktif.'], 400);
+            if ($user->role === 'admin_ulin' && $validated['role'] !== 'admin_ulin' && User::where('role', 'admin_ulin')->count() <= 1) {
+                return response()->json(['error' => 'Minimal harus ada 1 akun Admin ULIN aktif.'], 400);
             }
             $user->role = $validated['role'];
         }
@@ -144,8 +144,8 @@ class AdminController extends Controller
         if (!$user) {
             return response()->json(['error' => 'Pengguna tidak ditemukan.'], 404);
         }
-        if ($user->role === 'admin' && User::where('role', 'admin')->count() <= 1) {
-            return response()->json(['error' => 'Tidak dapat menghapus akun Admin terakhir.'], 400);
+        if ($user->role === 'admin_ulin' && User::where('role', 'admin_ulin')->count() <= 1) {
+            return response()->json(['error' => 'Tidak dapat menghapus akun Admin ULIN terakhir.'], 400);
         }
 
         $user->delete();

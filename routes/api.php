@@ -9,7 +9,7 @@ use App\Http\Controllers\Api\ResourceController;
 use App\Http\Controllers\Api\SystemController;
 use Illuminate\Support\Facades\Route;
 
-// API ResiliGov — Native Laravel 13
+// API ULIN (Kota Samarinda) - Native Laravel 13
 Route::get('/health', [SystemController::class, 'health']);
 Route::get('/stats', [SystemController::class, 'stats']);
 Route::post('/reset', [SystemController::class, 'reset']);
@@ -23,7 +23,7 @@ Route::prefix('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
 });
 
-// Admin Panel (Khusus Admin / Pimpinan)
+// Admin ULIN Panel (Khusus Admin ULIN / Koordinator)
 Route::prefix('admin')->group(function () {
     Route::get('/overview', [AdminController::class, 'overview']);
     Route::get('/users', [AdminController::class, 'users']);

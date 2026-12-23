@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="ResiliGov - Siaga Saat Dibutuhkan. Sistem Manajemen Layanan Darurat Publik.">
-  <title>ResiliGov - Siaga Saat Dibutuhkan</title>
+  <meta name="description" content="ULIN - Siaga Saat Dibutuhkan. Platform Tata Kelola Layanan Darurat Publik Kota Samarinda.">
+  <title>ULIN - Siaga Saat Dibutuhkan | Kota Samarinda</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/css/resiligov.css?v={{ filemtime(public_path('css/resiligov.css')) }}">
 </head>
@@ -25,7 +25,8 @@
           <button type="button" class="util-link" data-view="auth">Masuk</button>
           <button type="button" class="util-link" data-view="register">Daftar</button>
           <button type="button" class="util-link" data-view="dashboard">Dashboard</button>
-          <button type="button" class="util-link" id="btn-util-admin">Admin Panel</button>
+          <button type="button" class="util-link" data-view="notifications">Notifikasi</button>
+          <button type="button" class="util-link" id="btn-util-admin">Admin ULIN</button>
         </div>
         <div class="utility-right">
           <label class="util-pill" title="Mode Tampilan Perangkat">
@@ -42,11 +43,11 @@
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/></svg>
             <select id="role-select" class="util-select" aria-label="Ganti peran demo pengguna">
               <option value="warga">Warga</option>
-              <option value="kelurahan">Kelurahan (L1)</option>
-              <option value="bpbd">BPBD / Dinas (L2)</option>
-              <option value="petugas">Petugas Lapangan</option>
-              <option value="pimpinan">Pimpinan / Publik</option>
-              <option value="admin">Admin</option>
+              <option value="petugas">Petugas</option>
+              <option value="verifikator">Verifikator</option>
+              <option value="admin_instansi">Admin Instansi</option>
+              <option value="koordinator">Koordinator</option>
+              <option value="admin_ulin">Admin ULIN</option>
             </select>
           </label>
           <button type="button" id="btn-open-guide" class="util-btn" title="Lihat tutorial singkat">
@@ -68,50 +69,55 @@
       <div id="workspace-layout" class="workspace-layout" hidden>
         <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
 
-        <aside id="figma-sidebar" class="figma-sidebar" aria-label="Navigasi utama ResiliGov">
+        <aside id="figma-sidebar" class="figma-sidebar" aria-label="Navigasi utama ULIN">
           <div class="sidebar-brand">
             <button type="button" class="brand-btn" data-view="landing" aria-label="Kembali ke Beranda publik">
-              <svg class="rg-tri-logo" width="32" height="32" viewBox="0 0 48 48" aria-hidden="true">
-                <path d="M24 6 L41 36 C42.2 38 40.7 40.5 38.4 40.5 H26 L31 32 L21 14 Z" fill="#C97556"/>
-                <path d="M24 6 L7 36 C5.8 38 7.3 40.5 9.6 40.5 H22 L17 32 L27 14 Z" fill="#F1B49C"/>
-                <path d="M17 32 H38.4 C40.7 32 41.5 34.5 40.2 36.8 L37.8 40.5 H9.6 C7.5 40.5 6.8 38.4 8 36.6 Z" fill="#6F4C5A" fill-opacity="0.88"/>
+              <svg class="ulin-badge-logo" width="34" height="34" viewBox="0 0 48 48" aria-hidden="true">
+                <rect width="48" height="48" rx="11" fill="#EFE3C8"/>
+                <path d="M11 10H19V18L15 21L11 18V10Z" fill="#3B2314"/>
+                <path d="M11 19L15 22L19 19V25L15 28L11 25V19Z" fill="#3B2314"/>
+                <path d="M11 26L15 29L19 26V33L15 36.5L11 33V26Z" fill="#3B2314"/>
+                <path d="M29 10H37V18L33 21L29 18V10Z" fill="#3B2314"/>
+                <path d="M29 19L33 22L37 19V25L33 28L29 25V19Z" fill="#3B2314"/>
+                <path d="M29 26L33 29L37 26V33L33 36.5L29 33V26Z" fill="#3B2314"/>
+                <path d="M20 27H28V35.5L24 39.5L20 35.5V27Z" fill="#3B2314"/>
               </svg>
-              <span class="brand-name-side">ResiliGov</span>
+              <span class="brand-name-side">ULIN</span>
             </button>
             <button type="button" class="sidebar-close-btn" id="btn-close-sidebar" aria-label="Tutup sidebar">&times;</button>
           </div>
 
-          <nav class="sidebar-nav" aria-label="Menu Figma ResiliGov">
-            <button type="button" class="nav-item active" data-view="dashboard">
+          <nav class="sidebar-nav" aria-label="Menu ULIN">
+            <button type="button" class="nav-item active" data-view="dashboard" data-roles="warga,petugas,verifikator,admin_instansi,koordinator,admin_ulin">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg>
               <span>Dashboard</span>
             </button>
-            <button type="button" class="nav-item" data-view="submit">
+            <button type="button" class="nav-item" data-view="submit" data-roles="warga,koordinator,admin_ulin">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/><line x1="8" y1="9" x2="11" y2="9"/></svg>
               <span>Pengajuan</span>
             </button>
-            <button type="button" class="nav-item" data-view="queue">
+            <button type="button" class="nav-item" data-view="queue" data-roles="verifikator,admin_instansi,koordinator,admin_ulin">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
               <span>Persetujuan</span>
               <span class="nav-badge" id="sidebar-queue-count" hidden>0</span>
             </button>
-            <button type="button" class="nav-item" data-view="map">
+            <button type="button" class="nav-item" data-view="map" data-roles="warga,petugas,verifikator,admin_instansi,koordinator,admin_ulin">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
               <span>Peta Respons</span>
             </button>
-            <button type="button" class="nav-item" data-view="execution">
+            <button type="button" class="nav-item" data-view="execution" data-roles="petugas,verifikator,admin_instansi,koordinator,admin_ulin">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
               <span>Tindak Lanjut</span>
             </button>
-            <button type="button" class="nav-item" data-view="tracking">
+            <button type="button" class="nav-item" data-view="tracking" data-roles="warga,petugas,verifikator,admin_instansi,koordinator,admin_ulin">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" y1="20" x2="6" y2="14"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="18" y1="20" x2="18" y2="10"/></svg>
               <span>Pelacakan Permohonan</span>
             </button>
-            <button type="button" class="nav-item" data-view="audit">
+            <button type="button" class="nav-item" data-view="audit" data-roles="verifikator,admin_instansi,koordinator,admin_ulin">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="10" y2="18"/></svg>
               <span>Audit Trail</span>
             </button>
-            <button type="button" class="nav-item" data-view="settings">
+            <button type="button" class="nav-item" data-view="settings" data-roles="admin_ulin">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>
               <span>Pengaturan</span>
             </button>
@@ -130,25 +136,22 @@
             <button type="button" class="mobile-menu-btn" id="btn-open-sidebar" aria-label="Buka menu sidebar">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
             </button>
-            <strong>ResiliGov</strong>
+            <strong>ULIN</strong>
             <span class="mobile-role-chip" id="mobile-role-chip">Warga</span>
           </div>
 
           <header class="page-banner">
-            <div>
+            <div class="banner-copy">
+              <div class="banner-kicker" id="banner-kicker">ULIN / DASHBOARD · KOTA SAMARINDA</div>
               <h1 id="banner-title" class="banner-title">Dashboard</h1>
-              <p id="banner-sub" class="banner-sub">Ringkasan operasional layanan darurat publik.</p>
+              <p id="banner-sub" class="banner-sub">Ringkasan operasional layanan darurat publik Kota Samarinda.</p>
             </div>
             <div class="banner-right">
-              <div class="notif-wrap">
-                <button type="button" id="btn-notif-bell" class="notif-btn" aria-label="Notifikasi SLA dan stok" aria-expanded="false">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-                  <span id="notif-count" class="notif-badge" hidden>0</span>
-                </button>
-                <div id="notif-panel" class="notif-panel" hidden></div>
-              </div>
-              <span id="conn-pill" class="conn-pill api">Terhubung</span>
-              <span class="banner-pill" id="banner-role-pill">Warga / Pemohon</span>
+              <button type="button" id="btn-notif-bell" class="notif-btn" aria-label="Buka pusat notifikasi" title="Pusat Notifikasi 6 Peran">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                <span id="notif-count" class="notif-badge" hidden>0</span>
+              </button>
+              <span class="banner-pill" id="banner-role-pill">Dina Pratiwi · Warga</span>
             </div>
           </header>
 
@@ -158,6 +161,11 @@
               <div class="skeleton sk-card"></div>
             </div>
           </main>
+
+          <footer class="ulin-footer">
+            <span id="conn-pill" class="conn-pill api">Terhubung</span>
+            <span>ULIN tidak menggantikan BPBD, Damkar, kepolisian, rumah sakit, PLN, atau PDAM.</span>
+          </footer>
         </div>
       </div>
 
@@ -166,7 +174,7 @@
         <div class="drawer-panel">
           <div class="drawer-header">
             <div>
-              <div class="drawer-code" id="drawer-code">RGV-2026-000</div>
+              <div class="drawer-code" id="drawer-code">ULIN-0000</div>
               <h2 id="drawer-title" class="drawer-title">Detail Tiket</h2>
             </div>
             <div style="display:flex;gap:8px;align-items:center">
@@ -178,28 +186,28 @@
         </div>
       </div>
 
-      <!-- Floating Asisten Siaga -->
+      <!-- Floating Asisten ULIN -->
       <div id="chat-widget" class="chat-widget">
         <div id="chat-panel" class="chat-panel" hidden>
           <div class="chat-header">
             <div>
-              <strong>Asisten Siaga</strong>
+              <strong>Asisten ULIN</strong>
               <span class="chat-sub" id="chat-source-label">Data Terkini</span>
             </div>
-            <button type="button" class="icon-close-btn" id="btn-close-chat" aria-label="Tutup Asisten Siaga">&times;</button>
+            <button type="button" class="icon-close-btn" id="btn-close-chat" aria-label="Tutup Asisten ULIN">&times;</button>
           </div>
           <div id="chat-messages" class="chat-messages"></div>
           <div class="chat-quick" id="chat-quick">
+            <button type="button" class="chip-btn" data-chat-prompt="Cek tiket ULIN-0151">ULIN-0151</button>
             <button type="button" class="chip-btn" data-chat-prompt="Apa yang paling kritis sekarang?">Kritis</button>
             <button type="button" class="chip-btn" data-chat-prompt="Bagaimana kondisi stok logistik?">Stok Posko</button>
-            <button type="button" class="chip-btn" data-chat-prompt="Cek tiket RGV-2026-002">RGV-2026-002</button>
           </div>
           <form id="chat-form" class="chat-form">
-            <input type="text" id="chat-input" class="input" placeholder="Tanya tiket, stok, atau lapor..." autocomplete="off">
+            <input type="text" id="chat-input" class="input" placeholder="Tanya tiket, stok, atau alur..." autocomplete="off">
             <button type="submit" class="btn btn-primary btn-sm">Kirim</button>
           </form>
         </div>
-        <button type="button" id="btn-open-chat" class="chat-fab" aria-label="Buka Asisten Siaga">
+        <button type="button" id="btn-open-chat" class="chat-fab" aria-label="Buka Asisten ULIN">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
           <span>Asisten</span>
         </button>
@@ -212,7 +220,7 @@
           <div class="tour-head">
             <div>
               <span class="tour-kicker" id="tour-step-label">Langkah 1 dari 5</span>
-              <h2 id="tour-title" class="tour-title">Klik Menu Pengajuan</h2>
+              <h2 id="tour-title" class="tour-title">Buka Menu Pengajuan</h2>
             </div>
             <button type="button" class="icon-close-btn" id="btn-tour-close" aria-label="Tutup panduan">&times;</button>
           </div>

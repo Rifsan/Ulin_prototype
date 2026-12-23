@@ -15,7 +15,7 @@ class SystemController extends Controller
     {
         return response()->json([
             'ok' => true,
-            'service' => 'ResiliGov API',
+            'service' => 'ULIN API',
             'mode' => 'laravel',
             'timestamp' => now()->toISOString(),
         ]);
@@ -37,7 +37,9 @@ class SystemController extends Controller
             'kritisAktif' => $requests->where('urgency_level', 'KRITIS')
                 ->whereNotIn('status', ['SELESAI', 'DITOLAK'])->count(),
             'overdue' => $overdue,
-            'menungguKonfirmasi' => $requests->where('status', 'MENUNGGU_KONFIRMASI')->count(),
+            'menungguPersetujuan' => $requests->whereIn('status', ['DIAJUKAN', 'PERSETUJUAN_INSTANSI', 'KEPUTUSAN_KOORDINATOR'])->count(),
+            'verifikasiBukti' => $requests->where('status', 'VERIFIKASI_BUKTI')->count(),
+            'menungguKonfirmasi' => $requests->where('status', 'VERIFIKASI_BUKTI')->count(),
             'lowStock' => $resources->filter(fn ($r) => $r->capacity > 0 && $r->stock / $r->capacity <= 0.3)->count(),
             'slaCompliance' => $total === 0 ? 100 : (int) round((($total - $overdue) / $total) * 100),
         ]);

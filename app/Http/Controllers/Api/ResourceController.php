@@ -18,8 +18,8 @@ class ResourceController extends Controller
 
     public function update(Request $request, string $id): JsonResponse
     {
-        if (!in_array($request->input('roleId'), ['bpbd', 'admin'], true)) {
-            return response()->json(['error' => 'Hanya Verifikator BPBD (L2) atau Admin yang dapat menambah stok logistik.'], 403);
+        if (!in_array($request->input('roleId'), ['admin_instansi', 'koordinator', 'admin_ulin'], true)) {
+            return response()->json(['error' => 'Hanya Admin Instansi, Koordinator, atau Admin ULIN yang dapat menambah stok logistik.'], 403);
         }
         $amount = (int) floor((float) $request->input('addStock', 0));
         if ($amount <= 0 || $amount > 1000) {

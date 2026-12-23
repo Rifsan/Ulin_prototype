@@ -1,16 +1,14 @@
-# ResiliGov - Sistem Layanan Darurat Publik
+# ULIN - Sistem Layanan Darurat Publik (Kota Samarinda)
 
-**Kategori Studi Kasus:** Kategori B - *Organizational Management & Governance* (AXIS 2026 / GALAKSI 2026)
-
-Aplikasi web tata kelola layanan dan bantuan darurat publik berbasis **Laravel 13 Native (Blade + Pure CSS + Vanilla JS)** tanpa Vue, React, atau build step tambahan.
+Aplikasi web tata kelola layanan dan bantuan darurat publik Kota Samarinda berbasis **Laravel 13 Native (Blade + Pure CSS + Vanilla JS)** tanpa Vue, React, atau build step tambahan.
 
 ## Fitur Utama
-- **UI Selaras Figma:** Beranda publik (*"Siaga Saat Dibutuhkan."*), Login & Register split-screen, Sidebar gelap `#3E3037` dengan pill aktif terracotta `#C97556`, Mode Gelap/Terang, dan Pratinjau Multi-Perangkat (Laptop, MacBook, Tablet, iPhone, Android).
-- **Multi-Level Approval Workflow:** Warga → Kelurahan (L1) → BPBD/Dinas (L2) → Petugas Lapangan (wajib foto bukti) → Konfirmasi Warga (*closed-loop*).
-- **Peta Respons Interaktif, Pelacakan & Audit Trail:** Sebaran 6 kelurahan, statistik SVG (Donut, Gauge, alur 6 tahap, SDG), tabel Audit Trail lengkap, dan penyamaran privasi otomatis untuk peran publik/pimpinan.
-- **Stok Logistik Posko Atomik:** Pengecekan dan pengurangan stok bersyarat (`WHERE stock >= qty`) di dalam `DB::transaction()`.
-- **Autentikasi & Admin Panel:** Login email/username + sandi, Register akun baru, quick login demo Google/Facebook, serta Admin Panel untuk manajemen pengguna & ringkasan sistem.
-- **Asisten Siaga Hybrid (9Router API):** Otomatis memakai API 9Router jika `NINEROUTER_API_KEY` diisi di `.env`, dan fallback otomatis ke rule engine jika kosong atau offline.
+- **Desain ULIN (WCAG AA Espresso & Krem):** Palet kanvas `#EFE3C8` / `#F3E9D2`, surface `#FAF5E8`, border `#D9C7A3`, teks & panel `#3B2314`, CTA `#6E421B` (hover `#543112`), mode gelap/terang, serta pratinjau multi-perangkat (Laptop, MacBook, Tablet, iPhone, Android).
+- **Tata Kelola 6 Peran (RBAC Dinamis):** Warga, Petugas, Verifikator, Admin Instansi, Koordinator, dan Admin ULIN dengan menu sidebar menyesuaikan hak akses.
+- **1 Instansi Utama & Gerbang Verifikasi:** Setiap permohonan menetapkan 1 instansi penanggung jawab utama serta instansi pendukung. Petugas mengunggah bukti (PDF/JPG/PNG) dan laporan hanya dapat ditutup setelah lolos verifikasi Verifikator.
+- **Pusat Notifikasi 6 Peran, Peta Respons Samarinda & Audit Trail:** Notifikasi lintas peran live, sebaran 6 wilayah Kota Samarinda, statistik Donut SVG, empty state, skeleton loading, ekspor CSV (UTF-8 BOM), dan cetak PDF berita acara.
+- **Autentikasi & Admin ULIN Panel:** Login email/username + sandi, Register akun baru, quick login demo Google/Facebook, serta panel admin untuk manajemen pengguna.
+- **Asisten ULIN (Hybrid 9Router API):** Otomatis memakai API 9Router jika `NINEROUTER_API_KEY` diisi di `.env`, dan fallback otomatis ke rule engine jika kosong atau offline.
 
 ## Cara Menjalankan Lokal
 ```bash
@@ -18,29 +16,20 @@ composer install
 cp .env.example .env
 php artisan key:generate
 touch database/database.sqlite
-php artisan migrate --seed
+php artisan migrate:fresh --seed
 php artisan serve
 ```
 Buka `http://127.0.0.1:8000/`.
 
-## Akun Demo (Sandi: `resiligov2026`)
-| Peran | Username | Email |
-|---|---|---|
-| Admin | `admin` | `admin@resiligov.go.id` |
-| Kelurahan (L1) | `rahma` | `rahma@resiligov.go.id` |
-| BPBD / Dinas (L2) | `hendra` | `hendra@resiligov.go.id` |
-| Petugas Lapangan | `timalpha` | `timalpha@resiligov.go.id` |
-| Warga | `warga` | `warga@resiligov.go.id` |
-| Pimpinan / Publik | `pimpinan` | `pimpinan@resiligov.go.id` |
+## Akun Demo (Sandi: `ulin2026`)
+| Peran | Nama | Username | Email |
+|---|---|---|---|
+| Warga | Dina Pratiwi | `dina` | `dina@ulin.samarinda.go.id` |
+| Petugas | Arif Wibowo | `arif` | `arif@ulin.samarinda.go.id` |
+| Verifikator | Rina Mahendra | `rina` | `rina@ulin.samarinda.go.id` |
+| Admin Instansi | Bapak Satria | `satria` | `satria@ulin.samarinda.go.id` |
+| Koordinator | Ibu Ratna | `ratna` | `ratna@ulin.samarinda.go.id` |
+| Admin ULIN | Ibu Ratna | `admin` | `admin@ulin.samarinda.go.id` |
 
-## Konfigurasi Opsional `.env`
-```env
-# Proteksi endpoint POST /api/reset di mode produksi
-ALLOW_DEMO_RESET=true
-
-# Chatbot Hybrid 9Router (OpenAI-compatible)
-NINEROUTER_BASE_URL=http://127.0.0.1:20128/v1
-NINEROUTER_API_KEY=
-NINEROUTER_MODEL=tier-mid
-NINEROUTER_TIMEOUT=25
-```
+## Batas Kewenangan
+ULIN tidak menggantikan BPBD, Damkar, kepolisian, rumah sakit, PLN, atau PDAM.

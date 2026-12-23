@@ -12,7 +12,7 @@ use Illuminate\Validation\Rule;
 
 class AuthController extends Controller
 {
-    private const ALLOWED_ROLES = ['warga', 'kelurahan', 'bpbd', 'petugas', 'pimpinan', 'admin'];
+    private const ALLOWED_ROLES = ['warga', 'petugas', 'verifikator', 'admin_instansi', 'koordinator', 'admin_ulin'];
 
     public function login(Request $request): JsonResponse
     {
@@ -79,7 +79,7 @@ class AuthController extends Controller
         $provider = $validated['provider'];
         $email = isset($validated['email'])
             ? mb_strtolower(trim($validated['email']))
-            : "{$provider}.demo@resiligov.go.id";
+            : "{$provider}.demo@ulin.samarinda.go.id";
         $name = isset($validated['name'])
             ? trim($validated['name'])
             : ($provider === 'google' ? 'Pengguna Google Demo' : 'Pengguna Facebook Demo');
