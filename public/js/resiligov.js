@@ -99,6 +99,7 @@
     auditStatus: 'ALL',
     selectedTicketId: null,
     pendingEvidenceUrl: '',
+    tourActive: false,
     onboardingStep: 0,
     submit: { category: 'LOGISTIK', disasterType: 'Banjir', severity: 'tinggi', affectedCount: 10, vulnerableGroups: [], district: DISTRICTS[0].name },
     chatMessages: [{ who: 'bot', text: 'Halo! Saya Asisten Siaga ResiliGov.\nTanyakan kode tiket (mis. RGV-2026-002), stok posko, atau kondisi darurat.', source: 'ResiliGov Live Data Engine', actions: [] }],
@@ -285,101 +286,171 @@
     }));
   }
 
-  function getOnboardingSteps() {
-    const displayName = state.user?.name || roleObj(state.role).label;
-    return [
-      {
-        title: `Selamat Datang, ${displayName}!`,
-        html: `
-          <p style="margin:0;font-size:13.5px;color:var(--text-secondary)">Ini panduan singkat (30 detik) cara menggunakan <strong>ResiliGov</strong> sesuai peran Anda: <strong>${esc(roleObj(state.role).label)}</strong>.</p>
-          <div class="onboard-visual-box">
-            <ul class="onboard-list">
-              <li><span class="onboard-num">1</span><span>Gunakan <strong>sidebar gelap di kiri</strong> untuk pindah antara Dashboard, Pengajuan, Persetujuan, Peta Respons, Tindak Lanjut, Pelacakan, dan Audit Trail.</span></li>
-              <li><span class="onboard-num">2</span><span>Butuh ganti peran demo, mode gelap/terang, atau pratinjau HP/tablet? Semuanya ada di <strong>bar atas</strong>.</span></li>
-            </ul>
-          </div>`,
-      },
-      {
-        title: 'Cara Membuat Kartu / Tiket Darurat',
-        html: `
-          <div class="onboard-visual-box">
-            <ul class="onboard-list">
-              <li><span class="onboard-num">1</span><span>Klik menu <strong>Pengajuan</strong> di sidebar kiri.</span></li>
-              <li><span class="onboard-num">2</span><span>Pilih <strong>Kategori</strong>, <strong>Tingkat Keparahan</strong>, <strong>Jumlah Jiwa</strong>, &amp; kelompok rentan — sistem otomatis menghitung <strong>Skor Urgensi &amp; Target SLA</strong> di panel kanan.</span></li>
-              <li><span class="onboard-num">3</span><span>Isi judul, kontak, alamat &amp; kronologi, lalu klik <strong>Kirim Permohonan</strong>. Anda langsung mendapat <strong>kartu tiket unik</strong> (mis. <code>RGV-2026-008</code>).</span></li>
-            </ul>
-            <div><button type="button" class="btn btn-primary btn-sm" id="onboard-go-submit">Buka Form Pengajuan Sekarang →</button></div>
-          </div>`,
-      },
-      {
-        title: 'Proses, Bukti & Ekspor Laporan',
-        html: `
-          <div class="onboard-visual-box">
-            <ul class="onboard-list">
-              <li><span class="onboard-num">1</span><span>Klik <strong>kartu tiket mana saja</strong> untuk membuka panel detail, memverifikasi L1/L2, mengunggah foto bukti lapangan, atau mengonfirmasi selesai.</span></li>
-              <li><span class="onboard-num">2</span><span>Di dalam detail tiket, klik <strong>Cetak / PDF</strong> untuk mencetak berita acara resmi.</span></li>
-              <li><span class="onboard-num">3</span><span>Di <strong>Pelacakan</strong> dan <strong>Audit Trail</strong>, tersedia tombol <strong>Export CSV</strong> dan <strong>lonceng notifikasi SLA</strong> di kanan atas banner.</span></li>
-            </ul>
-          </div>`,
-      },
-      {
-        title: 'Ada Chatbox Asisten Siaga!',
-        html: `
-          <p style="margin:0;font-size:13.5px;color:var(--text-secondary)">Perhatikan tombol <strong>Asisten</strong> yang menyala di sudut <strong>kanan bawah</strong> layar Anda!</p>
-          <div class="onboard-visual-box">
-            <ul class="onboard-list">
-              <li><span class="onboard-num">?</span><span>Ketik <code>Cek tiket RGV-2026-002</code> untuk melacak status instan.</span></li>
-              <li><span class="onboard-num">!</span><span>Tanya <em>"Apa yang paling kritis sekarang?"</em> atau <em>"Bagaimana stok masker?"</em>.</span></li>
-              <li><span class="onboard-num">+</span><span>Ceritakan kejadian darurat untuk mendapat rekomendasi kategori &amp; saran keselamatan cepat (mendukung AI <strong>9Router</strong>).</span></li>
-            </ul>
-            <div><button type="button" class="btn btn-primary btn-sm" id="onboard-open-chat">Buka Chatbox Sekarang →</button></div>
-          </div>`,
-      },
-    ];
+  const TOUR_STEPS = [
+    {
+      title: '1. Klik Menu "Pengajuan"',
+      desc: 'Langkah pertama untuk minta bantuan: klik tombol <strong>Pengajuan</strong> yang menyala di samping ini.',
+      cue: '👉 Klik menu "Pengajuan" yang menyala',
+      selector: '.figma-sidebar [data-view="submit"]',
+      view: 'dashboard',
+      openSidebarIfNarrow: true,
+    },
+    {
+      title: '2. Pilih Jenis Bantuan',
+      desc: 'Sekarang klik salah satu <strong>kotak jenis bantuan</strong> (misalnya Evakuasi atau Logistik). Nilai prioritas di kanan akan langsung berubah otomatis!',
+      cue: '👉 Klik salah satu jenis bantuan',
+      selector: '.cat-picker',
+      view: 'submit',
+    },
+    {
+      title: '3. Isi Singkat & Kirim Kartu',
+      desc: 'Isi judul, nama, nomor HP, alamat, dan cerita singkat — atau klik tombol bantu di bawah — lalu tekan <strong>Kirim Permohonan</strong> untuk membuat kartu tiket Anda.',
+      cue: '👉 Tekan tombol "Kirim Permohonan" yang menyala',
+      selector: '#btn-submit-request',
+      view: 'submit',
+      helper: 'fill-sample',
+    },
+    {
+      title: '4. Ini Kartu Tiket Anda',
+      desc: 'Kapan saja ingin cek status, lihat foto bukti, atau cetak PDF, cukup <strong>klik kartu tiket yang menyala ini</strong>.',
+      cue: '👉 Klik kartu tiket (atau tekan Lanjut →)',
+      selector: '.ticket-row',
+      view: 'dashboard',
+    },
+    {
+      title: '5. Ada Chatbox Asisten Siaga!',
+      desc: 'Kalau bingung atau malas mengisi formulir, <strong>klik tombol Asisten yang menyala di pojok kanan bawah</strong>! Anda bisa langsung bertanya seperti chat WhatsApp biasa.',
+      cue: '👉 Klik tombol "Asisten" di pojok kanan bawah',
+      selector: '#btn-open-chat',
+      isChatStep: true,
+    },
+  ];
+
+  function positionTour() {
+    if (!state.tourActive) return;
+    const step = TOUR_STEPS[state.onboardingStep];
+    if (!step) return;
+    const hl = document.getElementById('tour-highlight');
+    const pop = document.getElementById('tour-popover');
+    if (!hl || !pop) return;
+
+    const target = document.querySelector(step.selector);
+    if (!target || target.offsetParent === null) {
+      hl.style.width = '0px';
+      hl.style.height = '0px';
+      hl.style.top = '-999px';
+      hl.style.left = '-999px';
+      pop.style.left = `${Math.max(12, Math.round((window.innerWidth - pop.offsetWidth) / 2))}px`;
+      pop.style.top = `${Math.max(12, Math.round((window.innerHeight - pop.offsetHeight) / 2))}px`;
+      return;
+    }
+
+    const r = target.getBoundingClientRect();
+    const pad = 6;
+    const top = Math.max(4, r.top - pad);
+    const left = Math.max(4, r.left - pad);
+    const width = Math.min(window.innerWidth - left - 4, r.width + pad * 2);
+    const height = Math.min(window.innerHeight - top - 4, r.height + pad * 2);
+    hl.style.top = `${top}px`;
+    hl.style.left = `${left}px`;
+    hl.style.width = `${width}px`;
+    hl.style.height = `${height}px`;
+
+    const pw = pop.offsetWidth || 340;
+    const ph = pop.offsetHeight || 220;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    let pLeft = r.left;
+    let pTop = r.bottom + 16;
+
+    if (step.isChatStep) {
+      pLeft = vw - pw - 20;
+      pTop = r.top - ph - 22;
+    } else if (r.right + pw + 24 < vw && r.left < 280) {
+      pLeft = r.right + 18;
+      pTop = r.top;
+    } else if (pTop + ph > vh - 14) {
+      pTop = r.top - ph - 16;
+    }
+    if (pTop < 12) pTop = 12;
+    if (pTop + ph > vh - 12) pTop = Math.max(12, vh - ph - 12);
+    if (pLeft + pw > vw - 12) pLeft = vw - pw - 12;
+    if (pLeft < 12) pLeft = 12;
+    pop.style.left = `${Math.round(pLeft)}px`;
+    pop.style.top = `${Math.round(pTop)}px`;
   }
 
-  function renderOnboarding() {
-    const steps = getOnboardingSteps();
-    const idx = Math.max(0, Math.min(steps.length - 1, state.onboardingStep));
-    const step = steps[idx];
-    document.getElementById('onboard-step-label').textContent = `Langkah ${idx + 1} dari ${steps.length}`;
-    document.getElementById('onboard-title').textContent = step.title;
-    document.getElementById('onboard-content').innerHTML = step.html;
-    document.getElementById('onboard-dots').innerHTML = steps.map((_, i) => `<span class="onboard-step-dot ${i < idx ? 'done' : i === idx ? 'active' : ''}"></span>`).join('');
-    document.getElementById('btn-onboard-prev').hidden = idx === 0;
-    document.getElementById('btn-onboard-next').textContent = idx === steps.length - 1 ? 'Selesai & Mulai' : 'Lanjut →';
-    document.getElementById('btn-open-chat').classList.toggle('spotlight', idx === steps.length - 1);
+  function showTourStep(idx) {
+    const clamped = Math.max(0, Math.min(TOUR_STEPS.length - 1, idx));
+    state.onboardingStep = clamped;
+    const step = TOUR_STEPS[clamped];
 
-    const goSub = document.getElementById('onboard-go-submit');
-    if (goSub) goSub.addEventListener('click', () => { closeOnboarding(); navigate('submit'); });
-    const goChat = document.getElementById('onboard-open-chat');
-    if (goChat) goChat.addEventListener('click', () => {
-      closeOnboarding();
-      document.getElementById('chat-panel').hidden = false;
-      document.getElementById('chat-input')?.focus();
-    });
+    if (step.isChatStep) {
+      document.getElementById('ticket-drawer').hidden = true;
+    }
+    if (step.view && state.view !== step.view) {
+      state.view = step.view;
+      syncChrome();
+      renderView();
+    }
+    if (step.openSidebarIfNarrow && (window.innerWidth <= 980 || ['tablet', 'iphone', 'android'].includes(state.device))) {
+      document.getElementById('figma-sidebar').classList.add('open');
+      document.getElementById('sidebar-backdrop').hidden = false;
+    } else if (!step.openSidebarIfNarrow) {
+      closeSidebar();
+    }
+
+    document.getElementById('tour-step-label').textContent = `Langkah ${clamped + 1} dari ${TOUR_STEPS.length}`;
+    document.getElementById('tour-title').textContent = step.title;
+    document.getElementById('tour-desc').innerHTML = step.desc;
+    document.getElementById('tour-cue').textContent = step.cue;
+    document.getElementById('tour-dots').innerHTML = TOUR_STEPS.map((_, i) => `<span class="tour-dot ${i < clamped ? 'done' : i === clamped ? 'active' : ''}"></span>`).join('');
+    document.getElementById('btn-tour-prev').hidden = clamped === 0;
+    document.getElementById('btn-tour-next').textContent = clamped === TOUR_STEPS.length - 1 ? 'Buka Chatbox →' : 'Lanjut →';
+
+    const helperBox = document.getElementById('tour-helper');
+    if (step.helper === 'fill-sample') {
+      helperBox.innerHTML = '<button type="button" class="btn btn-secondary btn-sm" id="btn-tour-fill-sample" style="width:100%">✨ Isi Contoh Otomatis</button>';
+      document.getElementById('btn-tour-fill-sample').addEventListener('click', () => {
+        const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+        setVal('f-title', 'Butuh bantuan logistik air bersih RT 04');
+        setVal('f-name', state.user?.name || 'Budi Santoso');
+        setVal('f-phone', '081234567890');
+        setVal('f-address', 'Jl. Melati No. 12 RT 04');
+        setVal('f-desc', 'Air bersih di rumah warga terdampak genangan sehingga butuh bantuan segera.');
+        toast('Contoh formulir sudah terisi — silakan klik Kirim Permohonan!', 'success');
+        setTimeout(positionTour, 60);
+      });
+    } else {
+      helperBox.innerHTML = '';
+    }
+
+    document.getElementById('btn-open-chat').classList.toggle('spotlight', Boolean(step.isChatStep));
+    const target = document.querySelector(step.selector);
+    if (target && !step.isChatStep) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    setTimeout(positionTour, 90);
+    setTimeout(positionTour, 360);
   }
 
   function openOnboarding(startStep = 0) {
-    state.onboardingStep = startStep;
-    document.getElementById('onboard-dont-show').checked = loadPref('resiligov_tutorial_done', '0', ['0', '1']) === '1';
-    document.getElementById('onboarding-modal').hidden = false;
-    renderOnboarding();
+    state.tourActive = true;
+    document.getElementById('tour-dont-show').checked = loadPref('resiligov_tutorial_done', '0', ['0', '1']) === '1';
+    document.getElementById('tour-layer').hidden = false;
+    showTourStep(startStep);
   }
 
   function maybeOpenOnboarding() {
     if (loadPref('resiligov_tutorial_done', '0', ['0', '1']) !== '1') {
-      openOnboarding(0);
+      setTimeout(() => openOnboarding(0), 250);
     }
   }
 
   function closeOnboarding() {
-    if (document.getElementById('onboard-dont-show').checked) {
-      savePref('resiligov_tutorial_done', '1');
-    } else {
-      savePref('resiligov_tutorial_done', '0');
-    }
-    document.getElementById('onboarding-modal').hidden = true;
+    state.tourActive = false;
+    savePref('resiligov_tutorial_done', document.getElementById('tour-dont-show').checked ? '1' : '0');
+    document.getElementById('tour-layer').hidden = true;
     document.getElementById('btn-open-chat').classList.remove('spotlight');
   }
 
@@ -745,7 +816,7 @@
             <div class="form-group"><label class="form-label" for="f-qty">Jumlah</label><input id="f-qty" type="number" min="1" max="500" value="5" class="input"></div>
           </div>
           <div class="form-group"><label class="form-label" for="f-desc">Kronologi &amp; Detail</label><textarea id="f-desc" class="textarea" required minlength="15"></textarea></div>
-          <button type="submit" class="btn btn-primary btn-lg">Kirim Permohonan</button>
+          <button type="submit" id="btn-submit-request" class="btn btn-primary btn-lg">Kirim Permohonan</button>
         </form>
         <aside class="card" aria-live="polite">
           <h2 class="card-title">Skoring Urgensi Otomatis</h2>
@@ -1010,7 +1081,10 @@
 
   function bindViewEvents() {
     document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => navigate(b.getAttribute('data-go'))));
-    document.querySelectorAll('[data-open-ticket]').forEach((b) => b.addEventListener('click', () => openTicket(b.getAttribute('data-open-ticket'))));
+    document.querySelectorAll('[data-open-ticket]').forEach((b) => b.addEventListener('click', () => {
+      openTicket(b.getAttribute('data-open-ticket'));
+      if (state.tourActive && state.onboardingStep === 3) setTimeout(() => showTourStep(4), 350);
+    }));
     document.querySelectorAll('[data-pick-role]').forEach((b) => b.addEventListener('click', () => { state.role = b.getAttribute('data-pick-role'); toast(`Peran: ${roleObj(state.role).short}`); loadAll(); }));
     document.querySelectorAll('[data-pick-cat]').forEach((b) => b.addEventListener('click', () => { state.submit.category = b.getAttribute('data-pick-cat'); navigate('submit'); }));
     document.querySelectorAll('[data-qtab]').forEach((b) => b.addEventListener('click', () => { state.queueTab = b.getAttribute('data-qtab'); renderView(); }));
@@ -1087,7 +1161,11 @@
     if (mapReset) mapReset.addEventListener('click', () => { state.selectedDistrict = 'ALL'; renderView(); });
 
     // Submit form
-    document.querySelectorAll('[data-set-cat]').forEach((b) => b.addEventListener('click', () => { state.submit.category = b.getAttribute('data-set-cat'); renderView(); }));
+    document.querySelectorAll('[data-set-cat]').forEach((b) => b.addEventListener('click', () => {
+      state.submit.category = b.getAttribute('data-set-cat');
+      renderView();
+      if (state.tourActive && state.onboardingStep === 1) setTimeout(() => showTourStep(2), 180);
+    }));
     document.querySelectorAll('[data-set-sev]').forEach((b) => b.addEventListener('click', () => { state.submit.severity = b.getAttribute('data-set-sev'); renderView(); }));
     const range = document.getElementById('f-count');
     if (range) range.addEventListener('input', () => { state.submit.affectedCount = Number(range.value) || 1; document.getElementById('f-count-val').textContent = String(state.submit.affectedCount); const p = calcUrgency(state.submit.category, state.submit.affectedCount, state.submit.vulnerableGroups, state.submit.severity); document.getElementById('urgency-preview-box').innerHTML = `${svgGauge(p.score, p.barColor, p.label)}<div><span class="badge ${p.badge}">${esc(p.label)}</span><p style="margin:6px 0 0;font-size:13px">Target SLA: <strong>${p.slaHours} jam</strong></p></div>`; document.getElementById('urgency-reasons').innerHTML = p.reasons.map((x) => `<li>${esc(x)}</li>`).join(''); });
@@ -1110,7 +1188,9 @@
           description: document.getElementById('f-desc').value,
         }) });
         toast(`Tiket ${created.id} diajukan!`, 'success');
+        const wasTourStep3 = state.tourActive && state.onboardingStep === 2;
         state.view = 'dashboard'; await loadAll(); openTicket(created.id);
+        if (wasTourStep3) setTimeout(() => showTourStep(3), 260);
       } catch (err) { toast(err.message, 'error'); }
     });
 
@@ -1213,8 +1293,12 @@
   function init() {
     applyPrefs(); renderChat();
     document.querySelectorAll('.utility-strip [data-view], .figma-sidebar [data-view]').forEach((b) => b.addEventListener('click', () => {
-      if (b.getAttribute('data-view') === 'settings') state.settingsTab = 'general';
-      navigate(b.getAttribute('data-view'));
+      const target = b.getAttribute('data-view');
+      if (target === 'settings') state.settingsTab = 'general';
+      navigate(target);
+      if (state.tourActive && state.onboardingStep === 0 && target === 'submit') {
+        setTimeout(() => showTourStep(1), 220);
+      }
     }));
     document.getElementById('btn-util-admin').addEventListener('click', () => { state.settingsTab = 'admin'; navigate('settings'); });
     document.getElementById('btn-theme-toggle').addEventListener('click', () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; savePref('resiligov_theme', state.theme); applyPrefs(); });
@@ -1234,8 +1318,12 @@
     document.getElementById('btn-close-drawer').addEventListener('click', () => { document.getElementById('ticket-drawer').hidden = true; });
     document.getElementById('ticket-drawer').addEventListener('click', (e) => { if (e.target.id === 'ticket-drawer') e.target.hidden = true; });
     document.getElementById('btn-open-chat').addEventListener('click', () => {
+      const finishChatTour = state.tourActive && state.onboardingStep === 4;
+      if (finishChatTour) closeOnboarding();
       document.getElementById('btn-open-chat').classList.remove('spotlight');
-      document.getElementById('chat-panel').hidden = !document.getElementById('chat-panel').hidden;
+      document.getElementById('chat-panel').hidden = finishChatTour ? false : !document.getElementById('chat-panel').hidden;
+      if (!document.getElementById('chat-panel').hidden) document.getElementById('chat-input')?.focus();
+      if (finishChatTour) toast('Mantap! Chatbox siap dipakai — coba ketik pertanyaanmu.', 'success');
     });
     document.getElementById('btn-close-chat').addEventListener('click', () => { document.getElementById('chat-panel').hidden = true; });
     document.getElementById('btn-print-ticket').addEventListener('click', () => window.print());
@@ -1243,13 +1331,21 @@
       if (state.view === 'landing' || state.view === 'auth' || state.view === 'register') navigate('dashboard');
       openOnboarding(0);
     });
-    document.getElementById('btn-onboard-close').addEventListener('click', closeOnboarding);
-    document.getElementById('btn-onboard-skip').addEventListener('click', closeOnboarding);
-    document.getElementById('btn-onboard-prev').addEventListener('click', () => { state.onboardingStep = Math.max(0, state.onboardingStep - 1); renderOnboarding(); });
-    document.getElementById('btn-onboard-next').addEventListener('click', () => {
-      if (state.onboardingStep >= getOnboardingSteps().length - 1) closeOnboarding();
-      else { state.onboardingStep += 1; renderOnboarding(); }
+    document.getElementById('btn-tour-close').addEventListener('click', closeOnboarding);
+    document.getElementById('btn-tour-skip').addEventListener('click', closeOnboarding);
+    document.getElementById('btn-tour-prev').addEventListener('click', () => showTourStep(state.onboardingStep - 1));
+    document.getElementById('btn-tour-next').addEventListener('click', () => {
+      if (state.onboardingStep >= TOUR_STEPS.length - 1) {
+        closeOnboarding();
+        document.getElementById('chat-panel').hidden = false;
+        document.getElementById('chat-input')?.focus();
+        toast('Mantap! Chatbox siap dipakai — coba ketik pertanyaanmu.', 'success');
+      } else {
+        showTourStep(state.onboardingStep + 1);
+      }
     });
+    window.addEventListener('resize', positionTour);
+    window.addEventListener('scroll', positionTour, { passive: true });
     document.getElementById('btn-notif-bell').addEventListener('click', (e) => {
       e.stopPropagation();
       const panel = document.getElementById('notif-panel');

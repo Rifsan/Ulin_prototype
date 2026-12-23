@@ -204,29 +204,32 @@
         </button>
       </div>
 
-      <!-- Post-Login Interactive Onboarding Tutorial Modal -->
-      <div id="onboarding-modal" class="onboard-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="onboard-title">
-        <div class="onboard-card">
-          <div class="onboard-head">
+      <!-- Real-Time Interactive Spotlight Coachmark Walkthrough (Non-Tech Friendly) -->
+      <div id="tour-layer" class="tour-layer" hidden>
+        <div id="tour-highlight" class="tour-highlight" aria-hidden="true"></div>
+        <div id="tour-popover" class="tour-popover" role="dialog" aria-modal="false" aria-labelledby="tour-title">
+          <div class="tour-head">
             <div>
-              <span class="onboard-kicker" id="onboard-step-label">Langkah 1 dari 4</span>
-              <h2 id="onboard-title" class="onboard-title">Selamat Datang di ResiliGov!</h2>
+              <span class="tour-kicker" id="tour-step-label">Langkah 1 dari 5</span>
+              <h2 id="tour-title" class="tour-title">Klik Menu Pengajuan</h2>
             </div>
-            <button type="button" class="icon-close-btn" id="btn-onboard-close" aria-label="Tutup panduan">✕</button>
+            <button type="button" class="icon-close-btn" id="btn-tour-close" aria-label="Tutup panduan">✕</button>
           </div>
-          <div class="onboard-body">
-            <div class="onboard-steps" id="onboard-dots" aria-hidden="true"></div>
-            <div id="onboard-content"></div>
+          <div class="tour-body">
+            <div class="tour-dots" id="tour-dots" aria-hidden="true"></div>
+            <p id="tour-desc" class="tour-desc"></p>
+            <div id="tour-cue" class="tour-cue">👉 Klik area yang menyala</div>
+            <div id="tour-helper"></div>
           </div>
-          <div class="onboard-footer">
-            <label class="onboard-check">
-              <input type="checkbox" id="onboard-dont-show">
-              Jangan tampilkan otomatis lagi
+          <div class="tour-footer">
+            <label class="tour-check">
+              <input type="checkbox" id="tour-dont-show">
+              Jangan tampilkan otomatis
             </label>
-            <div class="onboard-actions">
-              <button type="button" class="btn btn-secondary btn-sm" id="btn-onboard-skip">Lewati</button>
-              <button type="button" class="btn btn-secondary btn-sm" id="btn-onboard-prev">Sebelumnya</button>
-              <button type="button" class="btn btn-primary btn-sm" id="btn-onboard-next">Lanjut →</button>
+            <div class="tour-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-tour-skip">Lewati</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-tour-prev">←</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-tour-next">Lanjut →</button>
             </div>
           </div>
         </div>

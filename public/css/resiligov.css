@@ -662,48 +662,59 @@ body {
 .notif-item strong { display: block; margin-bottom: 2px; }
 .notif-item small { color: var(--text-muted); }
 
-/* Onboarding Modal */
-.onboard-backdrop {
+/* Real-Time Interactive Spotlight Coachmark Walkthrough */
+.tour-layer {
   position: fixed; inset: 0; z-index: 95;
-  background: rgba(20, 12, 18, 0.66); backdrop-filter: blur(4px);
-  display: flex; align-items: center; justify-content: center; padding: 16px;
+  pointer-events: none;
 }
-.onboard-card {
-  width: min(560px, 100%); max-height: calc(100vh - 36px); overflow-y: auto;
-  border-radius: var(--radius-xl); background: var(--bg-surface);
-  border: 1px solid var(--border-strong); box-shadow: var(--shadow-lg);
-  animation: rg-enter 200ms ease;
+.tour-highlight {
+  position: fixed; border-radius: 14px;
+  border: 3px solid #f09e86;
+  box-shadow: 0 0 0 9999px rgba(20, 12, 18, 0.62), 0 0 0 6px rgba(201, 117, 86, 0.55);
+  pointer-events: none;
+  transition: top 240ms cubic-bezier(0.22, 1, 0.36, 1), left 240ms cubic-bezier(0.22, 1, 0.36, 1), width 240ms cubic-bezier(0.22, 1, 0.36, 1), height 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: rg-tour-pulse 1.5s ease-in-out infinite;
 }
-.onboard-head {
-  display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
-  padding: 18px 22px; background: var(--plum-800); color: #fff;
+@keyframes rg-tour-pulse {
+  0%, 100% { border-color: #f09e86; }
+  50% { border-color: #ffffff; }
 }
-.onboard-kicker { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--terra-400); margin-bottom: 3px; }
-.onboard-title { margin: 0; font-family: var(--font-serif); font-size: 1.4rem; font-weight: 700; }
-.onboard-body { padding: 18px 22px; display: grid; gap: 14px; }
-.onboard-steps { display: flex; gap: 7px; }
-.onboard-step-dot { height: 6px; flex: 1; border-radius: var(--radius-full); background: var(--border-subtle); transition: background 200ms ease; }
-.onboard-step-dot.active { background: var(--terra-500); }
-.onboard-step-dot.done { background: var(--success); }
-.onboard-visual-box {
-  padding: 14px 16px; border-radius: var(--radius-md);
+.tour-popover {
+  position: fixed; z-index: 98;
+  width: min(350px, calc(100vw - 24px));
+  pointer-events: auto;
+  background: var(--bg-surface);
+  border: 2px solid var(--terra-500);
+  border-radius: 16px;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  transition: top 220ms ease, left 220ms ease;
+}
+.tour-head {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+  padding: 13px 16px; background: var(--plum-800); color: #fff;
+}
+.tour-kicker { display: block; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--terra-400); margin-bottom: 2px; }
+.tour-title { margin: 0; font-family: var(--font-serif); font-size: 1.18rem; font-weight: 700; line-height: 1.2; }
+.tour-body { padding: 14px 16px; display: grid; gap: 10px; }
+.tour-dots { display: flex; gap: 6px; }
+.tour-dot { height: 5px; flex: 1; border-radius: var(--radius-full); background: var(--border-subtle); transition: background 200ms ease; }
+.tour-dot.active { background: var(--terra-500); }
+.tour-dot.done { background: var(--success); }
+.tour-desc { margin: 0; font-size: 14px; line-height: 1.5; color: var(--text-primary); }
+.tour-cue {
+  padding: 8px 11px; border-radius: var(--radius-sm);
   background: var(--peach-100); border: 1px solid var(--peach-200);
-  display: grid; gap: 10px; font-size: 13.5px; color: var(--text-primary);
+  font-size: 12.5px; font-weight: 700; color: var(--terra-600);
 }
-.onboard-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
-.onboard-list li { display: flex; gap: 10px; align-items: flex-start; }
-.onboard-num {
-  width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
-  background: var(--terra-500); color: #fff; font-size: 12px; font-weight: 800;
-  display: inline-flex; align-items: center; justify-content: center;
+:root[data-theme="dark"] .tour-cue { color: var(--terra-400); }
+.tour-footer {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 11px 14px; border-top: 1px solid var(--border-subtle); background: var(--bg-subtle);
 }
-.onboard-footer {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 14px 22px; border-top: 1px solid var(--border-subtle); background: var(--bg-subtle);
-}
-.onboard-check { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); cursor: pointer; }
-.onboard-check input { accent-color: var(--terra-500); }
-.onboard-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+.tour-check { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--text-secondary); cursor: pointer; }
+.tour-check input { accent-color: var(--terra-500); }
+.tour-actions { display: flex; align-items: center; gap: 6px; }
 
 /* Chatbox Spotlight during Onboarding Step 4 */
 .chat-fab.spotlight {
@@ -726,7 +737,7 @@ body {
 /* Print Berita Acara (PDF via browser print) */
 @media print {
   .utility-strip, .figma-sidebar, .mobile-topbar, .page-banner, .workspace-content,
-  .chat-widget, .toast-container, .onboard-backdrop, .icon-close-btn, #btn-print-ticket,
+  .chat-widget, .toast-container, .tour-layer, .icon-close-btn, #btn-print-ticket,
   .device-stage-bar { display: none !important; }
   body, .app-shell, .drawer-backdrop, .drawer-panel {
     position: static !important; width: 100% !important; max-width: none !important;
