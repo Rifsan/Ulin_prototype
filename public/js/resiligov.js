@@ -38,6 +38,33 @@
     { id: 'darurat', label: 'Darurat', bonus: 30 },
   ];
   const TEAMS = ['Tim Reaksi Cepat Alpha', 'Tim Reaksi Cepat Bravo', 'Unit Logistik & Kesehatan 01', 'Tim Sarana & Pemulihan PU', 'Relawan Siaga Kecamatan'];
+  const PROMO_FLOW_LABELS = ['Lapor', 'Cek L1', 'BPBD', 'Bukti', 'Selesai'];
+  const PROMO_CASES = [
+    {
+      tab: 'Banjir & Lansia',
+      badge: 'Kritis · SLA 4 jam',
+      title: 'Evakuasi Lansia Banjir',
+      desc: 'Warga lapor genangan tinggi → otomatis prioritas Kritis → tim langsung ditugaskan.',
+      category: 'EVAKUASI', disasterType: 'Banjir', severity: 'darurat', affectedCount: 15, vulnerableGroups: ['lansia'],
+      highlightStep: 2,
+    },
+    {
+      tab: 'Kabut Asap & Masker',
+      badge: 'Stok Otomatis',
+      title: 'Bantuan 25 Boks Masker N95',
+      desc: 'BPBD menyetujui → stok posko tercek & berkurang otomatis tanpa hitung manual.',
+      category: 'LOGISTIK', disasterType: 'Kabut Asap', severity: 'tinggi', affectedCount: 25, vulnerableGroups: ['balita'],
+      highlightStep: 3,
+    },
+    {
+      tab: 'Pohon Tumbang',
+      badge: 'Wajib Foto Bukti',
+      title: 'Buka Akses Jalan Utama',
+      desc: 'Petugas wajib unggah foto bukti lapangan → warga konfirmasi sudah beres.',
+      category: 'PEMULIHAN', disasterType: 'Angin Kencang / Pohon Tumbang', severity: 'tinggi', affectedCount: 30, vulnerableGroups: [],
+      highlightStep: 4,
+    },
+  ];
   const STATUS_META = {
     DIAJUKAN: { label: 'Diajukan', badge: 'badge-info', step: 0, owner: 'kelurahan' },
     PERLU_REVISI: { label: 'Perlu Revisi', badge: 'badge-warning', step: 0, owner: 'warga' },
@@ -101,6 +128,10 @@
     pendingEvidenceUrl: '',
     tourActive: false,
     onboardingStep: 0,
+    promoIndex: 0,
+    promoStep: 0,
+    promoPaused: false,
+    promoCollapsed: loadPref('resiligov_profile_collapsed', '0', ['0', '1']) === '1',
     submit: { category: 'LOGISTIK', disasterType: 'Banjir', severity: 'tinggi', affectedCount: 10, vulnerableGroups: [], district: DISTRICTS[0].name },
     chatMessages: [{ who: 'bot', text: 'Halo! Saya Asisten Siaga ResiliGov.\nTanyakan kode tiket (mis. RGV-2026-002), stok posko, atau kondisi darurat.', source: 'ResiliGov Live Data Engine', actions: [] }],
   };
@@ -732,6 +763,75 @@
   }
 
   /* ---------- WORKSPACE VIEWS ---------- */
+  function renderPromoPanel() {
+    const c = PROMO_CASES[state.promoIndex] || PROMO_CASES[0];
+    const pct = Math.round(((state.promoStep + 1) / PROMO_FLOW_LABELS.length) * 100);
+    const nodes = PROMO_FLOW_LABELS.map((lbl, i) => {
+      const cls = i < state.promoStep ? 'done' : i === state.promoStep ? 'now' : '';
+      return `<div class="promo-node ${cls}" data-promo-node="${i}"><span>${i < state.promoStep ? '✓' : i + 1}</span>${esc(lbl)}</div>`;
+    }).join('');
+    return `
+      <section id="resili-promo-card" class="promo-card" aria-label="Profil singkat dan simulasi ResiliGov">
+        <div class="promo-head">
+          <div class="promo-brand">
+            <span class="promo-pulse-badge" aria-hidden="true">${triLogoSvg(22)}</span>
+            <div>
+              <h2 class="promo-title">Apa itu ResiliGov?</h2>
+              <p class="promo-tagline">Layanan darurat satu pintu: <strong>Lapor → Dicek → Dibantu → Bukti Foto → Anda Konfirmasi.</strong></p>
+            </div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-promo-toggle">${state.promoCollapsed ? 'Tampilkan' : 'Sembunyikan'}</button>
+        </div>
+        ${state.promoCollapsed ? '' : `
+          <div class="promo-body">
+            <div class="promo-tabs" role="tablist" aria-label="Contoh kasus ResiliGov">
+              ${PROMO_CASES.map((item, idx) => `<button type="button" role="tab" aria-selected="${idx === state.promoIndex}" class="promo-tab ${idx === state.promoIndex ? 'active' : ''}" data-promo-idx="${idx}">${esc(item.tab)}</button>`).join('')}
+            </div>
+            <div class="promo-stage">
+              <div class="promo-flow-wrap">
+                <div class="promo-progress-track"><span class="promo-progress-fill" id="promo-progress-fill" style="width:${pct}%"></span></div>
+                <div class="promo-flow">${nodes}</div>
+                <small style="color:var(--text-muted);font-size:11.5px;text-align:center" id="promo-step-caption">Simulasi alur otomatis — arahkan kursor untuk menjeda.</small>
+              </div>
+              <div class="promo-demo-box">
+                <div>
+                  <span class="badge" style="background:rgba(201,117,86,0.28);color:#fbd3c5;border-color:rgba(201,117,86,0.5);margin-bottom:6px">${esc(c.badge)}</span>
+                  <strong>${esc(c.title)}</strong>
+                  <p>${esc(c.desc)}</p>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-try-promo" style="width:100%">Coba Ajukan Contoh Ini →</button>
+              </div>
+            </div>
+          </div>`}
+      </section>`;
+  }
+
+  function updatePromoStepDom() {
+    const card = document.getElementById('resili-promo-card');
+    if (!card || state.promoCollapsed) return;
+    const fill = document.getElementById('promo-progress-fill');
+    if (fill) fill.style.width = `${Math.round(((state.promoStep + 1) / PROMO_FLOW_LABELS.length) * 100)}%`;
+    card.querySelectorAll('[data-promo-node]').forEach((el) => {
+      const i = Number(el.getAttribute('data-promo-node'));
+      el.classList.toggle('done', i < state.promoStep);
+      el.classList.toggle('now', i === state.promoStep);
+      const circle = el.querySelector('span');
+      if (circle) circle.textContent = i < state.promoStep ? '✓' : String(i + 1);
+    });
+  }
+
+  let promoTimer = null;
+  function ensurePromoLoop() {
+    if (promoTimer) return;
+    const prefersReduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduce) return;
+    promoTimer = setInterval(() => {
+      if (state.view !== 'dashboard' || state.promoCollapsed || state.promoPaused) return;
+      state.promoStep = (state.promoStep + 1) % PROMO_FLOW_LABELS.length;
+      updatePromoStepDom();
+    }, 1800);
+  }
+
   function renderDashboard() {
     const total = state.requests.length;
     const active = state.requests.filter((r) => r.status !== 'SELESAI' && r.status !== 'DITOLAK');
@@ -746,12 +846,15 @@
         <div class="kpi-box"><strong style="color:var(--danger)">${overdue}</strong><span>Lewat SLA</span></div>
       </div>
       <div class="split-2col">
-        <div class="card map-card">
-          <div class="map-head">
-            <h2 class="card-title" style="margin:0">Peta Respons Ringkas</h2>
-            <button type="button" class="btn btn-secondary btn-sm" data-go="map">Buka Peta Penuh</button>
+        <div style="display:grid;gap:14px">
+          <div class="card map-card">
+            <div class="map-head">
+              <h2 class="card-title" style="margin:0">Peta Respons Ringkas</h2>
+              <button type="button" class="btn btn-secondary btn-sm" data-go="map">Buka Peta Penuh</button>
+            </div>
+            ${renderMapSvg()}
           </div>
-          ${renderMapSvg()}
+          ${renderPromoPanel()}
         </div>
         <div class="card">
           <h2 class="card-title">Prioritas Teratas</h2>
@@ -797,7 +900,7 @@
             <div class="cat-picker">${CATEGORIES.map((c) => `<button type="button" class="seg-btn ${s.category === c.id ? 'active' : ''}" data-set-cat="${c.id}">${esc(c.short)}</button>`).join('')}</div>
           </div>
           <div class="form-row-2">
-            <div class="form-group"><label class="form-label" for="f-disaster">Jenis Bencana</label><select id="f-disaster" class="select">${DISASTERS.map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join('')}</select></div>
+            <div class="form-group"><label class="form-label" for="f-disaster">Jenis Bencana</label><select id="f-disaster" class="select">${DISASTERS.map((d) => `<option value="${esc(d)}" ${s.disasterType === d ? 'selected' : ''}>${esc(d)}</option>`).join('')}</select></div>
             <div class="form-group"><label class="form-label" for="f-district">Kelurahan</label><select id="f-district" class="select">${DISTRICTS.map((d) => `<option value="${esc(d.name)}">${esc(d.name)}</option>`).join('')}</select></div>
           </div>
           <div class="form-group"><label class="form-label">Tingkat Keparahan</label><div class="sev-row">${SEVERITIES.map((sv) => `<button type="button" class="seg-btn ${s.severity === sv.id ? 'active' : ''}" data-set-sev="${sv.id}">${esc(sv.label)}</button>`).join('')}</div></div>
@@ -1160,6 +1263,35 @@
     const mapReset = document.getElementById('btn-map-reset');
     if (mapReset) mapReset.addEventListener('click', () => { state.selectedDistrict = 'ALL'; renderView(); });
 
+    // Dashboard Profile & Simulation Panel
+    const promoCard = document.getElementById('resili-promo-card');
+    if (promoCard) {
+      promoCard.addEventListener('mouseenter', () => { state.promoPaused = true; });
+      promoCard.addEventListener('mouseleave', () => { state.promoPaused = false; });
+    }
+    const promoToggle = document.getElementById('btn-promo-toggle');
+    if (promoToggle) promoToggle.addEventListener('click', () => {
+      state.promoCollapsed = !state.promoCollapsed;
+      savePref('resiligov_profile_collapsed', state.promoCollapsed ? '1' : '0');
+      renderView();
+    });
+    document.querySelectorAll('[data-promo-idx]').forEach((b) => b.addEventListener('click', () => {
+      state.promoIndex = Number(b.getAttribute('data-promo-idx')) || 0;
+      state.promoStep = Math.max(0, (PROMO_CASES[state.promoIndex]?.highlightStep || 1) - 1);
+      renderView();
+    }));
+    const tryPromo = document.getElementById('btn-try-promo');
+    if (tryPromo) tryPromo.addEventListener('click', () => {
+      const c = PROMO_CASES[state.promoIndex] || PROMO_CASES[0];
+      state.submit.category = c.category;
+      state.submit.disasterType = c.disasterType;
+      state.submit.severity = c.severity;
+      state.submit.affectedCount = c.affectedCount;
+      state.submit.vulnerableGroups = [...c.vulnerableGroups];
+      toast(`Contoh "${c.title}" siap diajukan — tinggal lengkapi alamat!`, 'info');
+      navigate('submit');
+    });
+
     // Submit form
     document.querySelectorAll('[data-set-cat]').forEach((b) => b.addEventListener('click', () => {
       state.submit.category = b.getAttribute('data-set-cat');
@@ -1362,6 +1494,7 @@
     document.querySelectorAll('#chat-quick [data-chat-prompt]').forEach((b) => b.addEventListener('click', () => sendChat(b.getAttribute('data-chat-prompt'))));
     document.getElementById('chat-form').addEventListener('submit', (e) => { e.preventDefault(); const inp = document.getElementById('chat-input'); sendChat(inp.value); inp.value = ''; });
     loadAll();
+    ensurePromoLoop();
   }
 
   document.addEventListener('DOMContentLoaded', init);
