@@ -332,6 +332,10 @@
     el.className = `toast ${type}`;
     el.textContent = msg;
     box.appendChild(el);
+    window.UlinA11y?.announce?.(msg);
+    if (window.UlinA11y?.isDeafVisual?.()) {
+      window.UlinA11y.showVisualNotice(msg, type, type === 'error' ? 'PERINGATAN' : type === 'success' ? 'BERHASIL' : 'NOTIFIKASI');
+    }
     setTimeout(() => el.remove(), 3600);
   }
   function calcUrgency(catId, count, vulns, sevId) {
@@ -746,8 +750,10 @@
     document.getElementById('sidebar-backdrop').hidden = true;
   }
   async function navigate(view) {
+    let redirectedMsg = '';
     if (!canView(view, state.role) && !['landing', 'auth', 'register'].includes(view)) {
-      toast(`Menu tersebut khusus peran lain. Dialihkan ke Dashboard.`, 'info');
+      redirectedMsg = 'Menu tersebut khusus peran lain. Dialihkan ke Dashboard.';
+      toast(redirectedMsg, 'info');
       view = 'dashboard';
     }
     state.view = view;
@@ -755,7 +761,10 @@
     if (view === 'settings' && state.settingsTab === 'admin') await loadAdminData();
     syncChrome();
     renderView();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const bannerInfo = VIEW_BANNERS[view];
+    const pageName = bannerInfo ? bannerInfo.title : (view === 'landing' ? 'Beranda Publik' : view === 'auth' ? 'Masuk' : view === 'register' ? 'Daftar Akun' : view);
+    window.UlinA11y?.announce?.(redirectedMsg || `Halaman berpindah ke ${pageName}.`);
+    window.scrollTo({ top: 0, behavior: window.UlinA11y?.isReducedMotion?.() ? 'auto' : 'smooth' });
   }
 
   function renderTicketRow(item) {
@@ -788,26 +797,26 @@
       const textCol = '#3b2314';
       const selected = state.selectedDistrict === d.name || (state.selectedDistrict === 'ALL' && d.name === 'Gedung Rektorat');
       return `
-        <g class="map-pin" data-map-district="${esc(d.name)}" role="button" tabindex="0">
+        <g class="map-pin${hasCrit ? ' is-crit' : items.length ? ' is-active' : ' is-empty'}${selected ? ' is-selected' : ''}" data-map-district="${esc(d.name)}" role="button" tabindex="0">
           ${items.length ? `<circle cx="${d.x}" cy="${d.y}" r="14" fill="${color}" opacity="0.32" class="map-pin-ring"></circle>` : ''}
-          <circle cx="${d.x}" cy="${d.y}" r="${selected ? 12 : 9}" fill="${hasCrit ? '#6e421b' : color}" stroke="#faf5e8" stroke-width="${selected ? 3 : 2}"></circle>
-          <text x="${d.x}" y="${d.y + 4}" text-anchor="middle" fill="${hasCrit ? '#faf5e8' : textCol}" font-size="9.5" font-weight="800">${items.length}</text>
-          <rect x="${d.x - 56}" y="${d.y + 15}" width="112" height="20" rx="6" fill="#faf5e8" stroke="${selected ? '#6e421b' : '#d9c7a3'}" stroke-width="1.5"></rect>
-          <text x="${d.x}" y="${d.y + 28}" text-anchor="middle" fill="#3b2314" font-size="9" font-weight="700">${esc(d.name.replace('Kel. ', ''))}</text>
+          <circle class="map-pin-circle" cx="${d.x}" cy="${d.y}" r="${selected ? 12 : 9}" fill="${hasCrit ? '#6e421b' : color}" stroke="#faf5e8" stroke-width="${selected ? 3 : 2}"></circle>
+          <text class="map-pin-count" x="${d.x}" y="${d.y + 4}" text-anchor="middle" fill="${hasCrit ? '#faf5e8' : textCol}" font-size="9.5" font-weight="800">${items.length}</text>
+          <rect class="map-pin-label-bg" x="${d.x - 56}" y="${d.y + 15}" width="112" height="20" rx="6" fill="#faf5e8" stroke="${selected ? '#6e421b' : '#d9c7a3'}" stroke-width="1.5"></rect>
+          <text class="map-pin-label-text" x="${d.x}" y="${d.y + 28}" text-anchor="middle" fill="#3b2314" font-size="9" font-weight="700">${esc(d.name.replace('Kel. ', ''))}</text>
         </g>`;
     }).join('');
     return `
       <svg viewBox="0 0 600 290" class="map-svg" role="img" aria-label="Peta respons Kota Samarinda">
         <defs><pattern id="ulin-grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(239,227,200,0.08)" stroke-width="1"></path></pattern></defs>
-        <rect width="600" height="290" fill="url(#ulin-grid)"></rect>
+        <rect class="map-bg-rect" width="600" height="290" fill="url(#ulin-grid)"></rect>
         <path d="M0 195 Q160 155 310 185 T600 158" fill="none" stroke="rgba(110,66,27,0.65)" stroke-width="18"></path>
         <path d="M190 0 Q208 130 220 290" fill="none" stroke="rgba(239,227,200,0.58)" stroke-width="3"></path>
         <path d="M0 120 Q280 105 600 96" fill="none" stroke="rgba(239,227,200,0.58)" stroke-width="3"></path>
         <rect x="216" y="42" width="115" height="62" rx="4" fill="rgba(110,66,27,0.38)"></rect>
         <rect x="348" y="138" width="90" height="58" rx="4" fill="rgba(110,66,27,0.32)"></rect>
         <rect x="78" y="140" width="84" height="44" rx="4" fill="rgba(110,66,27,0.3)"></rect>
-        <rect x="14" y="12" width="150" height="24" rx="12" fill="rgba(36,20,11,0.75)" stroke="rgba(239,227,200,0.55)"></rect>
-        <text x="89" y="28" text-anchor="middle" fill="#faf5e8" font-size="10" font-weight="700">Peta respons Samarinda</text>
+        <rect class="map-title-bg" x="14" y="12" width="150" height="24" rx="12" fill="rgba(36,20,11,0.75)" stroke="rgba(239,227,200,0.55)"></rect>
+        <text class="map-title-text" x="89" y="28" text-anchor="middle" fill="#faf5e8" font-size="10" font-weight="700">Peta respons Samarinda</text>
         ${pins}
       </svg>`;
   }
@@ -1125,7 +1134,7 @@
   function ensurePromoLoop() {
     if (promoTimer) return;
     promoTimer = setInterval(() => {
-      if (state.view !== 'dashboard' || state.promoCollapsed || !state.cartoonPlaying) return;
+      if (state.view !== 'dashboard' || state.promoCollapsed || !state.cartoonPlaying || window.UlinA11y?.isReducedMotion?.()) return;
       const c = PROMO_CASES[state.promoIndex] || PROMO_CASES[0];
       state.cartoonScene = (state.cartoonScene + 1) % c.scenes.length;
       swapCartoonScene();
@@ -1251,10 +1260,18 @@
             <label class="form-label">Kategori Layanan</label>
             <div class="cat-picker">${CATEGORIES.map((c) => `<button type="button" class="seg-btn ${s.category === c.id ? 'active' : ''}" data-set-cat="${c.id}">${esc(c.short)}</button>`).join('')}</div>
           </div>
-          <div class="form-row-2">
-            <div class="form-group"><label class="form-label" for="f-title">Judul permohonan *</label><input id="f-title" class="input" required minlength="6" placeholder="Masukkan judul permohonan"></div>
-            <div class="form-group"><label class="form-label" for="f-lead">Instansi penanggung jawab utama (1) *</label><select id="f-lead" class="select" required>${AGENCIES.map((a) => `<option value="${esc(a)}" ${s.leadAgency === a ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select></div>
+          <div class="form-group">
+            <label class="form-label" for="f-title">Judul permohonan *</label>
+            <div class="mic-field">
+              <input id="f-title" class="input" required minlength="6" placeholder="Masukkan judul permohonan">
+              <button type="button" class="mic-btn" data-mic-target="f-title" aria-label="Dikte suara untuk judul permohonan" aria-pressed="false" title="Input suara Bahasa Indonesia (id-ID)">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+                <span class="mic-label">Dikte</span>
+              </button>
+            </div>
+            <span class="mic-status" data-mic-status="f-title" hidden></span>
           </div>
+          <div class="form-group"><label class="form-label" for="f-lead">Instansi penanggung jawab utama (1) *</label><select id="f-lead" class="select" required>${AGENCIES.map((a) => `<option value="${esc(a)}" ${s.leadAgency === a ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select></div>
           <div class="form-row-2">
             <div class="form-group"><label class="form-label" for="f-support">Instansi pendukung (koordinasi)</label><input id="f-support" class="input" value="${esc(s.supportingAgencies)}" placeholder="Mis. Dinkes Samarinda, Dishub Samarinda"></div>
             <div class="form-group"><label class="form-label" for="f-district">Lokasi di Samarinda *</label><select id="f-district" class="select">${DISTRICTS.map((d) => `<option value="${esc(d.name)}" ${s.district === d.name ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}</select></div>
@@ -1276,7 +1293,17 @@
             <div class="form-group"><label class="form-label" for="f-qty">Jumlah</label><input id="f-qty" type="number" min="1" max="500" value="4" class="input"></div>
           </div>
           <div class="form-group"><label class="form-label">Kelompok Rentan</label><div class="vuln-grid">${VULNERABLE.map((v) => `<label class="vuln-chip"><input type="checkbox" data-vuln="${v.id}" ${s.vulnerableGroups.includes(v.id) ? 'checked' : ''}>${esc(v.label)}</label>`).join('')}</div></div>
-          <div class="form-group"><label class="form-label" for="f-desc">Rincian kebutuhan &amp; catatan koordinasi *</label><textarea id="f-desc" class="textarea" required minlength="12" placeholder="Jelaskan kebutuhan, jumlah, dan catatan koordinasi antarinstansi di lapangan."></textarea></div>
+          <div class="form-group">
+            <div class="form-label-row">
+              <label class="form-label" for="f-desc" style="margin-bottom:0">Rincian kebutuhan &amp; catatan koordinasi *</label>
+              <button type="button" class="mic-btn mic-btn-sm" data-mic-target="f-desc" aria-label="Dikte suara untuk rincian kebutuhan" aria-pressed="false" title="Input suara Bahasa Indonesia (id-ID)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+                <span class="mic-label">Dikte</span>
+              </button>
+            </div>
+            <textarea id="f-desc" class="textarea" required minlength="12" placeholder="Jelaskan kebutuhan, jumlah, dan catatan koordinasi antarinstansi di lapangan."></textarea>
+            <span class="mic-status" data-mic-status="f-desc" hidden></span>
+          </div>
           <button type="submit" id="btn-submit-request" class="btn btn-primary btn-lg" disabled>Kirim Permohonan</button>
         </form>
         <aside style="display:grid;gap:14px">
@@ -1570,7 +1597,8 @@
         <div class="card">
           <h2 class="card-title" style="font-family:var(--font-serif)">Tampilan &amp; Demo</h2>
           <div style="display:grid;gap:9px">
-            <button type="button" class="btn btn-primary btn-sm" id="set-guide-btn">Putar Ulang Panduan Pemula</button>
+            <button type="button" class="btn btn-primary btn-sm" id="set-a11y-btn">Buka Mode Disabilitas / Aksesibilitas (Alt+A)</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="set-guide-btn">Putar Ulang Panduan Pemula</button>
             <button type="button" class="btn btn-secondary btn-sm" id="set-theme-btn">Ganti ke Mode ${state.theme === 'dark' ? 'Terang' : 'Gelap'}</button>
             <button type="button" class="btn btn-danger btn-sm" id="btn-reset-demo">Reset Data Demo ULIN</button>
           </div>
@@ -1595,6 +1623,7 @@
       else if (state.view === 'settings') box.innerHTML = renderSettings();
     }
     bindViewEvents();
+    window.UlinA11y?.bindDictation?.(document.getElementById('workspace-content'));
   }
 
   function openTicket(id) {
@@ -1876,6 +1905,8 @@
     if (auClear) auClear.addEventListener('click', () => { state.auditQuery = ''; state.auditStatus = 'ALL'; renderView(); });
 
     // Settings & Admin ULIN Panel
+    const setA11y = document.getElementById('set-a11y-btn');
+    if (setA11y) setA11y.addEventListener('click', () => window.UlinA11y?.openDrawer?.(setA11y));
     const setTheme = document.getElementById('set-theme-btn');
     if (setTheme) setTheme.addEventListener('click', () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; savePref('ulin_theme', state.theme); applyPrefs(); renderView(); });
     const setGuide = document.getElementById('set-guide-btn');
@@ -1956,6 +1987,7 @@
       state.chatMessages.push({ who: 'bot', text: reply, source: res.source || 'Data ULIN', actions: res.actions || [] });
       if (res.source) document.getElementById('chat-source-label').textContent = res.source;
       const isAlert = /kritis|menipis|lewat sla/i.test(reply);
+      window.UlinA11y?.updateTranscript?.(reply, isAlert ? 'Prioritas' : 'Sari menjawab');
       if (isAlert) {
         window.UlinAvatar?.setState('alert', { caption: 'Ada informasi prioritas atau stok menipis.', autoRevertMs: 2600 });
         setTimeout(() => window.UlinAvatar?.speak(reply), 450);
@@ -1965,6 +1997,7 @@
     } catch (err) {
       state.chatLoading = false;
       state.chatMessages.push({ who: 'bot', text: `Error: ${err.message}`, source: 'Error' });
+      window.UlinA11y?.updateTranscript?.(`Terjadi gangguan: ${err.message}`, 'Gangguan koneksi');
       window.UlinAvatar?.setState('alert', { caption: 'Koneksi sedang terganggu. Coba lagi sebentar.', autoRevertMs: 2800 });
     }
     renderChat();
@@ -1972,6 +2005,20 @@
 
   function init() {
     window.UlinAvatar?.mount();
+    window.UlinA11y?.setHandlers?.({ onNavigate: navigate, onNotify: toast });
+    if (window.UlinA11y?.isReducedMotion?.()) state.cartoonPlaying = false;
+    document.addEventListener('ulin:a11ychange', (e) => {
+      if (e.detail?.reduceMotion && state.cartoonPlaying) {
+        state.cartoonPlaying = false;
+        if (state.view === 'dashboard') {
+          const livePill = document.querySelector('#resili-promo-card .promo-live-pill');
+          if (livePill) livePill.innerHTML = '<i class="promo-live-dot"></i> Dijeda';
+          const playBtn = document.getElementById('btn-ct-play');
+          if (playBtn) playBtn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6,4 20,12 6,20"/></svg><span>Putar</span>';
+          document.querySelectorAll('#cartoon-bars .cartoon-bar.active').forEach((b) => b.classList.remove('active'));
+        }
+      }
+    });
     applyPrefs(); renderChat();
     document.querySelectorAll('.utility-strip [data-view], .figma-sidebar [data-view]').forEach((b) => b.addEventListener('click', () => {
       const target = b.getAttribute('data-view');

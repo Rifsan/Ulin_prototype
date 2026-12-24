@@ -222,12 +222,13 @@
       </svg>`;
   }
 
-  const reducedMotion = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const osReducedMotion = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const rig = {
     mounted: false,
     open: false,
     compact: false,
     voiceEnabled: false,
+    userReducedMotion: false,
     state: 'idle',
     rafId: null,
     startTime: performance.now(),
@@ -242,6 +243,30 @@
     revertTimer: null,
     els: {},
   };
+
+  function isMotionReduced() {
+    return osReducedMotion
+      || rig.userReducedMotion
+      || document.documentElement.getAttribute('data-a11y-motion') === 'reduce';
+  }
+
+  function isDeafVisual() {
+    return document.documentElement.getAttribute('data-a11y-deaf') === 'true';
+  }
+
+  function resetPose() {
+    if (rig.els.root) rig.els.root.setAttribute('transform', 'translate(0, 0) rotate(0 130 170)');
+    if (rig.els.head) rig.els.head.setAttribute('transform', 'translate(0, 0) rotate(0 130 108)');
+    if (rig.els.hairBack) rig.els.hairBack.setAttribute('transform', 'translate(0, 0) rotate(0 130 60)');
+    if (rig.els.hairFront) rig.els.hairFront.setAttribute('transform', 'translate(0, 0)');
+    if (rig.els.pupils) rig.els.pupils.setAttribute('transform', 'translate(0, 0)');
+    if (rig.els.armR) rig.els.armR.setAttribute('transform', 'rotate(0 164 134)');
+    if (rig.els.armL) rig.els.armL.setAttribute('transform', 'rotate(0 96 134)');
+    if (rig.els.eyesOpen) rig.els.eyesOpen.setAttribute('opacity', '1');
+    if (rig.els.lids) rig.els.lids.setAttribute('opacity', '0');
+    if (rig.els.eyesHappy) rig.els.eyesHappy.setAttribute('opacity', '0');
+    applyMouth(rig.state === 'alert' ? 'alert' : rig.state === 'thinking' ? 'think' : 'idle', false);
+  }
 
   function cacheEls() {
     rig.els = {
@@ -333,7 +358,7 @@
   }
 
   function tick(now) {
-    if (!rig.open || reducedMotion) {
+    if (!rig.open || isMotionReduced()) {
       rig.rafId = null;
       return;
     }
@@ -437,7 +462,7 @@
   }
 
   function startLoop() {
-    if (reducedMotion || rig.rafId !== null || !rig.open) return;
+    if (isMotionReduced() || rig.rafId !== null || !rig.open) return;
     rig.startTime = performance.now();
     rig.rafId = requestAnimationFrame(tick);
   }
@@ -447,6 +472,37 @@
       cancelAnimationFrame(rig.rafId);
       rig.rafId = null;
     }
+  }
+
+  function setReducedMotion(flag) {
+    rig.userReducedMotion = Boolean(flag);
+    if (isMotionReduced()) {
+      stopLoop();
+      resetPose();
+    } else if (rig.open) {
+      startLoop();
+    }
+  }
+
+  function syncVoiceButton() {
+    if (!rig.els.voiceBtn) return;
+    const blocked = isDeafVisual();
+    rig.els.voiceBtn.classList.toggle('active', rig.voiceEnabled && !blocked);
+    rig.els.voiceBtn.setAttribute('aria-pressed', String(rig.voiceEnabled && !blocked));
+    rig.els.voiceBtn.textContent = blocked ? 'Suara Nonaktif' : (rig.voiceEnabled ? 'Suara Aktif' : 'Suara');
+  }
+
+  function setVoiceEnabled(flag, opts = {}) {
+    rig.voiceEnabled = Boolean(flag);
+    if (!rig.voiceEnabled) stopSpeech();
+    syncVoiceButton();
+    if (!opts.silent) {
+      setState('wave', {
+        caption: rig.voiceEnabled ? 'Suara diaktifkan untuk balasan berikutnya.' : 'Mode senyap aktif. Teks balasan tetap tampil lengkap.',
+        autoRevertMs: 1800,
+      });
+    }
+    return rig.voiceEnabled;
   }
 
   function stopSpeech() {
@@ -466,7 +522,7 @@
       .slice(0, 320);
 
     const estMs = Math.min(5200, Math.max(1800, clean.length * 42));
-    if (rig.voiceEnabled && window.speechSynthesis && clean) {
+    if (rig.voiceEnabled && !isDeafVisual() && window.speechSynthesis && clean) {
       try {
         stopSpeech();
         const u = new SpeechSynthesisUtterance(clean);
@@ -483,18 +539,14 @@
   }
 
   function toggleVoice() {
-    rig.voiceEnabled = !rig.voiceEnabled;
-    if (!rig.voiceEnabled) stopSpeech();
-    if (rig.els.voiceBtn) {
-      rig.els.voiceBtn.classList.toggle('active', rig.voiceEnabled);
-      rig.els.voiceBtn.setAttribute('aria-pressed', String(rig.voiceEnabled));
-      rig.els.voiceBtn.textContent = rig.voiceEnabled ? 'Suara Aktif' : 'Suara';
+    if (isDeafVisual() && !rig.voiceEnabled) {
+      setState('idle', {
+        caption: 'Mode Visual Tunarungu aktif. Nonaktifkan mode tersebut jika ingin suara otomatis.',
+        autoRevertMs: 2600,
+      });
+      return false;
     }
-    setState('wave', {
-      caption: rig.voiceEnabled ? 'Suara diaktifkan untuk balasan berikutnya.' : 'Mode senyap aktif. Animasi tetap berjalan.',
-      autoRevertMs: 1800,
-    });
-    return rig.voiceEnabled;
+    return setVoiceEnabled(!rig.voiceEnabled);
   }
 
   function toggleCompact() {
@@ -525,7 +577,7 @@
     applyStateVisuals();
 
     window.addEventListener('pointermove', (e) => {
-      if (!rig.open) return;
+      if (!rig.open || isMotionReduced()) return;
       const vw = Math.max(1, window.innerWidth);
       const vh = Math.max(1, window.innerHeight);
       const stageRect = rig.els.stage?.getBoundingClientRect();
@@ -557,6 +609,8 @@
     if (waveBtn) waveBtn.addEventListener('click', triggerWave);
     if (rig.els.voiceBtn) rig.els.voiceBtn.addEventListener('click', toggleVoice);
     if (rig.els.collapseBtn) rig.els.collapseBtn.addEventListener('click', toggleCompact);
+    syncVoiceButton();
+    if (isMotionReduced()) resetPose();
 
     rig.mounted = true;
   }
@@ -568,6 +622,11 @@
     speak,
     stopSpeech,
     toggleVoice,
+    setVoiceEnabled,
+    syncVoiceButton,
+    setReducedMotion,
+    isMotionReduced,
+    isVoiceEnabled: () => rig.voiceEnabled,
     toggleCompact,
     renderMiniPortrait,
     getState: () => rig.state,

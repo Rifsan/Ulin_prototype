@@ -53,6 +53,11 @@
               <option value="admin_ulin">Admin ULIN</option>
             </select>
           </label>
+          <button type="button" id="btn-open-a11y" class="util-btn util-a11y-btn" aria-expanded="false" aria-controls="a11y-drawer" title="Buka Mode Disabilitas (Alt+A)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="2"/><path d="M5 8.5h14"/><path d="M12 8.5v5.5"/><path d="M9 20l3-6 3 6"/></svg>
+            <span>Aksesibilitas</span>
+            <span id="a11y-active-dot" class="a11y-active-dot" hidden aria-hidden="true"></span>
+          </button>
           <button type="button" id="btn-open-guide" class="util-btn" title="Lihat tutorial singkat">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
             <span>Panduan</span>
@@ -217,6 +222,13 @@
               <button type="button" class="avatar-mini-btn" id="btn-avatar-wave">Sapa</button>
             </div>
           </div>
+          <div id="a11y-transcript-banner" class="a11y-transcript-banner" hidden aria-label="Transkrip visual Asisten Sari">
+            <div class="a11y-transcript-head">
+              <span class="a11y-transcript-tag" id="a11y-transcript-tag">TRANSKRIP VISUAL · SARI</span>
+              <span class="a11y-transcript-state" id="a11y-transcript-state">Siaga</span>
+            </div>
+            <p class="a11y-transcript-text" id="a11y-transcript-text">Setiap balasan Sari ditampilkan penuh sebagai teks di sini tanpa bergantung pada audio.</p>
+          </div>
           <div id="chat-messages" class="chat-messages"></div>
           <div class="chat-quick" id="chat-quick">
             <button type="button" class="chip-btn" data-chat-prompt="Cek tiket ULIN-0151">ULIN-0151</button>
@@ -224,8 +236,13 @@
             <button type="button" class="chip-btn" data-chat-prompt="Bagaimana kondisi stok logistik?">Stok Posko</button>
             <button type="button" class="chip-btn" data-chat-prompt="Bagaimana alur persetujuan di ULIN?">Alur ULIN</button>
           </div>
+          <div id="chat-mic-status" class="chat-mic-status" hidden></div>
           <form id="chat-form" class="chat-form">
             <input type="text" id="chat-input" class="input" placeholder="Tanya tiket, stok, atau alur..." autocomplete="off">
+            <button type="button" class="mic-btn chat-mic-btn" data-mic-target="chat-input" aria-label="Dikte suara untuk pesan Asisten ULIN" aria-pressed="false" title="Input suara Bahasa Indonesia (id-ID)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+              <span class="mic-label">Dikte</span>
+            </button>
             <button type="submit" class="btn btn-primary btn-sm">Kirim</button>
           </form>
         </div>
@@ -266,11 +283,153 @@
         </div>
       </div>
 
-      <div id="toast-container" class="toast-container" role="status" aria-live="polite" aria-atomic="true"></div>
+      <!-- Mode Disabilitas / Aksesibilitas Drawer -->
+      <div id="a11y-drawer" class="drawer-backdrop a11y-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="a11y-drawer-title">
+        <div class="drawer-panel a11y-panel">
+          <div class="drawer-header a11y-header">
+            <div>
+              <div class="drawer-code">ULIN / AKSESIBILITAS · ALT+A</div>
+              <h2 id="a11y-drawer-title" class="drawer-title">Mode Disabilitas</h2>
+            </div>
+            <button type="button" class="icon-close-btn" id="btn-close-a11y" aria-label="Tutup panel Mode Disabilitas">&times;</button>
+          </div>
+          <div class="drawer-body a11y-body">
+            <div class="a11y-summary-bar">
+              <span id="a11y-summary-label" class="a11y-summary-label">Pengaturan standar aktif</span>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-a11y-reset">Reset Default</button>
+            </div>
+
+            <section class="a11y-section" aria-labelledby="a11y-sec-presets">
+              <h3 id="a11y-sec-presets" class="a11y-sec-title">Preset 1-Klik</h3>
+              <div class="a11y-preset-grid">
+                <button type="button" class="a11y-preset-card" data-a11y-preset="low_vision" aria-pressed="false">
+                  <span class="a11y-preset-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </span>
+                  <strong>Low Vision / Tunanetra</strong>
+                  <small>Kontras tinggi AAA, teks 140%, fokus 4px, baca layar suara id-ID.</small>
+                </button>
+                <button type="button" class="a11y-preset-card" data-a11y-preset="motor" aria-pressed="false">
+                  <span class="a11y-preset-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+                  </span>
+                  <strong>Motorik &amp; Lansia</strong>
+                  <small>Target klik 50px, jarak lega, animasi mati, dikte suara diperbesar.</small>
+                </button>
+                <button type="button" class="a11y-preset-card" data-a11y-preset="dyslexia" aria-pressed="false">
+                  <span class="a11y-preset-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="9" y1="8" x2="16" y2="8"/><line x1="9" y1="12" x2="14" y2="12"/></svg>
+                  </span>
+                  <strong>Ramah Disleksia</strong>
+                  <small>Spasi huruf, kata, dan baris lega, sans-serif rata, garis bantu baca.</small>
+                </button>
+                <button type="button" class="a11y-preset-card" data-a11y-preset="deaf" aria-pressed="false">
+                  <span class="a11y-preset-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 12h4"/><path d="M14 12h4"/><path d="M6 15h8"/></svg>
+                  </span>
+                  <strong>Tunarungu</strong>
+                  <small>Banner notifikasi &amp; transkrip visual jelas, suara otomatis mati.</small>
+                </button>
+              </div>
+            </section>
+
+            <section class="a11y-section" aria-labelledby="a11y-sec-scale">
+              <h3 id="a11y-sec-scale" class="a11y-sec-title">Ukuran Teks</h3>
+              <div class="a11y-scale-row" role="group" aria-label="Pilih skala ukuran teks">
+                <button type="button" class="a11y-scale-btn active" data-a11y-scale="100" aria-pressed="true">100%</button>
+                <button type="button" class="a11y-scale-btn" data-a11y-scale="120" aria-pressed="false">120%</button>
+                <button type="button" class="a11y-scale-btn" data-a11y-scale="140" aria-pressed="false">140%</button>
+              </div>
+            </section>
+
+            <section class="a11y-section" aria-labelledby="a11y-sec-controls">
+              <h3 id="a11y-sec-controls" class="a11y-sec-title">Kontrol Individual</h3>
+              <div class="a11y-toggle-list">
+                <button type="button" role="switch" aria-checked="false" class="a11y-switch-row" data-a11y-toggle="highContrast">
+                  <span class="a11y-switch-copy"><strong>Kontras Tinggi AAA</strong><small>Latar hitam pekat, teks putih, fokus kuning #ffe600 (4px).</small></span>
+                  <span class="a11y-switch-state">Mati</span>
+                </button>
+                <button type="button" role="switch" aria-checked="false" class="a11y-switch-row" data-a11y-toggle="bigTargets">
+                  <span class="a11y-switch-copy"><strong>Target Klik Besar</strong><small>Tinggi tombol minimal 50px dengan jarak lebih lega.</small></span>
+                  <span class="a11y-switch-state">Mati</span>
+                </button>
+                <button type="button" role="switch" aria-checked="false" class="a11y-switch-row" data-a11y-toggle="dyslexiaFont">
+                  <span class="a11y-switch-copy"><strong>Ramah Disleksia</strong><small>Nonaktifkan huruf miring/serif rapat, spasi baris 1.85.</small></span>
+                  <span class="a11y-switch-state">Mati</span>
+                </button>
+                <button type="button" role="switch" aria-checked="false" class="a11y-switch-row" data-a11y-toggle="readingGuide">
+                  <span class="a11y-switch-copy"><strong>Garis Bantu Baca</strong><small>Pita baca horizontal mengikuti kursor, sentuhan, atau fokus.</small></span>
+                  <span class="a11y-switch-state">Mati</span>
+                </button>
+                <button type="button" role="switch" aria-checked="false" class="a11y-switch-row" data-a11y-toggle="reduceMotion">
+                  <span class="a11y-switch-copy"><strong>Kurangi Gerak / Animasi</strong><small>Hentikan animasi CSS, kartun, dan gerakan avatar Sari.</small></span>
+                  <span class="a11y-switch-state">Mati</span>
+                </button>
+                <button type="button" role="switch" aria-checked="false" class="a11y-switch-row" data-a11y-toggle="screenReader">
+                  <span class="a11y-switch-copy"><strong>Baca Layar Suara (id-ID)</strong><small>Bacakan tombol atau kolom yang difokus/diklik.</small></span>
+                  <span class="a11y-switch-state">Mati</span>
+                </button>
+                <button type="button" role="switch" aria-checked="false" class="a11y-switch-row" data-a11y-toggle="deafVisual">
+                  <span class="a11y-switch-copy"><strong>Mode Visual Tunarungu</strong><small>Banner &amp; transkrip visual jelas; matikan suara TTS otomatis.</small></span>
+                  <span class="a11y-switch-state">Mati</span>
+                </button>
+                <button type="button" role="switch" aria-checked="false" class="a11y-switch-row" data-a11y-toggle="dictationEnabled">
+                  <span class="a11y-switch-copy"><strong>Input Suara / Dikte Diperbesar</strong><small>Perbesar tombol mikrofon di form Pengajuan &amp; Chatbox.</small></span>
+                  <span class="a11y-switch-state">Mati</span>
+                </button>
+              </div>
+            </section>
+
+            <section class="a11y-section" aria-labelledby="a11y-sec-tts">
+              <h3 id="a11y-sec-tts" class="a11y-sec-title">Pembaca Layar (Speech Synthesis id-ID)</h3>
+              <div class="a11y-tts-actions">
+                <button type="button" class="btn btn-primary btn-sm" id="btn-a11y-read-page">Bacakan Halaman Ini</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-a11y-stop-tts">Hentikan Suara</button>
+              </div>
+              <p id="a11y-tts-status" class="a11y-tts-status">Siap membacakan halaman dalam Bahasa Indonesia (id-ID).</p>
+            </section>
+
+            <section class="a11y-section" aria-labelledby="a11y-sec-keys">
+              <h3 id="a11y-sec-keys" class="a11y-sec-title">Pintasan Keyboard</h3>
+              <dl class="a11y-shortcut-list">
+                <div><dt><kbd>Alt</kbd>+<kbd>A</kbd></dt><dd>Buka / tutup panel Aksesibilitas</dd></div>
+                <div><dt><kbd>Alt</kbd>+<kbd>R</kbd></dt><dd>Bacakan ringkasan halaman aktif</dd></div>
+                <div><dt><kbd>Alt</kbd>+<kbd>S</kbd></dt><dd>Hentikan suara &amp; dikte</dd></div>
+                <div><dt><kbd>Alt</kbd>+<kbd>1</kbd></dt><dd>Dashboard</dd></div>
+                <div><dt><kbd>Alt</kbd>+<kbd>2</kbd></dt><dd>Pengajuan</dd></div>
+                <div><dt><kbd>Alt</kbd>+<kbd>3</kbd></dt><dd>Persetujuan</dd></div>
+                <div><dt><kbd>Alt</kbd>+<kbd>4</kbd></dt><dd>Peta Respons</dd></div>
+                <div><dt><kbd>Alt</kbd>+<kbd>5</kbd></dt><dd>Tindak Lanjut</dd></div>
+                <div><dt><kbd>Alt</kbd>+<kbd>6</kbd></dt><dd>Pelacakan Permohonan</dd></div>
+                <div><dt><kbd>Esc</kbd></dt><dd>Tutup panel / hentikan dikte</dd></div>
+              </dl>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <!-- Visual Notification Banner for Deaf/Hard-of-Hearing Mode -->
+      <div id="a11y-visual-banner" class="a11y-visual-banner" hidden role="region" aria-label="Notifikasi visual" aria-live="off">
+        <div class="a11y-visual-badge-row">
+          <span class="a11y-visual-tag" id="a11y-visual-tag">INFORMASI</span>
+          <span class="a11y-visual-time" id="a11y-visual-time"></span>
+        </div>
+        <p class="a11y-visual-text" id="a11y-visual-text"></p>
+        <button type="button" class="a11y-visual-close" id="btn-close-visual-banner" aria-label="Tutup banner notifikasi">&times;</button>
+      </div>
+
+      <!-- Reading Guide Band -->
+      <div id="a11y-reading-guide" class="a11y-reading-guide" hidden aria-hidden="true"></div>
+
+      <!-- Screen Reader Live Announcer -->
+      <div id="a11y-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+      <div id="toast-container" class="toast-container" role="status" aria-live="off" aria-atomic="false"></div>
     </div>
   </div>
 
   <script src="/js/ulin-avatar.js?v={{ filemtime(public_path('js/ulin-avatar.js')) }}" defer></script>
+  <script src="/js/ulin-a11y.js?v={{ filemtime(public_path('js/ulin-a11y.js')) }}" defer></script>
   <script src="/js/resiligov.js?v={{ filemtime(public_path('js/resiligov.js')) }}" defer></script>
 </body>
 </html>
