@@ -27,14 +27,19 @@
   };
 
   const ASSETS = {
-    rigJson:   'images/mascot/rig/sari-mesh-rig.json?v=7',
-    texLight:  'images/mascot/rig/sari-atlas-light.png?v=7',
-    texDark:   'images/mascot/rig/sari-atlas-dark.png?v=7',
-    hairBangs: 'images/mascot/rig/hair-bangs.png?v=7',
-    handLRel:  'images/mascot/rig/hand-L-relaxed.png?v=7',
-    handRRel:  'images/mascot/rig/hand-R-relaxed.png?v=7',
-    miniLight: 'images/mascot/sari-mini-light.png?v=7',
-    miniDark:  'images/mascot/sari-mini-dark.png?v=7',
+    rigJson:   'images/mascot/rig/sari-mesh-rig.json?v=8',
+    texLight:  'images/mascot/rig/sari-atlas-light.png?v=8',
+    texDark:   'images/mascot/rig/sari-atlas-dark.png?v=8',
+    hairBangs: 'images/mascot/rig/hair-bangs.png?v=8',
+    handLRel:  'images/mascot/rig/hand-L-relaxed.png?v=8',
+    handRRel:  'images/mascot/rig/hand-R-relaxed.png?v=8',
+    handFist:  'images/mascot/rig/hand-fist.png?v=8',
+    handSpeak: 'images/mascot/rig/hand-speaking.png?v=8',
+    handThink: 'images/mascot/rig/hand-think.png?v=8',
+    handShy:   'images/mascot/rig/hand-shy.png?v=8',
+    handHt:    'images/mascot/rig/hand-ht.png?v=8',
+    miniLight: 'images/mascot/sari-mini-light.png?v=8',
+    miniDark:  'images/mascot/sari-mini-dark.png?v=8',
   };
 
   const STATE_LABELS = {
@@ -769,6 +774,22 @@
       }
     }
 
+    // Prefer Nano Banana hand sprites (drawn as viewer's-right hand, thumb on LEFT -> mirror for side==='L'!)
+    const nanoMap = {
+      fist:          rig.imgs.handFist,
+      speaking_open: rig.imgs.handSpeak,
+      chin_think:    rig.imgs.handThink,
+      shy_curl:      rig.imgs.handShy,
+      ht_grip:       rig.imgs.handHt,
+    };
+    const nanoSpr = nanoMap[pose];
+    if (nanoSpr) {
+      ctx.scale(side === 'L' ? -1 : 1, 1);
+      ctx.drawImage(nanoSpr, -40, -14, 80, 90);
+      ctx.restore();
+      return;
+    }
+
     const skin = '#e9ba93';
     const shade = '#cf9468';
     const ink = '#2b180e';
@@ -1314,16 +1335,21 @@
   }
 
   async function preloadAssets() {
-    const [meshData, texLight, texDark, hairBangs, handLRel, handRRel] = await Promise.all([
+    const [meshData, texLight, texDark, hairBangs, handLRel, handRRel, handFist, handSpeak, handThink, handShy, handHt] = await Promise.all([
       fetch(ASSETS.rigJson).then((r) => (r.ok ? r.json() : null)).catch(() => null),
       loadImage(ASSETS.texLight),
       loadImage(ASSETS.texDark),
       loadImage(ASSETS.hairBangs),
       loadImage(ASSETS.handLRel),
       loadImage(ASSETS.handRRel),
+      loadImage(ASSETS.handFist),
+      loadImage(ASSETS.handSpeak),
+      loadImage(ASSETS.handThink),
+      loadImage(ASSETS.handShy),
+      loadImage(ASSETS.handHt),
     ]);
     rig.mesh = meshData;
-    rig.imgs = { texLight, texDark, hairBangs, handLRel, handRRel };
+    rig.imgs = { texLight, texDark, hairBangs, handLRel, handRRel, handFist, handSpeak, handThink, handShy, handHt };
     if (meshData && Array.isArray(meshData.bones)) {
       rig.boneIdxByName = {};
       meshData.bones.forEach((b, i) => { rig.boneIdxByName[b.name] = i; });
