@@ -428,6 +428,7 @@
     </div>
   </div>
 
+  <script src="/js/ulin-local-api.js?v={{ filemtime(public_path('js/ulin-local-api.js')) }}" defer></script>
   <script src="/js/ulin-avatar.js?v={{ filemtime(public_path('js/ulin-avatar.js')) }}" defer></script>
   <script src="/js/ulin-a11y.js?v={{ filemtime(public_path('js/ulin-a11y.js')) }}" defer></script>
   <script src="/js/resiligov.js?v={{ filemtime(public_path('js/resiligov.js')) }}" defer></script>

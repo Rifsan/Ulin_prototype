@@ -1,0 +1,762 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>ULIN - Ringkasan Karya AXIS 2026</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+    :root {
+      --cream: #EFE3C8;
+      --cream-soft: #FAF5E8;
+      --cream-mid: #F3E9D2;
+      --border: #D9C7A3;
+      --espresso: #3B2314;
+      --espresso-deep: #2A180D;
+      --amber: #6E421B;
+      --amber-light: #A1632D;
+      --ink: #2B1A0E;
+      --muted: #654C3A;
+      --ok-bg: #E4EFE4;
+      --ok-ink: #1F5127;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 210mm;
+      background: #fff;
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif;
+      font-size: 8.1pt;
+      line-height: 1.32;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .page {
+      width: 210mm;
+      height: 297mm;
+      padding: 10mm 13mm 9mm;
+      background: var(--cream-soft);
+      position: relative;
+      overflow: hidden;
+      page-break-after: always;
+      break-after: page;
+      display: flex;
+      flex-direction: column;
+    }
+    .page:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+    .hero-band {
+      background: linear-gradient(135deg, var(--espresso-deep) 0%, var(--espresso) 58%, var(--amber) 100%);
+      color: var(--cream-soft);
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 10px;
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .hero-kicker {
+      font-size: 7.4pt;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #E7CCA0;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .hero-title {
+      font-family: 'DM Serif Display', Georgia, serif;
+      font-size: 20pt;
+      line-height: 1.1;
+      letter-spacing: 0.01em;
+      color: #FFF9ED;
+    }
+    .hero-sub {
+      font-size: 8.6pt;
+      color: #EFE3C8;
+      margin-top: 3px;
+    }
+    .hero-tag {
+      background: rgba(250, 245, 232, 0.14);
+      border: 1px solid rgba(250, 245, 232, 0.28);
+      border-radius: 8px;
+      padding: 7px 11px;
+      text-align: right;
+      font-size: 7.8pt;
+      line-height: 1.35;
+      white-space: nowrap;
+    }
+    .hero-tag strong { display: block; color: #FFF9ED; font-size: 8.6pt; }
+    .page-header {
+      border-bottom: 2px solid var(--espresso);
+      padding-bottom: 5px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .page-header h2 {
+      font-family: 'DM Serif Display', Georgia, serif;
+      font-size: 14pt;
+      color: var(--espresso);
+      font-weight: 700;
+    }
+    .page-header span {
+      font-size: 7.2pt;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--amber);
+    }
+    .sec-title {
+      font-size: 9.2pt;
+      font-weight: 800;
+      color: var(--espresso);
+      margin: 7px 0 4.5px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      border-left: 3.5px solid var(--amber);
+      padding-left: 7px;
+      line-height: 1.22;
+    }
+    .card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+    }
+    .card-cream {
+      background: var(--cream-mid);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .kpi {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--amber);
+      border-radius: 8px;
+      padding: 8px 9px;
+    }
+    .kpi strong {
+      display: block;
+      font-family: 'DM Serif Display', Georgia, serif;
+      font-size: 14pt;
+      color: var(--espresso);
+      line-height: 1.1;
+    }
+    .kpi span {
+      font-size: 7.4pt;
+      color: var(--muted);
+      display: block;
+      margin-top: 2px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 7.45pt;
+      line-height: 1.28;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 4px 6.5px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    th {
+      background: var(--espresso);
+      color: var(--cream-soft);
+      font-weight: 700;
+      font-size: 7.1pt;
+      letter-spacing: 0.03em;
+    }
+    .meta-table th {
+      width: 28%;
+      background: var(--cream);
+      color: var(--espresso);
+      border-right: 1px solid var(--border);
+    }
+    ul.tight {
+      padding-left: 14px;
+      margin-top: 2px;
+    }
+    ul.tight li {
+      margin-bottom: 2px;
+      font-size: 7.6pt;
+      line-height: 1.28;
+    }
+    .callout {
+      background: var(--cream);
+      border: 1px solid var(--amber-light);
+      border-left: 4px solid var(--espresso);
+      border-radius: 7px;
+      padding: 6px 9px;
+      font-size: 7.5pt;
+      line-height: 1.3;
+      margin-top: 6px;
+    }
+    .badge-ok {
+      display: inline-block;
+      background: var(--ok-bg);
+      color: var(--ok-ink);
+      font-weight: 700;
+      font-size: 7.2pt;
+      padding: 2px 6px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+    .badge-wait {
+      display: inline-block;
+      background: var(--cream);
+      color: var(--amber);
+      font-weight: 700;
+      font-size: 7.2pt;
+      padding: 2px 6px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .flow-wrap {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 5px;
+      margin-top: 4px;
+    }
+    .flow-step {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--espresso);
+      border-radius: 7px;
+      padding: 6px 6px 7px;
+      text-align: center;
+    }
+    .flow-step.gate {
+      background: var(--cream);
+      border-top-color: var(--amber);
+    }
+    .flow-num {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      line-height: 18px;
+      border-radius: 50%;
+      background: var(--espresso);
+      color: #fff;
+      font-size: 7.5pt;
+      font-weight: 800;
+      margin-bottom: 3px;
+    }
+    .flow-step.gate .flow-num { background: var(--amber); }
+    .flow-step strong {
+      display: block;
+      font-size: 7.4pt;
+      color: var(--espresso);
+      line-height: 1.2;
+      margin-bottom: 2px;
+    }
+    .flow-step span {
+      display: block;
+      font-size: 6.7pt;
+      color: var(--muted);
+      line-height: 1.25;
+    }
+    .shot-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px;
+      display: flex;
+      flex-direction: column;
+    }
+    .shot-box img {
+      width: 100%;
+      height: auto;
+      max-height: 70mm;
+      border-radius: 5px;
+      border: 1px solid #E5D7BC;
+      display: block;
+      object-fit: contain;
+      background: #FAF5E8;
+    }
+    .shot-cap {
+      margin-top: 4px;
+      font-size: 7.1pt;
+      color: var(--muted);
+      line-height: 1.26;
+    }
+    .shot-cap strong {
+      color: var(--espresso);
+      display: block;
+      font-size: 7.5pt;
+    }
+    .page-3-grid {
+      display: grid;
+      grid-template-columns: 1.62fr 0.88fr;
+      gap: 8px;
+      align-items: start;
+    }
+    .page-3-grid .shot-box img {
+      max-height: 92mm;
+    }
+    .mobile-shot img {
+      max-height: 92mm !important;
+      width: auto;
+      max-width: 100%;
+      margin: 0 auto;
+    }
+    .page-4-top {
+      display: grid;
+      grid-template-columns: 1.18fr 0.82fr;
+      gap: 8px;
+      align-items: start;
+    }
+    .page-4-top .shot-box img {
+      max-height: 72mm;
+    }
+    .preset-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-left: 3.5px solid var(--amber);
+      border-radius: 6px;
+      padding: 4px 7px;
+      margin-bottom: 4px;
+    }
+    .preset-card:last-child { margin-bottom: 0; }
+    .preset-card strong {
+      display: block;
+      font-size: 7.45pt;
+      color: var(--espresso);
+    }
+    .preset-card span {
+      display: block;
+      font-size: 6.95pt;
+      color: var(--muted);
+      line-height: 1.24;
+    }
+    .token-row {
+      display: flex;
+      gap: 7px;
+      margin-top: 5px;
+    }
+    .swatch {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      background: #fff;
+      font-size: 7pt;
+    }
+    .swatch i { display: block; height: 18px; }
+    .swatch span { display: block; padding: 3px 5px; color: var(--ink); font-weight: 600; line-height: 1.2; }
+    .swatch small { color: var(--muted); font-weight: 400; display: block; }
+    .page-footer {
+      margin-top: auto;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      font-size: 7.3pt;
+      color: var(--muted);
+    }
+    code {
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 7.6pt;
+      background: var(--cream);
+      padding: 0 3px;
+      border-radius: 3px;
+      color: var(--espresso);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HALAMAN 1 -->
+  <section class="page">
+    <div class="hero-band">
+      <div class="brand-row">
+        <svg width="42" height="42" viewBox="0 0 48 48" aria-hidden="true">
+          <rect width="48" height="48" rx="11" fill="#FAF5E8"/>
+          <rect x="1.5" y="1.5" width="45" height="45" rx="9.5" fill="none" stroke="#D9C7A3" stroke-width="1.5"/>
+          <path d="M11 10H19V18L15 21L11 18V10Z" fill="#3B2314"/>
+          <path d="M11 19L15 22L19 19V25L15 28L11 25V19Z" fill="#3B2314"/>
+          <path d="M11 26L15 29L19 26V33L15 36.5L11 33V26Z" fill="#3B2314"/>
+          <path d="M29 10H37V18L33 21L29 18V10Z" fill="#3B2314"/>
+          <path d="M29 19L33 22L37 19V25L33 28L29 25V19Z" fill="#3B2314"/>
+          <path d="M29 26L33 29L37 26V33L33 36.5L29 33V26Z" fill="#3B2314"/>
+          <path d="M20 27H28V35.5L24 39.5L20 35.5V27Z" fill="#6E421B"/>
+        </svg>
+        <div>
+          <div class="hero-kicker">AXIS 2026 &middot; Frontend Development Competition &middot; GALAKSI 2026</div>
+          <div class="hero-title">ULIN &mdash; Siaga Saat Dibutuhkan</div>
+          <div class="hero-sub">Platform Tata Kelola Layanan &amp; Bantuan Darurat Publik Kota Samarinda</div>
+        </div>
+      </div>
+      <div class="hero-tag">
+        <strong>Kategori B</strong>
+        Organizational Management<br>&amp; Governance
+      </div>
+    </div>
+
+    <div class="sec-title">1. Lembar Informasi Karya &amp; Tim (Lampiran A)</div>
+    <table class="meta-table">
+      <tbody>
+        <tr><th>Judul Karya</th><td><strong>ULIN &mdash; Sistem Layanan Darurat Publik (Kota Samarinda)</strong></td></tr>
+        <tr><th>Kategori Studi Kasus</th><td><strong>Kategori B</strong> &mdash; Organizational Management &amp; Governance</td></tr>
+        <tr><th>Nama Tim</th><td>Tim ULIN Samarinda</td></tr>
+        <tr><th>Perguruan Tinggi</th><td>Politeknik Negeri Samarinda <em>(lengkapi data anggota resmi pada formulir pengumpulan)</em></td></tr>
+        <tr><th>Repositori Kode</th><td><code>https://github.com/Rifsan/resiligov-axis2026</code> <em>(siap diubah ke Public sebelum penjurian)</em></td></tr>
+        <tr><th>Tenggat &amp; Penjurian</th><td>Pengumpulan: 25 Desember 2026 pukul 23.59 WIB &middot; Penjurian: 26&ndash;27 Desember 2026</td></tr>
+        <tr><th>Status Implementasi</th><td><strong>Siap dinilai</strong> &mdash; Berjalan penuh di Laravel 13 + SQLite dan Build Statis Hybrid (<code>localStorage</code>)</td></tr>
+        <tr><th>Batas Kewenangan</th><td>ULIN <strong>tidak menggantikan</strong> BPBD, Damkar, kepolisian, rumah sakit, PLN, atau PDAM.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="sec-title">2. Ringkasan Eksekutif</div>
+    <div class="card">
+      <p style="font-size:8.6pt;line-height:1.48">
+        <strong>ULIN</strong> adalah aplikasi web tata kelola layanan dan bantuan darurat publik untuk Kota Samarinda yang menyatukan seluruh siklus penanganan: pengajuan warga, verifikasi kelengkapan, persetujuan tingkat instansi, keputusan koordinator, pelaksanaan lapangan berbasis bukti, serta pemantauan publik yang transparan. Seluruh antarmuka dibangun secara <strong>100% Native</strong> (HTML5, Pure CSS3, Vanilla JavaScript pada Laravel 13 Blade) dengan inspirasi material kayu ulin espresso-krem (WCAG AA), <strong>Mode Disabilitas 4 preset</strong> (hingga kontras AAA &ge; 7:1), serta asisten interaktif beravatar 2D (<strong>Sari</strong>) agar mudah diakses masyarakat awam, lansia, maupun penyandang disabilitas.
+      </p>
+    </div>
+
+    <div class="sec-title">3. Latar Belakang Masalah &amp; Solusi yang Ditawarkan</div>
+    <div class="grid-2">
+      <div class="card">
+        <strong style="color:var(--espresso);font-size:8.8pt">Masalah di Lapangan</strong>
+        <ul class="tight">
+          <li><strong>Laporan tersebar &amp; tumpang tindih:</strong> Pengajuan darurat (kabut asap, banjir, pohon tumbang) masuk lewat pesan tidak terstruktur sehingga sulit diprioritaskan.</li>
+          <li><strong>Tanggung jawab tidak tunggal:</strong> Warga dan petugas kesulitan mengetahui instansi mana yang menjadi penanggung jawab utama.</li>
+          <li><strong>Penutupan tanpa verifikasi bukti:</strong> Status penanganan kerap dinyatakan selesai tanpa dokumen bukti lapangan yang teraudit.</li>
+          <li><strong>Hambatan aksesibilitas:</strong> Banyak aplikasi layanan publik belum ramah bagi pengguna lansia, low vision, disleksia, maupun tunarungu.</li>
+        </ul>
+      </div>
+      <div class="card-cream">
+        <strong style="color:var(--espresso);font-size:8.8pt">Solusi ULIN</strong>
+        <ul class="tight">
+          <li><strong>Satu tiket, satu PJ utama:</strong> Setiap laporan (<code>ULIN-XXXX</code>) wajib menetapkan tepat 1 instansi penanggung jawab utama beserta instansi pendukung.</li>
+          <li><strong>Skoring urgensi &amp; SLA otomatis:</strong> Menghitung tingkat keparahan, jiwa terdampak, dan kelompok rentan menjadi kategori Kritis/Tinggi/Sedang beserta tenggat SLA.</li>
+          <li><strong>Gerbang Verifikasi bukti:</strong> Laporan hanya dapat ditutup menjadi <em>Selesai Terverifikasi</em> setelah Verifikator memeriksa bukti PDF/JPG/PNG.</li>
+          <li><strong>Inklusif &amp; siap pakai offline/statis:</strong> Mode Disabilitas lengkap (<code>Alt+A</code>), dikte suara &amp; TTS <code>id-ID</code>, serta panduan interaktif langkah demi langkah.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="sec-title">4. Nilai Utama &amp; Metrik Solusi</div>
+    <div class="grid-4">
+      <div class="kpi"><strong>6 Peran</strong><span>RBAC lengkap dari Warga hingga Admin ULIN &amp; Koordinator</span></div>
+      <div class="kpi"><strong>1 PJ Utama</strong><span>Menghilangkan lempar tanggung jawab antarinstansi</span></div>
+      <div class="kpi"><strong>4 Preset</strong><span>Mode Disabilitas 1-klik (WCAG AAA, Motorik, Disleksia, Tunarungu)</span></div>
+      <div class="kpi"><strong>100% Native</strong><span>Blade, CSS3, &amp; Vanilla JS tanpa framework JS eksternal</span></div>
+    </div>
+
+    <div class="callout">
+      <strong>Identitas Visual Terukur (ULIN Espresso &amp; Cream):</strong> Terinspirasi ketangguhan kayu ulin khas Kalimantan Timur dengan kontras teks tinggi (WCAG AA) serta logo dan favicon SVG yang beradaptasi otomatis pada mode Terang dan mode Gelap.
+      <div class="token-row">
+        <div class="swatch"><i style="background:#3B2314"></i><span>Espresso<small>#3B2314</small></span></div>
+        <div class="swatch"><i style="background:#6E421B"></i><span>Ulin Amber<small>#6E421B</small></span></div>
+        <div class="swatch"><i style="background:#EFE3C8"></i><span>Cream Base<small>#EFE3C8</small></span></div>
+        <div class="swatch"><i style="background:#FAF5E8"></i><span>Soft Paper<small>#FAF5E8</small></span></div>
+        <div class="swatch"><i style="background:#D9C7A3"></i><span>Warm Border<small>#D9C7A3</small></span></div>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <span>ULIN &mdash; Sistem Layanan Darurat Publik Kota Samarinda</span>
+      <span>AXIS 2026 &middot; Halaman 1 dari 4</span>
+    </div>
+  </section>
+
+  <!-- HALAMAN 2 -->
+  <section class="page">
+    <div class="page-header">
+      <h2>Target Pengguna, Alur Tata Kelola &amp; Teknologi</h2>
+      <span>Bagian 5 &ndash; 7 &middot; Arsitektur Sistem</span>
+    </div>
+
+    <div class="sec-title">5. Target Pengguna &amp; Pemisahan Wewenang (6 Peran RBAC)</div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:18%">Peran</th>
+          <th style="width:24%">Contoh Aktor Demo</th>
+          <th style="width:36%">Tanggung Jawab Utama</th>
+          <th style="width:22%">Akses Menu</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Warga</strong></td><td>Dina Pratiwi</td><td>Mengajukan permohonan darurat, memilih 1 PJ utama, memantau status, dan menerima notifikasi.</td><td>Dashboard, Pengajuan, Peta, Pelacakan, Notifikasi</td></tr>
+        <tr><td><strong>Petugas</strong></td><td>Arif Wibowo</td><td>Menjalankan tindak lanjut lapangan, memperbarui progres, dan mengunggah bukti (PDF/JPG/PNG).</td><td>Dashboard, Peta, Tindak Lanjut, Pelacakan, Notifikasi</td></tr>
+        <tr><td><strong>Verifikator</strong></td><td>Rina Mahendra</td><td>Memeriksa kelengkapan laporan awal dan memvalidasi bukti lapangan di Gerbang Verifikasi sebelum penutupan.</td><td>Dashboard, Persetujuan, Peta, Tindak Lanjut, Pelacakan, Audit</td></tr>
+        <tr><td><strong>Admin Instansi</strong></td><td>Bapak Satria</td><td>Persetujuan Tingkat 1 dan verifikasi kesiapan stok logistik/peralatan pada posko instansi terkait.</td><td>Dashboard, Persetujuan, Peta, Tindak Lanjut, Pelacakan, Audit</td></tr>
+        <tr><td><strong>Koordinator</strong></td><td>Ibu Ratna</td><td>Keputusan akhir (Setujui &amp; Tugaskan / Revisi / Tolak), memicu pengurangan stok logistik atomik.</td><td>Seluruh menu operasional &amp; Audit Trail</td></tr>
+        <tr><td><strong>Admin ULIN</strong></td><td>Ibu Ratna (Admin)</td><td>Mengelola akun pengguna 6 peran, peran demo, pemantauan sistem, dan reset data simulasi.</td><td>Seluruh menu termasuk Pengaturan &amp; Admin ULIN</td></tr>
+      </tbody>
+    </table>
+
+    <div class="sec-title">6. Alur Interaksi Utama &amp; Gerbang Verifikasi Bukti</div>
+    <div class="flow-wrap">
+      <div class="flow-step">
+        <span class="flow-num">1</span>
+        <strong>Pengajuan</strong>
+        <span>Warga isi formulir, pilih 1 PJ utama &amp; instansi pendukung.</span>
+      </div>
+      <div class="flow-step">
+        <span class="flow-num">2</span>
+        <strong>Verifikasi Awal</strong>
+        <span>Verifikator cek kelengkapan atau minta revisi (&ge; 8 karakter).</span>
+      </div>
+      <div class="flow-step">
+        <span class="flow-num">3</span>
+        <strong>Persetujuan Tk. 1</strong>
+        <span>Admin Instansi periksa stok logistik &amp; kesiapan posko.</span>
+      </div>
+      <div class="flow-step">
+        <span class="flow-num">4</span>
+        <strong>Keputusan Akhir</strong>
+        <span>Koordinator tugaskan petugas &amp; potong stok atomik.</span>
+      </div>
+      <div class="flow-step">
+        <span class="flow-num">5</span>
+        <strong>Bukti Lapangan</strong>
+        <span>Petugas laksanakan tugas &amp; unggah foto/PDF hasil kerja.</span>
+      </div>
+      <div class="flow-step gate">
+        <span class="flow-num">6</span>
+        <strong>Gerbang Verifikasi</strong>
+        <span>Verifikator validasi bukti sebelum status <em>Selesai</em>.</span>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:8px">
+      <div class="card">
+        <strong style="color:var(--espresso);font-size:8.4pt">Mekanisme Skoring Urgensi &amp; SLA Otomatis</strong>
+        <ul class="tight">
+          <li><strong>Basis kategori:</strong> Evakuasi (+45), Logistik (+34), Pemulihan (+28), Surat (+16).</li>
+          <li><strong>Tingkat keparahan:</strong> Sedang (+0), Tinggi (+16), Darurat (+30).</li>
+          <li><strong>Dampak &amp; kerentanan:</strong> Jumlah jiwa terdampak (+3 s.d. +20) dan kelompok rentan seperti lansia/balita/disabilitas (+7 per kelompok, maks. +20).</li>
+          <li><strong>Output SLA:</strong> Skor &ge; 75 = <strong>Kritis</strong> (4 jam), &ge; 52 = <strong>Tinggi</strong> (12 jam), lainnya <strong>Sedang</strong> (24 jam).</li>
+        </ul>
+      </div>
+      <div class="card-cream">
+        <strong style="color:var(--espresso);font-size:8.4pt">Data Uji Kota Samarinda (<code>ULIN-0151</code> dkk.)</strong>
+        <ul class="tight">
+          <li><strong>7 tiket contoh</strong> mencakup skenario kabut asap, banjir Sungai Pinang, pohon tumbang Palaran, dan layanan logistik.</li>
+          <li><strong>5 inventaris posko</strong> (Masker N95, Unit HEPA, Air Bersih 20L, Paket Pangan, Tenda Keluarga) terpantau langsung.</li>
+          <li><strong>Pengurangan stok atomik:</strong> Validasi <code>WHERE stock &gt;= qty</code> mencegah stok negatif saat penugasan paralel.</li>
+          <li><strong>Privasi &amp; Audit Trail:</strong> Identitas warga disamarkan pada tampilan publik; ekspor CSV UTF-8 BOM berzona waktu WITA.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="sec-title">7. Arsitektur Teknologi &amp; Strategi Deployment Hybrid</div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:23%">Lapisan</th>
+          <th style="width:37%">Teknologi / Berkas Utama</th>
+          <th style="width:40%">Peran Teknis &amp; Manfaat</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Antarmuka (Frontend)</strong></td><td>HTML5, Pure CSS3, Vanilla JS (<code>resources/views/resiligov.blade.php</code>, <code>public/css/resiligov.css</code>, <code>public/js/resiligov.js</code>)</td><td>100% native tanpa Vue, React, Vite, atau dependensi JS eksternal; waktu muat ringan dan mudah dirawat.</td></tr>
+        <tr><td><strong>Aksesibilitas &amp; Suara</strong></td><td><code>public/js/ulin-a11y.js</code>, ARIA landmarks, <code>aria-live="polite"</code>, Web Speech API (<code>id-ID</code>)</td><td>4 preset disabilitas, skala teks 100/120/140%, pembaca layar suara, dikte mikrofon, dan pintasan keyboard.</td></tr>
+        <tr><td><strong>Asisten Avatar 2D</strong></td><td><code>public/js/ulin-avatar.js</code> (native SVG rig + lip-sync)</td><td>Avatar interaktif <strong>Sari</strong> dengan pelacakan kursor, kedipan organik, 6 pose, dan fallback balasan data lokal.</td></tr>
+        <tr><td><strong>Backend &amp; Basis Data</strong></td><td>Laravel 13 (PHP 8.3) + SQLite REST API</td><td>Migrasi terstruktur, <code>ResiliGovSeeder</code>, validasi ketat, kontrol RBAC, dan pencatatan Audit Trail.</td></tr>
+        <tr><td><strong>Hybrid Static Fallback</strong></td><td><code>public/js/ulin-local-api.js</code> + <code>scripts/build-static.ps1</code></td><td>Saat backend <code>/api</code> tidak tersedia, sistem beralih otomatis ke <code>Mode Demo Lokal</code> berbasis <code>localStorage</code> sehingga penuh fungsional di GitHub Pages/Vercel.</td></tr>
+        <tr><td><strong>Kemasan Deploy</strong></td><td><code>.github/workflows/deploy-pages.yml</code> &amp; <code>Dockerfile</code></td><td>Mendukung deploy statis otomatis lewat GitHub Actions maupun deploy full Laravel berbasis kontainer.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout">
+      <strong>Keamanan &amp; Kepatuhan Repository Publik:</strong> Seluruh kredensial sensitif (<code>.env</code>, API key, sandi demo, dan data pribadi/NIM) tidak dicantumkan pada <code>README.md</code> publik dan diabaikan melalui <code>.gitignore</code>. Akun demo hanya disediakan secara privat kepada panitia AXIS 2026 melalui kanal resmi.
+    </div>
+
+    <div class="page-footer">
+      <span>ULIN &mdash; Sistem Layanan Darurat Publik Kota Samarinda</span>
+      <span>AXIS 2026 &middot; Halaman 2 dari 4</span>
+    </div>
+  </section>
+
+  <!-- HALAMAN 3 -->
+  <section class="page">
+    <div class="page-header">
+      <h2>Antarmuka Desktop, Asisten &amp; Responsivitas Mobile</h2>
+      <span>Bagian 8 &middot; Tangkapan Layar Aktual</span>
+    </div>
+
+    <div class="sec-title">8.1 Beranda Publik &amp; Dashboard Tata Kelola (Desktop 1280&times;800)</div>
+    <div class="grid-2">
+      <div class="shot-box">
+        <img src="screenshots/desktop-landing.png" alt="Beranda Publik ULIN">
+        <div class="shot-cap">
+          <strong>Beranda Publik &mdash; &ldquo;Siaga Saat Dibutuhkan.&rdquo;</strong>
+          Halaman pembuka dengan tipografi <code>DM Serif Display</code> + <code>Plus Jakarta Sans</code>, pratinjau langsung dasbor, akses cepat mode Terang/Gelap, dan tombol pratinjau multi-perangkat (Laptop, MacBook, Tablet, iPhone, Android).
+        </div>
+      </div>
+      <div class="shot-box">
+        <img src="screenshots/desktop-dashboard.png" alt="Dashboard Koordinator ULIN">
+        <div class="shot-cap">
+          <strong>Dashboard Koordinator &amp; Simulasi Kartun Edukatif</strong>
+          Menampilkan ringkasan KPI real-time, animasi interaktif 3 skenario Samarinda (<em>Kabut Asap ULIN-0151</em>, <em>Banjir Sungai Pinang</em>, <em>Pohon Tumbang Palaran</em>), serta kartu alur persetujuan 1 PJ utama.
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-title" style="margin-top:11px">8.2 Asisten ULIN Beravatar 2D &amp; Tampilan Mobile (390&times;844)</div>
+    <div class="page-3-grid">
+      <div class="shot-box">
+        <img src="screenshots/desktop-avatar.png" alt="Asisten ULIN Avatar 2D Sari">
+        <div class="shot-cap">
+          <strong>Asisten ULIN &mdash; Sari (Native Full-Rigged 2D SVG)</strong>
+          Chatbox mengambang dilengkapi avatar 2D yang melacak kursor, berkedip organik, menampilkan pose berpikir/menyapa/bicara, tombol <em>Suara</em> (TTS <code>id-ID</code>), tombol <em>Dikte</em> (mikrofon), dan pintasan kueri cepat (<code>ULIN-0151</code>, <code>Kritis</code>, <code>Stok Posko</code>, <code>Alur ULIN</code>). Terintegrasi dengan API 9Router dan fallback data lokal otomatis.
+        </div>
+      </div>
+      <div class="shot-box mobile-shot">
+        <img src="screenshots/mobile-dashboard.png" alt="Tampilan Mobile ULIN 390px">
+        <div class="shot-cap">
+          <strong>Responsivitas Mobile (390px, Overflow: 0px)</strong>
+          Sidebar otomatis melipat menjadi menu laci, kartu KPI tersusun vertikal rapi, dan seluruh aksi utama tetap nyaman dijangkau satu tangan.
+        </div>
+      </div>
+    </div>
+
+    <div class="card-cream" style="margin-top:10px">
+      <strong style="color:var(--espresso);font-size:8.3pt">Fitur Pendukung Pengalaman Pengguna (UX)</strong>
+      <div class="grid-2" style="margin-top:4px;font-size:8pt">
+        <ul class="tight" style="margin:0">
+          <li><strong>Panduan Interaktif Real-Time:</strong> Tur 5 langkah terarah langsung menyoroti elemen layar untuk membantu pengguna awam membuat laporan dan membuka Asisten ULIN.</li>
+          <li><strong>Pusat Notifikasi 6 Peran:</strong> Ringkasan tugas tertunda dan pembaruan status dipisah rapi sesuai kewenangan masing-masing peran.</li>
+        </ul>
+        <ul class="tight" style="margin:0">
+          <li><strong>Peta Respons Kota Samarinda:</strong> Visualisasi titik laporan lintas wilayah dengan filter urgensi serta akses langsung ke detail tiket.</li>
+          <li><strong>Cetak PDF Berita Acara &amp; Ekspor CSV:</strong> Mendukung dokumentasi administrasi resmi dengan format UTF-8 BOM yang rapi di Microsoft Excel.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <span>ULIN &mdash; Sistem Layanan Darurat Publik Kota Samarinda</span>
+      <span>AXIS 2026 &middot; Halaman 3 dari 4</span>
+    </div>
+  </section>
+
+  <!-- HALAMAN 4 -->
+  <section class="page">
+    <div class="page-header">
+      <h2>Mode Disabilitas, Pengujian &amp; Kesiapan Pengumpulan</h2>
+      <span>Bagian 9 &ndash; 11 &middot; Lampiran C</span>
+    </div>
+
+    <div class="sec-title">9. Mode Disabilitas Lengkap (<code>Alt+A</code>)</div>
+    <div class="page-4-top">
+      <div class="shot-box">
+        <img src="screenshots/desktop-a11y-aaa.png" alt="Mode Disabilitas Low Vision WCAG AAA">
+        <div class="shot-cap">
+          <strong>Preset Low Vision / Tunanetra (WCAG AAA &ge; 7:1)</strong>
+          Latar hitam pekat, teks putih terang, garis fokus kuning <code>#ffe600</code> (4px), pembesaran teks 140%, serta pembaca layar suara otomatis (<code>id-ID</code>).
+        </div>
+      </div>
+      <div>
+        <div class="preset-card">
+          <strong>1. Low Vision / Tunanetra</strong>
+          <span>Kontras tinggi AAA (&ge; 7:1), teks 140%, fokus kuning 4px, pembaca layar suara otomatis (<code>id-ID</code>).</span>
+        </div>
+        <div class="preset-card">
+          <strong>2. Motorik &amp; Lansia</strong>
+          <span>Target klik minimal 50px dengan jarak lega, pengurangan gerak/animasi, serta tombol dikte suara diperbesar.</span>
+        </div>
+        <div class="preset-card">
+          <strong>3. Ramah Disleksia</strong>
+          <span>Huruf sans-serif tanpa italic rapat, spasi baris 1.85, dan <em>Garis Bantu Baca</em> horizontal mengikuti kursor/fokus.</span>
+        </div>
+        <div class="preset-card">
+          <strong>4. Tunarungu</strong>
+          <span>Banner notifikasi visual &amp; panel transkrip penuh balasan Asisten Sari; suara TTS otomatis dinonaktifkan.</span>
+        </div>
+        <div class="card-cream" style="margin-top:6px;font-size:7.6pt">
+          <strong>Pintasan Keyboard:</strong> <code>Alt+A</code> Panel Aksesibilitas &middot; <code>Alt+R</code> Baca halaman &middot; <code>Alt+S</code> Hentikan suara/dikte &middot; <code>Alt+1..6</code> Navigasi menu utama &middot; <code>Esc</code> Tutup panel. Preferensi tersimpan otomatis di <code>localStorage</code>.
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-title" style="margin-top:11px">10. Hasil Pengujian Fungsional, Aksesibilitas &amp; Kualitas Kode</div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:27%">Skenario Pengujian</th>
+          <th style="width:31%">Kriteria Lulus</th>
+          <th style="width:30%">Hasil Aktual</th>
+          <th style="width:12%">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Navigasi RBAC 6 Peran</strong></td><td>Menu &amp; tombol aksi sesuai hak akses setiap peran</td><td>Seluruh 8 menu &amp; Notifikasi tampil akurat</td><td><span class="badge-ok">LULUS</span></td></tr>
+        <tr><td><strong>Siklus Tiket &amp; Gerbang Verifikasi</strong></td><td>Tiket <code>ULIN-XXXX</code> melewati 6 tahap &amp; wajib verifikasi bukti</td><td>Berfungsi penuh di API Laravel &amp; Mode Lokal</td><td><span class="badge-ok">LULUS</span></td></tr>
+        <tr><td><strong>Mode Disabilitas (4 Preset)</strong></td><td>Kontras AAA, target &ge; 50px, reading guide, banner visual</td><td>17/17 uji CDP &amp; audit browser lulus</td><td><span class="badge-ok">LULUS</span></td></tr>
+        <tr><td><strong>Asisten ULIN (Avatar Sari)</strong></td><td>Avatar 2D responsif &amp; menjawab <code>ULIN-0151</code> dengan benar</td><td>Pose, lip-sync &amp; data tiket akurat</td><td><span class="badge-ok">LULUS</span></td></tr>
+        <tr><td><strong>Responsivitas Multi-Ukuran</strong></td><td>Tidak ada overflow horizontal pada desktop &amp; mobile</td><td><code>390px</code> overflow <code>0px</code>, desktop <code>1280px</code> rapi</td><td><span class="badge-ok">LULUS</span></td></tr>
+        <tr><td><strong>Hybrid Static Fallback (<code>dist/</code>)</strong></td><td>Berjalan penuh tanpa PHP dengan <code>localStorage</code></td><td>Mode Demo Lokal aktif &amp; memuat <code>ULIN-0151</code></td><td><span class="badge-ok">LULUS</span></td></tr>
+        <tr><td><strong>Console Error &amp; Lint</strong></td><td>0 error runtime, lolos <code>node --check</code> &amp; <code>php -l</code></td><td>0 error konsol; sintaks JS &amp; PHP bersih</td><td><span class="badge-ok">LULUS</span></td></tr>
+        <tr><td><strong>Kebersihan Teks &amp; Aset</strong></td><td>0 emoji/piktograf dan 0 teks AI slop generik</td><td>Seluruh berkas UI/kode/dokumen bersih</td><td><span class="badge-ok">LULUS</span></td></tr>
+      </tbody>
+    </table>
+
+    <div class="sec-title" style="margin-top:11px">11. Kesiapan Pengumpulan AXIS 2026 &amp; Rencana Pengembangan</div>
+    <div class="grid-2">
+      <div class="card">
+        <strong style="color:var(--espresso);font-size:8.3pt">Status Luaran Wajib</strong>
+        <ul class="tight">
+          <li><strong>Ringkasan Karya PDF (3&ndash;5 halaman):</strong> <span class="badge-ok">Siap (4 hal)</span></li>
+          <li><strong>Struktur Repositori &amp; README (11 bagian):</strong> <span class="badge-ok">Selaras Template</span></li>
+          <li><strong>Build Statis &amp; Docker Deploy:</strong> <span class="badge-ok">Siap Deploy</span></li>
+          <li><strong>Naskah Video Demo (2 menit 45 detik):</strong> <span class="badge-ok">Siap Rekam</span></li>
+          <li><strong>Rekaman Video &amp; URL Publik / Repo Public:</strong> <span class="badge-wait">Tunggu Publikasi</span></li>
+        </ul>
+      </div>
+      <div class="card-cream">
+        <strong style="color:var(--espresso);font-size:8.3pt">Peta Jalan Pengembangan Lanjutan</strong>
+        <ul class="tight">
+          <li><strong>Integrasi peta geospasial langsung</strong> (tile offline/OpenStreetMap) dengan pelacakan posisi regu lapangan secara real-time.</li>
+          <li><strong>Notifikasi multi-kanal resmi</strong> (WhatsApp gateway/email/SMS) untuk pengingat eskalasi SLA otomatis.</li>
+          <li><strong>Dashboard analitik historis</strong> untuk evaluasi waktu tanggap per kecamatan di Kota Samarinda.</li>
+          <li><strong>Uji keterpakaian lapangan</strong> bersama perwakilan warga, lansia, dan komunitas penyandang disabilitas lokal.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout" style="margin-top:10px">
+      <strong>Pernyataan Resmi &amp; Lisensi:</strong> Karya ini dibuat untuk kompetisi AXIS 2026 (GALAKSI 2026) sebagai prototipe tata kelola layanan darurat publik Kota Samarinda. ULIN tidak menggantikan instansi resmi BPBD, Damkar, kepolisian, rumah sakit, PLN, atau PDAM. Seluruh data warga dan tiket yang ditampilkan merupakan data simulasi.
+    </div>
+
+    <div class="page-footer">
+      <span>ULIN &mdash; Sistem Layanan Darurat Publik Kota Samarinda</span>
+      <span>AXIS 2026 &middot; Halaman 4 dari 4</span>
+    </div>
+  </section>
+
+</body>
+</html>

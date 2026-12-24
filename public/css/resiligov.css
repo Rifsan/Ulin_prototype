@@ -225,7 +225,7 @@ body {
   position: absolute; right: -80px; top: -60px; width: 460px; height: 520px;
   border-radius: 260px 0 0 260px;
   border: 42px solid var(--terra-500);
-  background-image: linear-gradient(rgba(59,35,20,0.52), rgba(59,35,20,0.58)), url('/images/hero-ops.jpg');
+  background-image: linear-gradient(rgba(59,35,20,0.52), rgba(59,35,20,0.58)), url('../images/hero-ops.jpg');
   background-size: cover; background-position: center;
   opacity: 0.96; pointer-events: none;
 }

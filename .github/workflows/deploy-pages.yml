@@ -1,0 +1,53 @@
+name: Deploy ULIN Static Demo to GitHub Pages
+
+on:
+  push:
+    branches: ['main']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build static dist
+        run: |
+          rm -rf dist
+          mkdir -p dist
+          cp -r public/* dist/
+          rm -f dist/index.php dist/.htaccess
+          TS=$(date +%s)
+          sed -E "s/\{\{[[:space:]]*filemtime\([^)]+\)[[:space:]]*\}\}/${TS}/g" resources/views/resiligov.blade.php \
+            | sed 's|href="/favicon.svg"|href="./favicon.svg"|g' \
+            | sed 's|href="/css/|href="./css/|g' \
+            | sed 's|src="/js/|src="./js/|g' \
+            | sed 's|src="/images/|src="./images/|g' > dist/index.html
+          cp dist/index.html dist/404.html
+          touch dist/.nojekyll
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

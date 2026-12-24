@@ -370,11 +370,28 @@
     return `<div class="donut-wrap"><svg viewBox="0 0 140 140" class="donut"><circle cx="70" cy="70" r="${r}" fill="none" stroke="var(--border-subtle)" stroke-width="16"></circle>${arcs}<text x="70" y="66" text-anchor="middle" class="donut-num">${sum}</text><text x="70" y="86" text-anchor="middle" class="donut-cap">${esc(centerLabel)}</text></svg><ul class="donut-legend">${segments.map((s) => `<li><span class="dot" style="background:${s.color}"></span>${esc(s.label)}<strong>${s.value}</strong></li>`).join('')}</ul></div>`;
   }
 
+  let localApiMode = false;
   async function api(url, opts = {}) {
-    const res = await fetch(url, { headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...(opts.headers || {}) }, ...opts });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || (data.errors ? Object.values(data.errors).flat()[0] : `HTTP ${res.status}`));
-    return data;
+    if (localApiMode && window.UlinLocalApi) {
+      return window.UlinLocalApi.handle(url, opts);
+    }
+    try {
+      const res = await fetch(url, { headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...(opts.headers || {}) }, ...opts });
+      const ctype = res.headers.get('content-type') || '';
+      if (!ctype.includes('application/json')) {
+        throw new TypeError('NON_JSON_RESPONSE');
+      }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || (data.errors ? Object.values(data.errors).flat()[0] : `HTTP ${res.status}`));
+      return data;
+    } catch (err) {
+      const isNetworkOrStatic = err instanceof TypeError || /NON_JSON_RESPONSE|Failed to fetch|NetworkError/i.test(String(err?.message || ''));
+      if (isNetworkOrStatic && window.UlinLocalApi) {
+        localApiMode = true;
+        return window.UlinLocalApi.handle(url, opts);
+      }
+      throw err;
+    }
   }
 
   async function loadAll() {
@@ -386,7 +403,10 @@
       state.requests = Array.isArray(reqs) ? reqs : [];
       state.resources = Array.isArray(resources) ? resources : [];
       const pill = document.getElementById('conn-pill');
-      if (pill) { pill.className = 'conn-pill api'; pill.textContent = 'Terhubung'; }
+      if (pill) {
+        pill.className = localApiMode ? 'conn-pill local' : 'conn-pill api';
+        pill.textContent = localApiMode ? 'Mode Demo Lokal' : 'Terhubung';
+      }
     } catch (e) {
       const pill = document.getElementById('conn-pill');
       if (pill) { pill.className = 'conn-pill local'; pill.textContent = 'Terputus'; }
@@ -961,7 +981,7 @@
             ${socialButtonsHtml('masuk')}
             <div class="auth-switch">Belum punya akun? <button type="button" data-go="register">Daftar</button></div>
             <div class="demo-fill-box">
-              <small>Isi akun demo 6 peran (sandi: <strong>ulin2026</strong>):</small>
+              <small>Pilih peran untuk isi akun demo otomatis:</small>
               <div class="demo-chip-row">
                 ${ROLES.map((r) => `<button type="button" class="chip-btn" data-fill-demo="${esc(r.demoEmail)}">${esc(r.short)}</button>`).join('')}
               </div>
@@ -1438,7 +1458,7 @@
           <div class="card">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
               <h2 class="card-title" style="margin:0;font-family:var(--font-serif)">Cari permohonan</h2>
-              <a class="btn btn-secondary btn-sm" href="/api/export/requests.csv?role=${encodeURIComponent(state.role)}" download style="text-decoration:none;display:inline-flex;align-items:center;gap:6px">${DOWNLOAD_ICON_SVG}<span>Export CSV</span></a>
+              <a class="btn btn-secondary btn-sm" data-export-csv="requests" href="/api/export/requests.csv?role=${encodeURIComponent(state.role)}" download style="text-decoration:none;display:inline-flex;align-items:center;gap:6px">${DOWNLOAD_ICON_SVG}<span>Export CSV</span></a>
             </div>
             <div class="filter-bar" style="margin-bottom:12px">
               <input id="tr-q" class="input" type="search" placeholder="Cari ULIN-0151, judul, lokasi..." value="${esc(state.trackQuery)}">
@@ -1502,7 +1522,7 @@
           <select id="au-status" class="select"><option value="ALL">Filter keputusan &amp; bukti</option>${Object.entries(STATUS_META).map(([k, m]) => `<option value="${k}" ${state.auditStatus === k ? 'selected' : ''}>${esc(m.label)}</option>`).join('')}</select>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button type="button" class="btn btn-secondary btn-sm" id="au-clear">Reset Filter</button>
-            <a class="btn btn-primary btn-sm" href="/api/export/audit.csv?role=${encodeURIComponent(state.role)}" download style="text-decoration:none;display:inline-flex;align-items:center;gap:6px">${DOWNLOAD_ICON_SVG}<span>Export CSV</span></a>
+            <a class="btn btn-primary btn-sm" data-export-csv="audit" href="/api/export/audit.csv?role=${encodeURIComponent(state.role)}" download style="text-decoration:none;display:inline-flex;align-items:center;gap:6px">${DOWNLOAD_ICON_SVG}<span>Export CSV</span></a>
           </div>
         </div>
         <h2 class="card-title" style="font-family:var(--font-serif)">Riwayat perubahan</h2>
@@ -1647,7 +1667,7 @@
     } else if (state.role === 'warga' && item.status === 'PERLU_REVISI') {
       actionHtml = `<textarea id="act-note" class="textarea" placeholder="Catatan perbaikan data"></textarea><button type="button" class="btn btn-primary btn-sm" style="margin-top:8px" data-trans="RESUBMIT">Kirim Ulang</button>`;
     } else if (state.role === 'petugas' && item.status === 'DITUGASKAN') {
-      actionHtml = `<input id="act-file" type="file" accept=".pdf,image/*" class="input" style="margin-bottom:8px"><div style="display:flex;gap:6px;margin-bottom:8px"><button type="button" class="chip-btn" data-sample-img="/images/evidence-aid.jpg">Foto Bantuan</button><button type="button" class="chip-btn" data-sample-img="/images/evidence-road.jpg">Foto Jalan</button></div><div id="act-img-preview"></div><textarea id="act-note" class="textarea" placeholder="Keterangan hasil pelaksanaan (min. 8 karakter)"></textarea><button type="button" class="btn btn-primary btn-sm" style="margin-top:8px" data-trans="SUBMIT_EVIDENCE">Unggah Bukti</button><div class="ulin-gate-banner">Bukti akan dikirim ke Verifikator sebelum laporan dapat ditutup.</div>`;
+      actionHtml = `<input id="act-file" type="file" accept=".pdf,image/*" class="input" style="margin-bottom:8px"><div style="display:flex;gap:6px;margin-bottom:8px"><button type="button" class="chip-btn" data-sample-img="images/evidence-aid.jpg">Foto Bantuan</button><button type="button" class="chip-btn" data-sample-img="images/evidence-road.jpg">Foto Jalan</button></div><div id="act-img-preview"></div><textarea id="act-note" class="textarea" placeholder="Keterangan hasil pelaksanaan (min. 8 karakter)"></textarea><button type="button" class="btn btn-primary btn-sm" style="margin-top:8px" data-trans="SUBMIT_EVIDENCE">Unggah Bukti</button><div class="ulin-gate-banner">Bukti akan dikirim ke Verifikator sebelum laporan dapat ditutup.</div>`;
     } else if (['verifikator', 'admin_ulin'].includes(state.role) && item.status === 'VERIFIKASI_BUKTI') {
       actionHtml = `<textarea id="act-note" class="textarea" placeholder="Catatan verifikasi bukti / alasan pengembalian"></textarea><div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn btn-success btn-sm" data-trans="VERIFY_EVIDENCE">Verifikasi &amp; Tutup Tiket</button><button type="button" class="btn btn-warning btn-sm" data-trans="REOPEN">Kembalikan ke Petugas</button></div>`;
     }
@@ -1751,8 +1771,15 @@
         maybeOpenOnboarding();
       } catch (err) { toast(err.message, 'error'); }
     });
+    document.querySelectorAll('[data-export-csv]').forEach((a) => a.addEventListener('click', (e) => {
+      if (localApiMode && window.UlinLocalApi) {
+        e.preventDefault();
+        window.UlinLocalApi.downloadCsv(a.getAttribute('data-export-csv'), state.role);
+        toast('File CSV berhasil diunduh.', 'success');
+      }
+    }));
     const forgot = document.getElementById('btn-forgot-pw');
-    if (forgot) forgot.addEventListener('click', () => toast('Demo: gunakan sandi ulin2026 atau tombol peran demo.', 'info'));
+    if (forgot) forgot.addEventListener('click', () => toast('Pilih salah satu tombol peran demo di bawah untuk mengisi akun secara otomatis.', 'info'));
 
     const regForm = document.getElementById('register-form');
     if (regForm) regForm.addEventListener('submit', async (e) => {
