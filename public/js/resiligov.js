@@ -142,6 +142,10 @@
     check: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>',
     camera: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>',
     signal: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>',
+    drop: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>',
+    med: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>',
+    doc: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>',
+    warn: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
   };
 
   function renderWorkflowFx(fx) {
@@ -152,6 +156,14 @@
         return '<span class="wf-rain-drop d1"></span><span class="wf-rain-drop d2"></span><span class="wf-rain-drop d3"></span><span class="wf-rain-drop d4"></span><span class="wf-rain-drop d5"></span><span class="wf-rain-drop d6"></span><span class="wf-water-glint"></span><span class="wf-signal r1"></span><span class="wf-signal r2"></span>';
       case 'wind':
         return '<span class="wf-wind-line w1"></span><span class="wf-wind-line w2"></span><span class="wf-wind-line w3"></span><span class="wf-wind-line w4"></span><span class="wf-leaf l1"></span><span class="wf-leaf l2"></span><span class="wf-leaf l3"></span>';
+      case 'drought':
+        return '<span class="wf-heat-glow"></span><span class="wf-signal r1"></span><span class="wf-signal r2"></span>';
+      case 'landslide':
+        return '<span class="wf-dust-mote m1"></span><span class="wf-dust-mote m2"></span><span class="wf-dust-mote m3"></span><span class="wf-signal r1"></span><span class="wf-signal r2"></span>';
+      case 'quake':
+        return '<span class="wf-seismic q1"></span><span class="wf-seismic q2"></span><span class="wf-signal r1"></span><span class="wf-signal r2"></span>';
+      case 'revise':
+        return '<span class="wf-scan-line wf-scan-amber"></span><span class="wf-sparkle sp1"></span>';
       case 'verify':
         return '<span class="wf-scan-line"></span><span class="wf-sparkle sp1"></span><span class="wf-sparkle sp2"></span>';
       case 'evidence':
@@ -396,6 +408,361 @@
             calloutTone: 'verified',
             icon: 'check',
             headline: 'Jalan Bersih & Lancar',
+          }),
+        },
+      ],
+    },
+    {
+      tab: 'Krisis Air Sungai Kunjang',
+      badge: 'Logistik · PDAM',
+      title: 'Distribusi Air Bersih Darurat',
+      desc: 'Warga Sungai Kunjang melaporkan kekurangan air bersih, PDAM Tirta Kencana menyalurkan 12 jerigen air dengan dukungan BPBD.',
+      category: 'LOGISTIK', disasterType: 'Kekeringan / Krisis Air', severity: 'tinggi', affectedCount: 38, vulnerableGroups: ['balita', 'lansia'],
+      district: 'Kel. Sungai Kunjang', leadAgency: 'PDAM Tirta Kencana Samarinda', supportingAgencies: 'BPBD Kota Samarinda',
+      scenes: [
+        {
+          label: '1. Lapor',
+          subtitle: 'Krisis Air (1/4): Ibu dan anak di Sungai Kunjang melaporkan kekurangan air bersih.',
+          img: 'images/workflow-scenes/air-1.webp?v=1',
+          html: renderWorkflowScene({
+            img: 'images/workflow-scenes/air-1.webp?v=1',
+            alt: 'Warga di samping jerigen kosong melaporkan krisis air bersih melalui ponsel',
+            fx: 'drought',
+            kb: 'in',
+            calloutPos: 'top-right',
+            calloutTone: 'cream',
+            icon: 'drop',
+            headline: 'Butuh pasokan air bersih',
+          }),
+        },
+        {
+          label: '2. Verifikasi',
+          subtitle: 'Krisis Air (2/4): Admin & Verifikator cek stok depo PDAM Tirta Kencana.',
+          img: 'images/workflow-scenes/air-2.webp?v=1',
+          html: renderWorkflowScene({
+            img: 'images/workflow-scenes/air-2.webp?v=1',
+            alt: 'Petugas posko memeriksa stok air bersih di monitor',
+            fx: 'verify',
+            kb: 'pan',
+            calloutPos: 'right',
+            calloutTone: 'verified',
+            icon: 'check',
+            headline: 'PJ: PDAM Tirta Kencana',
+            subline: '12 jerigen siap dikirim',
+          }),
+        },
+        {
+          label: '3. Distribusi',
+          subtitle: 'Krisis Air (3/4): Truk tangki tiba dan petugas mendokumentasikan serah terima.',
+          img: 'images/workflow-scenes/air-3.webp?v=1',
+          html: renderWorkflowScene({
+            img: 'images/workflow-scenes/air-3.webp?v=1',
+            alt: 'Truk tangki air bersih menyalurkan jerigen dan petugas mengambil foto bukti serah terima',
+            fx: 'evidence',
+            kb: 'pan',
+            calloutPos: 'top-right',
+            calloutTone: 'cream',
+            icon: 'camera',
+            headline: 'Foto Serah Terima',
+          }),
+        },
+        {
+          label: '4. Selesai',
+          subtitle: 'Krisis Air (4/4): Pasokan air diterima warga, bukti lolos verifikasi.',
+          img: 'images/workflow-scenes/air-4.webp?v=1',
+          html: renderWorkflowScene({
+            img: 'images/workflow-scenes/air-4.webp?v=1',
+            alt: 'Keluarga warga tersenyum lega menerima jerigen air bersih dari petugas',
+            fx: 'done',
+            kb: 'out',
+            calloutPos: 'top-center',
+            calloutTone: 'verified',
+            icon: 'check',
+            headline: 'Air Bersih Tersalurkan',
+          }),
+        },
+      ],
+    },
+    {
+      tab: 'Tanah Longsor Loa Janan',
+      badge: 'Pengalihan · Dishub',
+      title: 'Pengamanan Jalur Longsor',
+      desc: 'Dishub Samarinda mengamankan dan mengalihkan arus lalu lintas sementara bersama Dinas PUPR serta BPBD di jalur bukit Loa Janan Ilir.',
+      category: 'PEMULIHAN', disasterType: 'Tanah Longsor', severity: 'tinggi', affectedCount: 45, vulnerableGroups: ['lansia', 'disabilitas'],
+      district: 'Kel. Loa Janan Ilir', leadAgency: 'Dinas Perhubungan Samarinda', supportingAgencies: 'Dinas PUPR Samarinda, BPBD Kota Samarinda',
+      scenes: [
+        {
+          label: '1. Lapor',
+          subtitle: 'Tanah Longsor (1/4): Material lereng menutup sebagian badan jalan Loa Janan Ilir.',
+          img: 'images/workflow-scenes/longsor-1.webp?v=1',
+          html: renderWorkflowScene({
+            img: 'images/workflow-scenes/longsor-1.webp?v=1',
+            alt: 'Warga memotret dan melaporkan longsor kecil di tepi jalan perbukitan Loa Janan',
+            fx: 'landslide',
+            kb: 'in',
+            calloutPos: 'top-right',
+            calloutTone: 'cream',
+            icon: 'signal',
+            headline: 'Longsor tutup tepi jalan',
+          }),
+        },
+        {
+          label: '2. Verifikasi',
+          subtitle: 'Tanah Longsor (2/4): Dishub menetapkan rute pengalihan dan berkoordinasi dengan PUPR.',
+          img: 'images/workflow-scenes/longsor-2.webp?v=1',
+          html: renderWorkflowScene({
+            img: 'images/workflow-scenes/longsor-2.webp?v=1',
+            alt: 'Petugas meninjau peta rute pengalihan lalu lintas melalui monitor dan radio',
+            fx: 'verify',
+            kb: 'pan',
+            calloutPos: 'right',
+            calloutTone: 'verified',
+            icon: 'check',
+            headline: 'PJ: Dishub Samarinda',
+            subline: 'Jalur segera dialihkan',
+          }),
+        },
+        {
+          label: '3. Tangani',
+          subtitle: 'Tanah Longsor (3/4): Petugas memasang rambu pengaman dan loader membersihkan tanah.',
+          img: 'images/workflow-scenes/longsor-3.webp?v=1',
+          html: renderWorkflowScene({
+            img: 'images/workflow-scenes/longsor-3.webp?v=1',
+            alt: 'Petugas Dishub mengatur lalu lintas sementara alat berat membersihkan tanah longsor',
+            fx: 'clear',
+            kb: 'pan',
+            calloutPos: 'top-right',
+            calloutTone: 'cream',
+            icon: 'camera',
+            headline: 'Bukti Pengamanan',
+          }),
+        },
+        {
+          label: '4. Selesai',
+          subtitle: 'Tanah Longsor (4/4): Lereng dipagari aman dan jalan kembali dilalui lancar.',
+          img: 'images/workflow-scenes/longsor-4.webp?v=1',
+          html: renderWorkflowScene({
+            img: 'images/workflow-scenes/longsor-4.webp?v=1',
+            alt: 'Jalan perbukitan kembali bersih dengan pagar pengaman lereng yang rapi',
+            fx: 'done',
+            kb: 'out',
+            calloutPos: 'top-center',
+            calloutTone: 'verified',
+            icon: 'check',
+            headline: 'Akses Aman Terkendali',
+          }),
+        },
+      ],
+    },
+    {
+      tab: 'Gempa Bumi Samarinda Ulu',
+      badge: 'Evakuasi · Damkar',
+      title: 'Evakuasi & Tenda Darurat',
+      desc: 'Pasca guncangan gempa di Samarinda Ulu, Damkar memimpin evakuasi ke titik kumpul aman bersama BPBD dan Dinas Kesehatan.',
+      category: 'EVAKUASI', disasterType: 'Gempa Bumi', severity: 'darurat', affectedCount: 85, vulnerableGroups: ['lansia', 'balita', 'hamil'],
+      district: 'Kel. Samarinda Ulu', leadAgency: 'Damkar Kota Samarinda', supportingAgencies: 'BPBD Kota Samarinda, Dinas Kesehatan Samarinda',
+      scenes: [
+        {
+          label: '1. Lapor',
+          subtitle: 'Gempa Bumi (1/4): Warga keluar gedung menuju halaman terbuka dan melapor lewat ponsel.',
+          img: 'images/workflow-scenes/gempa-1.webp?v=1',
+          html: renderWorkflowScene({
+            img: 'images/workflow-scenes/gempa-1.webp?v=1',
+            alt: 'Warga mengevakuasi diri dari gedung ke halaman terbuka sambil menelepon petugas',
+            fx: 'quake',
+            kb: 'in',
+            calloutPos: 'right',
+            calloutTone: 'cream',
+            icon: 'signal',
+            headline: 'Butuh evakuasi & tenda',
+          }),
+        },
+        {
+          label: '2. Verifikasi',
+          subtitle: 'Gempa Bumi (2/4): Posko memverifikasi denah bangunan dan memberangkatkan regu Damkar.',
+          img: 'images/workflow-scenes/gempa-2.webp?v=1',
+          html: renderWorkflowScene({
+            img: 'images/workflow-scenes/gempa-2.webp?v=1',
+            alt: 'Petugas posko memeriksa denah evakuasi bangunan dan menghubungi regu penyelamat',
+            fx: 'verify',
+            kb: 'pan',
+            calloutPos: 'right',
+            calloutTone: 'verified',
+            icon: 'check',
+            headline: 'PJ: Damkar Samarinda',
+            subline: 'Tim penyelamat meluncur',
+          }),
+        },
+        {
+          label: '3. Evakuasi',
+          subtitle: 'Gempa Bumi (3/4): Regu Damkar mendampingi lansia ke tenda dan memotret titik kumpul.',
+          img: 'images/workflow-scenes/gempa-3.webp?v=1',
+          html: renderWorkflowScene({
+            img: 'images/workflow-scenes/gempa-3.webp?v=1',
+            alt: 'Regu pemadam dan penyelamat mendampingi lansia menuju tenda darurat',
+            fx: 'evacuate',
+            kb: 'pan',
+            calloutPos: 'top-right',
+            calloutTone: 'cream',
+            icon: 'camera',
+            headline: 'Foto Titik Kumpul',
+          }),
+        },
+        {
+          label: '4. Selesai',
+          subtitle: 'Gempa Bumi (4/4): Seluruh warga aman di tenda pengungsian, bukti terverifikasi.',
+          img: 'images/workflow-scenes/gempa-4.webp?v=1',
+          html: renderWorkflowScene({
+            img: 'images/workflow-scenes/gempa-4.webp?v=1',
+            alt: 'Warga dan lansia duduk aman di area tenda pengungsian taman bersama petugas',
+            fx: 'done',
+            kb: 'out',
+            calloutPos: 'top-center',
+            calloutTone: 'verified',
+            icon: 'check',
+            headline: 'Warga Aman di Tenda',
+          }),
+        },
+      ],
+    },
+    {
+      tab: 'Logistik Klinik · ULIN-0153',
+      badge: 'Medis · Dinkes',
+      title: 'Filter HEPA & Masker Klinik',
+      desc: 'Dinas Kesehatan menyalurkan filter udara HEPA dan perlengkapan medis untuk melindungi ibu hamil, balita, dan lansia di klinik.',
+      category: 'LOGISTIK', disasterType: 'Kabut Asap', severity: 'tinggi', affectedCount: 65, vulnerableGroups: ['balita', 'lansia', 'hamil'],
+      district: 'Kel. Samarinda Ulu', leadAgency: 'Dinas Kesehatan Samarinda', supportingAgencies: 'BPBD Kota Samarinda',
+      scenes: [
+        {
+          label: '1. Lapor',
+          subtitle: 'Logistik Klinik (1/4): Perawat mengajukan filter HEPA untuk ruang tunggu pasien rentan.',
+          img: 'images/workflow-scenes/klinik-1.webp?v=1',
+          html: renderWorkflowScene({
+            img: 'images/workflow-scenes/klinik-1.webp?v=1',
+            alt: 'Perawat klinik bersama ibu hamil dan anak mengajukan kebutuhan filter udara melalui ponsel',
+            fx: 'smoke',
+            kb: 'in',
+            calloutPos: 'right',
+            calloutTone: 'cream',
+            icon: 'med',
+            headline: 'Butuh HEPA & masker klinik',
+          }),
+        },
+        {
+          label: '2. Verifikasi',
+          subtitle: 'Logistik Klinik (2/4): Admin Dinkes memeriksa ketersediaan stok medis dan menyetujui.',
+          img: 'images/workflow-scenes/klinik-2.webp?v=1',
+          html: renderWorkflowScene({
+            img: 'images/workflow-scenes/klinik-2.webp?v=1',
+            alt: 'Verifikator Dinas Kesehatan memeriksa stok logistik medis di komputer',
+            fx: 'verify',
+            kb: 'pan',
+            calloutPos: 'right',
+            calloutTone: 'verified',
+            icon: 'check',
+            headline: 'PJ: Dinkes Samarinda',
+            subline: 'Stok medis disetujui',
+          }),
+        },
+        {
+          label: '3. Kirim',
+          subtitle: 'Logistik Klinik (3/4): Mobil logistik Dinkes mengantar unit HEPA dan merekam bukti terima.',
+          img: 'images/workflow-scenes/klinik-3.webp?v=1',
+          html: renderWorkflowScene({
+            img: 'images/workflow-scenes/klinik-3.webp?v=1',
+            alt: 'Petugas kesehatan menurunkan kotak medis dan unit HEPA di depan klinik',
+            fx: 'evidence',
+            kb: 'pan',
+            calloutPos: 'top-left',
+            calloutTone: 'cream',
+            icon: 'camera',
+            headline: 'Bukti Penerimaan',
+          }),
+        },
+        {
+          label: '4. Selesai',
+          subtitle: 'Logistik Klinik (4/4): Ruang tunggu bersih dan klinik siap melayani kelompok rentan.',
+          img: 'images/workflow-scenes/klinik-4.webp?v=1',
+          html: renderWorkflowScene({
+            img: 'images/workflow-scenes/klinik-4.webp?v=1',
+            alt: 'Ibu hamil, anak, perawat, dan petugas tersenyum di ruang klinik berudara bersih',
+            fx: 'done',
+            kb: 'out',
+            calloutPos: 'top-center',
+            calloutTone: 'verified',
+            icon: 'check',
+            headline: 'Klinik Siaga Melayani',
+          }),
+        },
+      ],
+    },
+    {
+      tab: 'Surat Dispensasi · ULIN-0148',
+      badge: 'Alur Revisi Data',
+      title: 'Surat Keterangan Dispensasi',
+      desc: 'Contoh alur khusus PERLU REVISI: warga mengajukan surat dispensasi kabut asap, melengkapi data RT/tujuan, hingga surat resmi terbit.',
+      category: 'SURAT', disasterType: 'Kabut Asap', severity: 'sedang', affectedCount: 4, vulnerableGroups: ['balita'],
+      district: 'Kel. Samarinda Ulu', leadAgency: 'BPBD Kota Samarinda', supportingAgencies: 'Dinas Kesehatan Samarinda',
+      scenes: [
+        {
+          label: '1. Lapor',
+          subtitle: 'Surat Dispensasi (1/4): Warga mengajukan surat keterangan terdampak kabut asap.',
+          img: 'images/workflow-scenes/surat-1.webp?v=1',
+          html: renderWorkflowScene({
+            img: 'images/workflow-scenes/surat-1.webp?v=1',
+            alt: 'Orang tua bersama anak sekolah mengajukan permohonan surat dispensasi dari rumah',
+            fx: 'smoke',
+            kb: 'in',
+            calloutPos: 'right',
+            calloutTone: 'cream',
+            icon: 'doc',
+            headline: 'Ajukan surat dispensasi',
+          }),
+        },
+        {
+          label: '2. Revisi',
+          subtitle: 'Surat Dispensasi (2/4): Verifikator meminta pelengkapan nomor RT dan tujuan surat.',
+          img: 'images/workflow-scenes/surat-2.webp?v=1',
+          html: renderWorkflowScene({
+            img: 'images/workflow-scenes/surat-2.webp?v=1',
+            alt: 'Verifikator meminta perbaikan kelengkapan data alamat pada permohonan surat',
+            fx: 'revise',
+            kb: 'pan',
+            calloutPos: 'top-right',
+            calloutTone: 'cream',
+            icon: 'warn',
+            headline: 'Perlu Revisi Data',
+            subline: 'Lengkapi nomor RT & tujuan',
+          }),
+        },
+        {
+          label: '3. Lengkapi',
+          subtitle: 'Surat Dispensasi (3/4): Warga mengunggah data revisi, verifikator meloloskan berkas.',
+          img: 'images/workflow-scenes/surat-3.webp?v=1',
+          html: renderWorkflowScene({
+            img: 'images/workflow-scenes/surat-3.webp?v=1',
+            alt: 'Warga mengirim ulang data alamat lengkap untuk diverifikasi posko',
+            fx: 'verify',
+            kb: 'in',
+            calloutPos: 'right',
+            calloutTone: 'verified',
+            icon: 'check',
+            headline: 'Data Terverifikasi',
+          }),
+        },
+        {
+          label: '4. Terbit',
+          subtitle: 'Surat Dispensasi (4/4): Surat resmi terbit dan tiket selesai tercatat.',
+          img: 'images/workflow-scenes/surat-4.webp?v=1',
+          html: renderWorkflowScene({
+            img: 'images/workflow-scenes/surat-4.webp?v=1',
+            alt: 'Orang tua dan anak tersenyum menerima surat dispensasi resmi bersegel hijau',
+            fx: 'done',
+            kb: 'out',
+            calloutPos: 'top-center',
+            calloutTone: 'verified',
+            icon: 'check',
+            headline: 'Surat Resmi Terbit',
           }),
         },
       ],
@@ -1232,7 +1599,7 @@
             <span class="promo-pulse-badge" aria-hidden="true">${ulinLogoSvg(24, 'light')}</span>
             <div>
               <h2 class="promo-title">Cara Kerja ULIN di Samarinda</h2>
-              <p class="promo-tagline">Satu penanggung jawab utama, koordinasi tercatat. Pilih skenario untuk melihat simulasi.</p>
+              <p class="promo-tagline">Satu penanggung jawab utama, koordinasi tercatat. 8 skenario mencakup seluruh layanan, bencana, wilayah, dan instansi ULIN.</p>
             </div>
           </div>
           <div style="display:flex;align-items:center;gap:8px">
