@@ -33,11 +33,11 @@
     hairBangs: 'images/mascot/rig/hair-bangs.png?v=8',
     handLRel:  'images/mascot/rig/hand-L-relaxed.png?v=8',
     handRRel:  'images/mascot/rig/hand-R-relaxed.png?v=8',
-    handFist:  'images/mascot/rig/hand-fist.png?v=8',
-    handSpeak: 'images/mascot/rig/hand-speaking.png?v=8',
-    handThink: 'images/mascot/rig/hand-think.png?v=8',
-    handShy:   'images/mascot/rig/hand-shy.png?v=8',
-    handHt:    'images/mascot/rig/hand-ht.png?v=8',
+    handFist:  'images/mascot/rig/hand-fist.png?v=9',
+    handSpeak: 'images/mascot/rig/hand-speaking.png?v=9',
+    handThink: 'images/mascot/rig/hand-think.png?v=9',
+    handShy:   'images/mascot/rig/hand-shy.png?v=9',
+    handHt:    'images/mascot/rig/hand-ht.png?v=9',
     miniLight: 'images/mascot/sari-mini-light.png?v=8',
     miniDark:  'images/mascot/sari-mini-dark.png?v=8',
   };
@@ -72,14 +72,14 @@
   // faScaleL/R simulate subtle perspective foreshortening when forearms bend forward/inward!
   const EXPR_PARAMS = {
     idle:      { browLY: 0,    browLAng: 0,     browRY: 0,    browRAng: 0,     browCurve: 0,    eyeOpen: 1.0,  happyArc: 0, pupilScale: 1.0,  gazeX: 0,    gazeY: 0,    headTilt: 0,     neckTilt: 0,     headY: 0,    mouthSmile: 0.45, mouthOpen: 0,    mouthW: 1.0,  blush: 0.14, blushLines: 0, tears: 0, angerVein: 0, sparkles: 0, uaL:  0.02, faL: -0.04, hdL:  0.00, faScaleL: 1.00, uaR: -0.02, faR:  0.04, hdR:  0.00, faScaleR: 1.00 },
-    happy:     { browLY: -3,   browLAng: -0.1,  browRY: -3,   browRAng: 0.1,   browCurve: 2.2,  eyeOpen: 0.1,  happyArc: 1, pupilScale: 1.0,  gazeX: 0,    gazeY: 0,    headTilt: -0.05, neckTilt: -0.03, headY: -2.5, mouthSmile: 1.0,  mouthOpen: 0.56, mouthW: 1.15, blush: 0.48, blushLines: 0, tears: 0, angerVein: 0, sparkles: 1, uaL:  0.24, faL: -2.32, hdL:  0.08, faScaleL: 0.84, uaR: -0.26, faR:  2.38, hdR: -0.08, faScaleR: 0.84 },
-    wave:      { browLY: -3,   browLAng: -0.1,  browRY: -3,   browRAng: 0.1,   browCurve: 2.2,  eyeOpen: 0.1,  happyArc: 1, pupilScale: 1.0,  gazeX: 0,    gazeY: 0,    headTilt: -0.06, neckTilt: -0.03, headY: -2.5, mouthSmile: 1.0,  mouthOpen: 0.52, mouthW: 1.12, blush: 0.46, blushLines: 0, tears: 0, angerVein: 0, sparkles: 1, uaL:  0.26, faL: -2.36, hdL:  0.10, faScaleL: 0.84, uaR: -0.28, faR:  2.42, hdR: -0.10, faScaleR: 0.84 },
-    shy:       { browLY: -1.5, browLAng: -0.22, browRY: -1.5, browRAng: 0.22,  browCurve: 1.0,  eyeOpen: 0.88, happyArc: 0, pupilScale: 1.04, gazeX: -3.2, gazeY: 1.2,  headTilt: 0.08,  neckTilt: 0.05,  headY: 2.2,  mouthSmile: 0.35, mouthOpen: 0.08, mouthW: 0.72, blush: 0.82, blushLines: 1, tears: 0, angerVein: 0, sparkles: 0, uaL:  0.08, faL: -0.76, hdL: -0.12, faScaleL: 0.92, uaR: -0.08, faR:  0.76, hdR:  0.12, faScaleR: 0.92 },
-    angry:     { browLY: 4.0,  browLAng: 0.40,  browRY: 4.0,  browRAng: -0.40, browCurve: -1.2, eyeOpen: 0.76, happyArc: 0, pupilScale: 0.82, gazeX: 0,    gazeY: 0.4,  headTilt: -0.03, neckTilt: -0.02, headY: 2.0,  mouthSmile: -0.9, mouthOpen: 0.42, mouthW: 0.92, blush: 0.28, blushLines: 0, tears: 0, angerVein: 1, sparkles: 0, uaL:  0.44, faL: -1.06, hdL:  0.15, faScaleL: 0.90, uaR: -0.44, faR:  1.06, hdR: -0.15, faScaleR: 0.90 },
+    happy:     { browLY: -3,   browLAng: -0.1,  browRY: -3,   browRAng: 0.1,   browCurve: 2.2,  eyeOpen: 0.1,  happyArc: 1, pupilScale: 1.0,  gazeX: 0,    gazeY: 0,    headTilt: -0.05, neckTilt: -0.03, headY: -2.5, mouthSmile: 1.0,  mouthOpen: 0.56, mouthW: 1.15, blush: 0.48, blushLines: 0, tears: 0, angerVein: 0, sparkles: 1, uaL:  0.34, faL: -1.78, hdL:  0.14, faScaleL: 0.90, uaR: -0.34, faR:  1.82, hdR: -0.14, faScaleR: 0.90 },
+    wave:      { browLY: -3,   browLAng: -0.1,  browRY: -3,   browRAng: 0.1,   browCurve: 2.2,  eyeOpen: 0.1,  happyArc: 1, pupilScale: 1.0,  gazeX: 0,    gazeY: 0,    headTilt: -0.06, neckTilt: -0.03, headY: -2.5, mouthSmile: 1.0,  mouthOpen: 0.52, mouthW: 1.12, blush: 0.46, blushLines: 0, tears: 0, angerVein: 0, sparkles: 1, uaL:  0.36, faL: -1.82, hdL:  0.16, faScaleL: 0.90, uaR: -0.36, faR:  1.86, hdR: -0.16, faScaleR: 0.90 },
+    shy:       { browLY: -1.5, browLAng: -0.22, browRY: -1.5, browRAng: 0.22,  browCurve: 1.0,  eyeOpen: 0.88, happyArc: 0, pupilScale: 1.04, gazeX: -3.2, gazeY: 1.2,  headTilt: 0.08,  neckTilt: 0.05,  headY: 2.2,  mouthSmile: 0.35, mouthOpen: 0.08, mouthW: 0.72, blush: 0.82, blushLines: 1, tears: 0, angerVein: 0, sparkles: 0, uaL:  0.12, faL: -0.82, hdL: -0.10, faScaleL: 0.93, uaR: -0.12, faR:  0.82, hdR:  0.10, faScaleR: 0.93 },
+    angry:     { browLY: 4.0,  browLAng: 0.40,  browRY: 4.0,  browRAng: -0.40, browCurve: -1.2, eyeOpen: 0.76, happyArc: 0, pupilScale: 0.82, gazeX: 0,    gazeY: 0.4,  headTilt: -0.03, neckTilt: -0.02, headY: 2.0,  mouthSmile: -0.9, mouthOpen: 0.42, mouthW: 0.92, blush: 0.28, blushLines: 0, tears: 0, angerVein: 1, sparkles: 0, uaL:  0.38, faL: -1.04, hdL:  0.12, faScaleL: 0.92, uaR: -0.38, faR:  1.04, hdR: -0.12, faScaleR: 0.92 },
     sad:       { browLY: -0.5, browLAng: -0.34, browRY: -0.5, browRAng: 0.34,  browCurve: -0.5, eyeOpen: 0.74, happyArc: 0, pupilScale: 1.08, gazeX: 0.2,  gazeY: 2.2,  headTilt: 0.05,  neckTilt: 0.04,  headY: 4.8,  mouthSmile: -0.78,mouthOpen: 0.05, mouthW: 0.78, blush: 0.20, blushLines: 0, tears: 1, angerVein: 0, sparkles: 0, uaL: -0.02, faL: -0.06, hdL:  0.06, faScaleL: 1.00, uaR:  0.02, faR:  0.06, hdR: -0.06, faScaleR: 1.00 },
-    thinking:  { browLY: -2.2, browLAng: -0.14, browRY: 1.0,  browRAng: 0.08,  browCurve: 1.0,  eyeOpen: 0.94, happyArc: 0, pupilScale: 0.95, gazeX: 3.1,  gazeY: -2.0, headTilt: -0.07, neckTilt: -0.04, headY: -1.0, mouthSmile: 0.05, mouthOpen: 0.02, mouthW: 0.68, blush: 0.12, blushLines: 0, tears: 0, angerVein: 0, sparkles: 0, uaL:  0.08, faL: -0.82, hdL:  0.10, faScaleL: 0.92, uaR:  0.04, faR:  2.42, hdR: -0.18, faScaleR: 0.88 },
+    thinking:  { browLY: -2.2, browLAng: -0.14, browRY: 1.0,  browRAng: 0.08,  browCurve: 1.0,  eyeOpen: 0.94, happyArc: 0, pupilScale: 0.95, gazeX: 3.1,  gazeY: -2.0, headTilt: -0.07, neckTilt: -0.04, headY: -1.0, mouthSmile: 0.05, mouthOpen: 0.02, mouthW: 0.68, blush: 0.12, blushLines: 0, tears: 0, angerVein: 0, sparkles: 0, uaL:  0.08, faL: -0.68, hdL:  0.06, faScaleL: 0.94, uaR: -0.22, faR:  1.88, hdR: -0.16, faScaleR: 0.90 },
     listening: { browLY: -1.2, browLAng: -0.06, browRY: -1.2, browRAng: 0.06,  browCurve: 1.2,  eyeOpen: 1.04, happyArc: 0, pupilScale: 1.04, gazeX: 0,    gazeY: 0.6,  headTilt: 0.04,  neckTilt: 0.02,  headY: 1.0,  mouthSmile: 0.30, mouthOpen: 0.0,  mouthW: 0.88, blush: 0.18, blushLines: 0, tears: 0, angerVein: 0, sparkles: 0, uaL:  0.07, faL: -0.22, hdL:  0.02, faScaleL: 0.98, uaR: -0.07, faR:  0.22, hdR: -0.02, faScaleR: 0.98 },
-    alert:     { browLY: -3.5, browLAng: 0.18,  browRY: -3.5, browRAng: -0.18, browCurve: 0.5,  eyeOpen: 1.18, happyArc: 0, pupilScale: 0.78, gazeX: 0,    gazeY: 0,    headTilt: 0,     neckTilt: 0,     headY: -1.5, mouthSmile: -0.35,mouthOpen: 0.22, mouthW: 0.76, blush: 0.10, blushLines: 0, tears: 0, angerVein: 0, sparkles: 0, uaL:  0.14, faL: -0.34, hdL: -0.06, faScaleL: 0.96, uaR: -0.26, faR:  2.86, hdR: -0.22, faScaleR: 0.86 },
+    alert:     { browLY: -3.5, browLAng: 0.18,  browRY: -3.5, browRAng: -0.18, browCurve: 0.5,  eyeOpen: 1.18, happyArc: 0, pupilScale: 0.78, gazeX: 0,    gazeY: 0,    headTilt: 0,     neckTilt: 0,     headY: -1.5, mouthSmile: -0.35,mouthOpen: 0.22, mouthW: 0.76, blush: 0.10, blushLines: 0, tears: 0, angerVein: 0, sparkles: 0, uaL:  0.14, faL: -0.32, hdL: -0.06, faScaleL: 0.96, uaR: -0.44, faR:  2.12, hdR: -0.20, faScaleR: 0.88 },
   };
 
   // Pose-specific hand shapes locked rigidly to Blender Hand_L / Hand_R world matrices
@@ -805,7 +805,24 @@
     const nanoSpr = nanoMap[pose];
     if (nanoSpr) {
       ctx.scale(side === 'L' ? -1 : 1, 1);
-      ctx.drawImage(nanoSpr, -40, -14, 80, 90);
+      ctx.drawImage(nanoSpr, -40, -12, 80, 90);
+      // Paint subtle sleeve cuff lip over the wrist seam so bare wrist edge never pokes out over the cuff!
+      const cuffFill = rig.theme === 'dark' ? '#35302c' : '#f4ecdc';
+      ctx.beginPath();
+      ctx.moveTo(-14.5, -5.0);
+      ctx.quadraticCurveTo(0, -2.5, 14.5, -5.0);
+      ctx.lineTo(14.5, 0.2);
+      ctx.quadraticCurveTo(0, 2.7, -14.5, 0.2);
+      ctx.closePath();
+      ctx.fillStyle = cuffFill;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-14.5, 0.2);
+      ctx.quadraticCurveTo(0, 2.7, 14.5, 0.2);
+      ctx.strokeStyle = '#2d1a0f';
+      ctx.lineWidth = 1.35;
+      ctx.lineCap = 'round';
+      ctx.stroke();
       ctx.restore();
       return;
     }
