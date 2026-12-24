@@ -29,8 +29,15 @@
     alert: 'M 147 98 Q 154 93 161 98',
   };
 
-  // Optional slot for external PNG sprites (e.g. Nano Banana portraits) later.
-  let customSprites = null;
+  // Default Nano Banana editorial matte cel-shaded sprites (single source of truth for stage & mini FAB).
+  let customSprites = {
+    idle: 'images/mascot/sari-idle.png?v=1',
+    wave: 'images/mascot/sari-wave.png?v=1',
+    thinking: 'images/mascot/sari-thinking.png?v=1',
+    speaking: 'images/mascot/sari-speaking.png?v=1',
+    alert: 'images/mascot/sari-alert.png?v=1',
+    mini: 'images/mascot/sari-mini.png?v=1',
+  };
 
   function buildStageSvg() {
     return `
@@ -362,7 +369,30 @@
       .map((k) => `<img src="${customSprites[k]}" alt="Ilustrasi Sari (${STATE_LABELS[k] || k})" class="av-sprite${k === 'idle' ? ' is-active' : ''}" data-sprite="${k}" draggable="false">`)
       .join('');
     return `
-      <div class="av-sprite-backdrop" aria-hidden="true"></div>
+      <div class="av-sprite-backdrop" aria-hidden="true">
+        <svg viewBox="0 0 320 176" preserveAspectRatio="xMidYMid slice" class="av-sprite-bg-svg">
+          <rect class="av-bg-paper" width="320" height="176"/>
+          <g class="av-bg-plank">
+            <rect x="0" y="0" width="44" height="176" opacity="0.45"/>
+            <rect x="276" y="0" width="44" height="176" opacity="0.45"/>
+            <line x1="44" y1="0" x2="44" y2="176" stroke-width="1"/>
+            <line x1="276" y1="0" x2="276" y2="176" stroke-width="1"/>
+          </g>
+          <g class="av-bg-window">
+            <rect class="av-window-mat" x="58" y="10" width="204" height="148" rx="8" stroke-width="1.2"/>
+            <path class="av-bg-bridge" d="M58 124 L90 124 Q114 90 138 124 Q162 82 186 124 Q210 90 234 124 L262 124 L262 158 L58 158 Z" opacity="0.22"/>
+            <path class="av-bg-bridge" d="M58 124 L262 124" fill="none" stroke-width="1.2" opacity="0.28"/>
+          </g>
+          <g class="av-bg-motif" fill="none" stroke-width="1.3" stroke-linecap="round" opacity="0.38">
+            <path d="M12 20 C24 20 28 30 22 36 C18 40 12 36 14 31"/>
+            <path d="M308 20 C296 20 292 30 298 36 C302 40 308 36 306 31"/>
+            <path d="M12 142 L24 130 L36 142 L24 154 Z"/>
+            <path d="M284 142 L296 130 L308 142 L296 154 Z"/>
+          </g>
+          <rect class="av-desk-sill" x="0" y="158" width="320" height="18" opacity="0.55"/>
+          <line class="av-desk-line" x1="0" y1="158" x2="320" y2="158" stroke-width="1.2" opacity="0.45"/>
+        </svg>
+      </div>
       <div class="av-sprite-layer" id="av-sprite-layer">${imgs}</div>`;
   }
 
@@ -781,6 +811,14 @@
 
   function mount() {
     if (rig.mounted) return;
+    if (customSprites) {
+      Object.values(customSprites).forEach((src) => {
+        if (typeof src === 'string' && src) {
+          const im = new Image();
+          im.src = src;
+        }
+      });
+    }
     renderStageMarkup();
 
     window.addEventListener('pointermove', (e) => {

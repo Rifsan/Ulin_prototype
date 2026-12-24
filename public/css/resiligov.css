@@ -748,7 +748,7 @@ body {
 }
 :root[data-theme="dark"] .avatar-stage { background: #22140c; }
 .avatar-stage-viewport {
-  position: relative; height: 170px; overflow: hidden;
+  position: relative; height: 192px; overflow: hidden;
   transition: height 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .avatar-stage.is-compact .avatar-stage-viewport { height: 0; }
@@ -778,19 +778,24 @@ body {
 :root[data-theme="dark"] .av-desk-line { stroke: #8c592c; }
 :root[data-theme="dark"] .av-rim-stroke { stroke: #c98a2e; stroke-width: 1.85; }
 
-/* Optional Custom PNG Sprite Stage (Nano Banana Swap Hook) */
-.av-sprite-backdrop {
-  position: absolute; inset: 0;
-  background: linear-gradient(180deg, rgba(239, 227, 200, 0.92), rgba(218, 196, 159, 0.95));
+/* Nano Banana Editorial Sprite Stage (Warm Samarinda Posko Backdrop) */
+.av-sprite-backdrop { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.av-sprite-bg-svg { display: block; width: 100%; height: 100%; }
+.av-sprite-layer {
+  position: relative; width: 100%; height: 100%;
+  transform-origin: center bottom;
 }
-:root[data-theme="dark"] .av-sprite-backdrop {
-  background: linear-gradient(180deg, #2a1a10, #1a0f08);
-}
-.av-sprite-layer { position: relative; width: 100%; height: 100%; transform-origin: center bottom; }
 .av-sprite {
   position: absolute; inset: 0; width: 100%; height: 100%;
   object-fit: contain; object-position: center bottom;
-  opacity: 0; transition: opacity 160ms ease; pointer-events: none;
+  opacity: 0; transition: opacity 150ms ease; pointer-events: none;
+  filter: drop-shadow(0 2px 4px rgba(36, 20, 11, 0.14));
+}
+:root[data-theme="dark"] .av-sprite {
+  filter: drop-shadow(0 0 1px rgba(239, 227, 200, 0.55)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
+}
+html[data-a11y-contrast="aaa"] .av-sprite {
+  filter: drop-shadow(0 0 2px #ffe600);
 }
 .av-sprite.is-active { opacity: 1; }
 
