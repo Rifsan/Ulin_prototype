@@ -138,35 +138,52 @@
     </svg>`;
   }
 
-  function cartoonOfficerScene(accent, headline, subline) {
+  const WF_ICONS = {
+    check: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>',
+    camera: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>',
+    signal: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>',
+  };
+
+  function renderWorkflowFx(fx) {
+    switch (fx) {
+      case 'smoke':
+        return '<span class="wf-smoke s1"></span><span class="wf-smoke s2"></span><span class="wf-smoke s3"></span><span class="wf-signal r1"></span><span class="wf-signal r2"></span>';
+      case 'rain':
+        return '<span class="wf-rain-drop d1"></span><span class="wf-rain-drop d2"></span><span class="wf-rain-drop d3"></span><span class="wf-rain-drop d4"></span><span class="wf-rain-drop d5"></span><span class="wf-rain-drop d6"></span><span class="wf-water-glint"></span><span class="wf-signal r1"></span><span class="wf-signal r2"></span>';
+      case 'wind':
+        return '<span class="wf-wind-line w1"></span><span class="wf-wind-line w2"></span><span class="wf-wind-line w3"></span><span class="wf-wind-line w4"></span><span class="wf-leaf l1"></span><span class="wf-leaf l2"></span><span class="wf-leaf l3"></span>';
+      case 'verify':
+        return '<span class="wf-scan-line"></span><span class="wf-sparkle sp1"></span><span class="wf-sparkle sp2"></span>';
+      case 'evidence':
+        return '<span class="wf-viewfinder"><i class="vf-c tl"></i><i class="vf-c tr"></i><i class="vf-c bl"></i><i class="vf-c br"></i></span><span class="wf-camera-flash"></span>';
+      case 'evacuate':
+      case 'clear':
+        return '<span class="wf-viewfinder"><i class="vf-c tl"></i><i class="vf-c tr"></i><i class="vf-c bl"></i><i class="vf-c br"></i></span><span class="wf-camera-flash"></span><span class="wf-siren-glow"></span>';
+      case 'done':
+        return '<span class="wf-done-glow"></span><span class="wf-done-halo"></span><span class="wf-sparkle sp1"></span><span class="wf-sparkle sp2"></span>';
+      default:
+        return '';
+    }
+  }
+
+  function renderWorkflowScene(cfg) {
+    const tone = cfg.calloutTone || 'cream';
+    const kb = cfg.kb || 'in';
+    const iconSvg = cfg.icon ? (WF_ICONS[cfg.icon] || '') : '';
+    const hasSub = Boolean(cfg.subline);
     return `
-      <svg viewBox="0 0 480 210" class="cartoon-svg" role="img" aria-label="Verifikator memeriksa laporan di komputer">
-        <rect width="480" height="210" fill="#f3e9d2"/>
-        <rect x="0" y="156" width="480" height="54" fill="#e2d1ae"/>
-        <rect x="40" y="28" width="90" height="66" rx="8" fill="#dbeafe" stroke="#785942" stroke-width="4"/>
-        <circle cx="85" cy="54" r="14" fill="#d1955b"/>
-        <g class="ct-bob">
-          <rect x="150" y="114" width="52" height="48" rx="16" fill="#3b2314"/>
-          <polygon points="176,116 164,132 188,132" fill="#faf5e8"/>
-          <circle cx="176" cy="88" r="24" fill="#f3cfa8" stroke="#5c3d28" stroke-width="2"/>
-          <path d="M150 90 C150 58 202 58 202 90 L198 76 C186 68 166 68 154 76 Z" fill="${accent}"/>
-          <circle cx="168" cy="88" r="2.6" fill="#3b2314"/><circle cx="184" cy="88" r="2.6" fill="#3b2314"/>
-          <path d="M168 98 Q176 105 184 98" fill="none" stroke="#6e421b" stroke-width="2.2" stroke-linecap="round"/>
-        </g>
-        <rect x="122" y="146" width="170" height="16" rx="5" fill="#6e421b"/>
-        <rect x="206" y="106" width="66" height="42" rx="5" fill="#24140b"/>
-        <rect x="212" y="112" width="54" height="30" rx="3" fill="#295939"/>
-        <path d="M228 127 L237 135 L252 119" fill="none" stroke="#faf5e8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-        <g class="ct-pop">
-          <rect x="292" y="42" width="154" height="50" rx="14" fill="#faf5e8" stroke="#295939" stroke-width="2.5"/>
-          <circle cx="318" cy="67" r="13" fill="#295939"/>
-          <path d="M312 67 L317 72 L325 62" fill="none" stroke="#faf5e8" stroke-width="3" stroke-linecap="round"/>
-          <text x="386" y="62" text-anchor="middle" fill="#3b2314" font-size="11.5" font-weight="800">${headline}</text>
-          <text x="386" y="79" text-anchor="middle" fill="#295939" font-size="11.5" font-weight="900">${subline}</text>
-        </g>
-        <polygon points="274,26 277,34 286,34 279,39 282,47 274,42 266,47 269,39 262,34 271,34" fill="#b8763a" class="ct-star"/>
-        <path d="M446 106 L449 114 L457 117 L449 120 L446 128 L443 120 L435 117 L443 114 Z" fill="#6e421b" class="ct-star s2"/>
-      </svg>`;
+      <div class="wf-scene wf-fx-${esc(cfg.fx)} wf-kb-${esc(kb)}" role="img" aria-label="${esc(cfg.alt)}">
+        <img class="wf-scene-img" src="${esc(cfg.img)}" alt="${esc(cfg.alt)}" width="960" height="432" loading="eager" decoding="async">
+        <div class="wf-scene-tint" aria-hidden="true"></div>
+        <div class="wf-fx-layer" aria-hidden="true">${renderWorkflowFx(cfg.fx)}</div>
+        <div class="wf-callout pos-${esc(cfg.calloutPos)} tone-${esc(tone)}${hasSub ? '' : ' is-single'}">
+          ${iconSvg ? `<span class="wf-callout-icon" aria-hidden="true">${iconSvg}</span>` : ''}
+          <span class="wf-callout-text">
+            <strong class="wf-callout-head">${esc(cfg.headline)}</strong>
+            ${hasSub ? `<span class="wf-callout-sub">${esc(cfg.subline)}</span>` : ''}
+          </span>
+        </div>
+      </div>`;
   }
 
   const PROMO_CASES = [
@@ -181,18 +198,63 @@
         {
           label: '1. Lapor',
           subtitle: 'Kabut Asap (1/4): Udara pekat di Gedung Rektorat, warga ajukan ruang aman HEPA.',
-          svg: `<svg viewBox="0 0 480 210" class="cartoon-svg"><rect width="480" height="210" fill="#e5d7bd"/><rect x="0" y="156" width="480" height="54" fill="#c9b492"/><g fill="#9e8e78" class="ct-smoke"><ellipse cx="120" cy="60" rx="68" ry="24"/><ellipse cx="180" cy="72" rx="52" ry="18"/></g><g fill="#8c7a64" class="ct-smoke s2"><ellipse cx="350" cy="52" rx="70" ry="22"/><ellipse cx="290" cy="84" rx="55" ry="17"/></g><g class="ct-bob"><rect x="160" y="118" width="42" height="46" rx="14" fill="#6e421b"/><circle cx="181" cy="94" r="22" fill="#f3cfa8" stroke="#5c3d28" stroke-width="2"/><path d="M159 92 C161 70 201 70 203 92 Z" fill="#3b2314"/><circle cx="173" cy="91" r="2.5" fill="#3b2314"/><circle cx="189" cy="91" r="2.5" fill="#3b2314"/><rect x="167" y="99" width="28" height="12" rx="5" fill="#faf5e8" stroke="#6e421b" stroke-width="1.5"/><rect x="206" y="102" width="16" height="26" rx="4" fill="#24140b" stroke="#faf5e8" stroke-width="1.5"/><circle cx="214" cy="108" r="10" fill="none" stroke="#6e421b" stroke-width="2.5" class="ct-phone-wave"/></g><g class="ct-pop"><rect x="242" y="98" width="184" height="44" rx="14" fill="#faf5e8" stroke="#6e421b" stroke-width="2.5"/><text x="334" y="125" text-anchor="middle" fill="#3b2314" font-size="12" font-weight="800">Butuh ruang aman HEPA</text></g></svg>`,
+          img: 'images/workflow-scenes/asap-1.webp?v=1',
+          html: renderWorkflowScene({
+            img: 'images/workflow-scenes/asap-1.webp?v=1',
+            alt: 'Warga memakai masker melaporkan kabut asap di sekitar Gedung Rektorat melalui ponsel',
+            fx: 'smoke',
+            kb: 'in',
+            calloutPos: 'right',
+            calloutTone: 'cream',
+            icon: 'signal',
+            headline: 'Butuh ruang aman HEPA',
+          }),
         },
-        { label: '2. Verifikasi', subtitle: 'Kabut Asap (2/4): Verifikator & Admin Instansi cek kelengkapan dan stok.', svg: cartoonOfficerScene('#6e421b', 'PJ: BPBD Samarinda', 'Stok HEPA tersedia') },
+        {
+          label: '2. Verifikasi',
+          subtitle: 'Kabut Asap (2/4): Verifikator & Admin Instansi cek kelengkapan dan stok.',
+          img: 'images/workflow-scenes/asap-2.webp?v=1',
+          html: renderWorkflowScene({
+            img: 'images/workflow-scenes/asap-2.webp?v=1',
+            alt: 'Verifikator ULIN memeriksa kelengkapan laporan dan stok HEPA di posko',
+            fx: 'verify',
+            kb: 'pan',
+            calloutPos: 'right',
+            calloutTone: 'verified',
+            icon: 'check',
+            headline: 'PJ: BPBD Samarinda',
+            subline: 'Stok HEPA tersedia',
+          }),
+        },
         {
           label: '3. Bukti',
           subtitle: 'Kabut Asap (3/4): Petugas menyiapkan ruang B-201 & B-203 lalu mengunggah bukti.',
-          svg: `<svg viewBox="0 0 480 210" class="cartoon-svg"><rect width="480" height="210" fill="#efe3c8"/><rect x="0" y="156" width="480" height="54" fill="#c9b492"/><g class="ct-box-drop"><rect x="118" y="84" width="84" height="72" rx="10" fill="#6e421b" stroke="#3b2314" stroke-width="3"/><rect x="148" y="84" width="24" height="72" fill="#efe3c8" opacity="0.6"/><rect x="128" y="108" width="64" height="24" rx="5" fill="#faf5e8"/><text x="160" y="124" text-anchor="middle" fill="#3b2314" font-size="11" font-weight="900">HEPA x2</text></g><g class="ct-bob"><rect x="260" y="114" width="44" height="46" rx="14" fill="#3b2314"/><circle cx="282" cy="90" r="22" fill="#f3cfa8" stroke="#5c3d28" stroke-width="2"/><circle cx="274" cy="90" r="2.5" fill="#3b2314"/><circle cx="290" cy="90" r="2.5" fill="#3b2314"/><path d="M274 99 Q282 105 290 99" fill="none" stroke="#6e421b" stroke-width="2"/></g><g transform="translate(344,50)"><rect x="0" y="10" width="52" height="34" rx="8" fill="#3b2314"/><circle cx="26" cy="27" r="10" fill="#e7eff3" stroke="#faf5e8" stroke-width="2.5"/><circle cx="44" cy="12" r="14" fill="#f8efd9" class="ct-flash"/></g><text x="370" y="112" text-anchor="middle" fill="#3b2314" font-size="11.5" font-weight="800">Unggah Bukti</text></svg>`,
+          img: 'images/workflow-scenes/asap-3.webp?v=1',
+          html: renderWorkflowScene({
+            img: 'images/workflow-scenes/asap-3.webp?v=1',
+            alt: 'Petugas menyiapkan unit penyaring udara HEPA dan memotret bukti verifikasi',
+            fx: 'evidence',
+            kb: 'in',
+            calloutPos: 'top-right',
+            calloutTone: 'cream',
+            icon: 'camera',
+            headline: 'Unggah Bukti',
+          }),
         },
         {
           label: '4. Selesai',
           subtitle: 'Kabut Asap (4/4): Verifikator loloskan bukti, laporan resmi ditutup.',
-          svg: `<svg viewBox="0 0 480 210" class="cartoon-svg"><rect width="480" height="210" fill="#e6efe8"/><rect x="0" y="156" width="480" height="54" fill="#aac7b2"/><g class="ct-pop"><circle cx="240" cy="68" r="32" fill="#295939" stroke="#faf5e8" stroke-width="5"/><path d="M225 68 L236 79 L257 56" fill="none" stroke="#faf5e8" stroke-width="6" stroke-linecap="round"/></g><g class="ct-bob"><rect x="145" y="122" width="40" height="44" rx="14" fill="#6e421b"/><circle cx="165" cy="98" r="22" fill="#f3cfa8"/><rect x="152" y="103" width="26" height="11" rx="4" fill="#faf5e8"/><circle cx="157" cy="95" r="2.5" fill="#3b2314"/><circle cx="173" cy="95" r="2.5" fill="#3b2314"/></g><g class="ct-bob" style="animation-delay:0.25s"><rect x="295" y="126" width="34" height="40" rx="12" fill="#3b2314"/><circle cx="312" cy="105" r="19" fill="#f3cfa8"/><rect x="301" y="109" width="22" height="9" rx="4" fill="#faf5e8"/><circle cx="305" cy="102" r="2.3" fill="#3b2314"/><circle cx="319" cy="102" r="2.3" fill="#3b2314"/></g><text x="240" y="146" text-anchor="middle" fill="#295939" font-size="14" font-weight="900">Ruang Aman Siap</text><path d="M382 48 L385 56 L393 59 L385 62 L382 70 L379 62 L371 59 L379 56 Z" fill="#b8763a" class="ct-star"/><circle cx="165" cy="70" r="5" fill="#295939" class="ct-heart"/></svg>`,
+          img: 'images/workflow-scenes/asap-4.webp?v=1',
+          html: renderWorkflowScene({
+            img: 'images/workflow-scenes/asap-4.webp?v=1',
+            alt: 'Warga dan petugas tersenyum lega di ruang aman berfilter udara yang siap digunakan',
+            fx: 'done',
+            kb: 'out',
+            calloutPos: 'top-center',
+            calloutTone: 'verified',
+            icon: 'check',
+            headline: 'Ruang Aman Siap',
+          }),
         },
       ],
     },
@@ -207,18 +269,63 @@
         {
           label: '1. Lapor',
           subtitle: 'Banjir (1/4): Warga melaporkan genangan tinggi melalui ponsel.',
-          svg: `<svg viewBox="0 0 480 210" class="cartoon-svg"><rect width="480" height="210" fill="#e7eff3"/><g fill="#785942" opacity="0.55" class="ct-wave"><circle cx="95" cy="36" r="18"/><circle cx="118" cy="30" r="22"/><circle cx="142" cy="37" r="17"/></g><g stroke="#2d4f63" stroke-width="2.5" stroke-linecap="round"><line x1="95" y1="62" x2="90" y2="74" class="ct-rain"/><line x1="120" y1="60" x2="115" y2="72" class="ct-rain d2"/><line x1="145" y1="64" x2="140" y2="76" class="ct-rain d3"/></g><rect x="0" y="156" width="480" height="54" fill="#5e7f93" opacity="0.82"/><path d="M-20 162 Q20 152 60 162 T140 162 T220 162 T300 162 T380 162 T460 162 T520 162 V210 H-20 Z" fill="#2d4f63" opacity="0.7" class="ct-wave"/><rect x="64" y="110" width="96" height="58" rx="4" fill="#faf5e8" stroke="#6e421b" stroke-width="2"/><polygon points="52,114 112,72 172,114" fill="#6e421b" stroke="#3b2314" stroke-width="2"/><rect x="98" y="128" width="26" height="40" rx="4" fill="#3b2314"/><g class="ct-bob"><rect x="242" y="118" width="38" height="46" rx="14" fill="#6e421b"/><circle cx="261" cy="96" r="22" fill="#f3cfa8" stroke="#5c3d28" stroke-width="2"/><path d="M239 94 C240 72 282 72 283 94 C276 84 246 84 239 94 Z" fill="#3b2314"/><circle cx="253" cy="96" r="2.5" fill="#3b2314"/><circle cx="269" cy="96" r="2.5" fill="#3b2314"/><rect x="284" y="102" width="16" height="26" rx="4" fill="#24140b" stroke="#faf5e8" stroke-width="1.5"/><circle cx="292" cy="108" r="10" fill="none" stroke="#6e421b" stroke-width="2.5" class="ct-phone-wave"/></g><g class="ct-pop"><rect x="314" y="64" width="132" height="40" rx="14" fill="#faf5e8" stroke="#6e421b" stroke-width="2.5"/><text x="380" y="89" text-anchor="middle" fill="#3b2314" font-size="12.5" font-weight="800">Lapor banjir</text></g></svg>`,
+          img: 'images/workflow-scenes/banjir-1.webp?v=1',
+          html: renderWorkflowScene({
+            img: 'images/workflow-scenes/banjir-1.webp?v=1',
+            alt: 'Warga di teras rumah panggung Samarinda melaporkan banjir melalui ponsel saat hujan',
+            fx: 'rain',
+            kb: 'in',
+            calloutPos: 'top-right',
+            calloutTone: 'cream',
+            icon: 'signal',
+            headline: 'Lapor banjir',
+          }),
         },
-        { label: '2. Verifikasi', subtitle: 'Banjir (2/4): Prioritas Kritis ditetapkan dengan SLA 4 jam.', svg: cartoonOfficerScene('#3b2314', 'Prioritas Kritis', 'Tim diberangkatkan') },
+        {
+          label: '2. Verifikasi',
+          subtitle: 'Banjir (2/4): Prioritas Kritis ditetapkan dengan SLA 4 jam.',
+          img: 'images/workflow-scenes/banjir-2.webp?v=1',
+          html: renderWorkflowScene({
+            img: 'images/workflow-scenes/banjir-2.webp?v=1',
+            alt: 'Verifikator ULIN meninjau peta banjir dan memberangkatkan tim evakuasi',
+            fx: 'verify',
+            kb: 'pan',
+            calloutPos: 'right',
+            calloutTone: 'verified',
+            icon: 'check',
+            headline: 'Prioritas Kritis',
+            subline: 'Tim diberangkatkan',
+          }),
+        },
         {
           label: '3. Evakuasi',
           subtitle: 'Banjir (3/4): Mobil BPBD tiba dan petugas mengambil foto bukti.',
-          svg: `<svg viewBox="0 0 480 210" class="cartoon-svg"><rect width="480" height="210" fill="#f3e9d2"/><circle cx="72" cy="48" r="24" fill="#b8763a"/><rect x="0" y="138" width="480" height="20" fill="#aac7b2"/><rect x="0" y="156" width="480" height="54" fill="#3b2314"/><line x1="0" y1="183" x2="480" y2="183" stroke="#efe3c8" stroke-width="4" stroke-dasharray="22 18"/><rect x="358" y="96" width="88" height="52" rx="4" fill="#faf5e8" stroke="#6e421b" stroke-width="2"/><polygon points="348,99 402,60 456,99" fill="#6e421b" stroke="#3b2314" stroke-width="2"/><g class="ct-truck"><rect x="30" y="114" width="88" height="44" rx="8" fill="#6e421b" stroke="#3b2314" stroke-width="2"/><rect x="116" y="126" width="38" height="32" rx="6" fill="#3b2314"/><rect x="124" y="131" width="22" height="14" rx="3" fill="#e7eff3"/><rect x="126" y="117" width="12" height="9" rx="3" class="ct-siren"/><rect x="52" y="126" width="42" height="20" rx="4" fill="#faf5e8"/><text x="73" y="140" text-anchor="middle" fill="#3b2314" font-size="9.5" font-weight="900">BPBD</text><g class="ct-wheel"><circle cx="62" cy="160" r="13" fill="#24140b"/><circle cx="62" cy="160" r="5" fill="#d9c7a3"/></g><g class="ct-wheel"><circle cx="132" cy="160" r="13" fill="#24140b"/><circle cx="132" cy="160" r="5" fill="#d9c7a3"/></g></g><g transform="translate(256,36)"><rect x="0" y="10" width="50" height="34" rx="8" fill="#3b2314"/><circle cx="25" cy="27" r="10" fill="#e7eff3" stroke="#faf5e8" stroke-width="2.5"/><circle cx="44" cy="12" r="14" fill="#f8efd9" class="ct-flash"/></g><text x="281" y="99" text-anchor="middle" fill="#3b2314" font-size="11.5" font-weight="800">Foto Bukti</text></svg>`,
+          img: 'images/workflow-scenes/banjir-3.webp?v=1',
+          html: renderWorkflowScene({
+            img: 'images/workflow-scenes/banjir-3.webp?v=1',
+            alt: 'Kendaraan tanggap darurat tiba di lokasi banjir dan petugas mengambil foto bukti',
+            fx: 'evacuate',
+            kb: 'pan',
+            calloutPos: 'top-right',
+            calloutTone: 'cream',
+            icon: 'camera',
+            headline: 'Foto Bukti',
+          }),
         },
         {
           label: '4. Selesai',
           subtitle: 'Banjir (4/4): Warga aman, bukti lolos verifikasi Verifikator.',
-          svg: `<svg viewBox="0 0 480 210" class="cartoon-svg"><rect width="480" height="210" fill="#e6efe8"/><rect x="0" y="156" width="480" height="54" fill="#aac7b2"/><g class="ct-pop"><circle cx="240" cy="68" r="34" fill="#295939" stroke="#faf5e8" stroke-width="5"/><path d="M224 68 L235 79 L258 55" fill="none" stroke="#faf5e8" stroke-width="6" stroke-linecap="round"/></g><g class="ct-bob"><rect x="128" y="124" width="40" height="44" rx="14" fill="#6e421b"/><rect x="112" y="114" width="14" height="32" rx="7" fill="#f3cfa8" class="ct-wave-hand"/><circle cx="148" cy="100" r="22" fill="#f3cfa8" stroke="#5c3d28" stroke-width="2"/><path d="M126 98 C128 74 168 74 170 98 Z" fill="#3b2314"/><circle cx="140" cy="99" r="2.5" fill="#3b2314"/><circle cx="156" cy="99" r="2.5" fill="#3b2314"/></g><g class="ct-bob" style="animation-delay:0.25s"><rect x="312" y="124" width="40" height="44" rx="14" fill="#3b2314"/><rect x="354" y="114" width="14" height="32" rx="7" fill="#f3cfa8" class="ct-wave-hand"/><circle cx="332" cy="100" r="22" fill="#f3cfa8" stroke="#5c3d28" stroke-width="2"/><path d="M310 98 C312 76 352 76 354 98 Z" fill="#d9c7a3"/><circle cx="324" cy="99" r="2.5" fill="#3b2314"/><circle cx="340" cy="99" r="2.5" fill="#3b2314"/></g><rect x="176" y="134" width="128" height="32" rx="12" fill="#faf5e8" stroke="#295939" stroke-width="2"/><text x="240" y="155" text-anchor="middle" fill="#295939" font-size="13" font-weight="900">Terverifikasi</text></svg>`,
+          img: 'images/workflow-scenes/banjir-4.webp?v=1',
+          html: renderWorkflowScene({
+            img: 'images/workflow-scenes/banjir-4.webp?v=1',
+            alt: 'Warga lansia dan keluarga aman di tempat perlindungan bersama petugas penyelamat',
+            fx: 'done',
+            kb: 'out',
+            calloutPos: 'top-center',
+            calloutTone: 'verified',
+            icon: 'check',
+            headline: 'Terverifikasi',
+          }),
         },
       ],
     },
@@ -233,18 +340,63 @@
         {
           label: '1. Lapor',
           subtitle: 'Pohon Tumbang (1/4): Angin kencang menutup jalur menuju Puskesmas Palaran.',
-          svg: `<svg viewBox="0 0 480 210" class="cartoon-svg"><rect width="480" height="210" fill="#efe3c8"/><rect x="0" y="148" width="480" height="62" fill="#3b2314"/><line x1="0" y1="179" x2="480" y2="179" stroke="#efe3c8" stroke-width="4" stroke-dasharray="20 16"/><g stroke="#6e421b" stroke-width="3" stroke-linecap="round"><line x1="40" y1="44" x2="140" y2="44" class="ct-wind"/><line x1="80" y1="74" x2="195" y2="74" class="ct-wind w2"/><line x1="55" y1="104" x2="160" y2="104" class="ct-wind w3"/></g><g transform="rotate(64 250 152)"><rect x="242" y="54" width="18" height="100" rx="5" fill="#543112"/><circle cx="251" cy="52" r="34" fill="#295939"/><circle cx="232" cy="64" r="22" fill="#3c734e"/><circle cx="272" cy="62" r="22" fill="#20452c"/></g><g class="ct-bob"><rect x="66" y="114" width="38" height="44" rx="14" fill="#8a5314"/><circle cx="85" cy="92" r="21" fill="#f3cfa8"/><circle cx="78" cy="91" r="2.5" fill="#3b2314"/><circle cx="92" cy="91" r="2.5" fill="#3b2314"/></g><g class="ct-pop"><rect x="284" y="42" width="158" height="40" rx="14" fill="#faf5e8" stroke="#6e421b" stroke-width="2.5"/><text x="363" y="67" text-anchor="middle" fill="#3b2314" font-size="12" font-weight="800">Jalan tertutup pohon</text></g></svg>`,
+          img: 'images/workflow-scenes/pohon-1.webp?v=1',
+          html: renderWorkflowScene({
+            img: 'images/workflow-scenes/pohon-1.webp?v=1',
+            alt: 'Pohon besar tumbang melintang menutup jalan di Palaran saat angin kencang',
+            fx: 'wind',
+            kb: 'in',
+            calloutPos: 'top-right',
+            calloutTone: 'cream',
+            icon: 'signal',
+            headline: 'Jalan tertutup pohon',
+          }),
         },
-        { label: '2. Verifikasi', subtitle: 'Pohon Tumbang (2/4): Tim Sarana PUPR ditugaskan sebagai PJ utama.', svg: cartoonOfficerScene('#8a5314', 'Tim PUPR Ditugaskan', 'Akses segera dibuka') },
+        {
+          label: '2. Verifikasi',
+          subtitle: 'Pohon Tumbang (2/4): Tim Sarana PUPR ditugaskan sebagai PJ utama.',
+          img: 'images/workflow-scenes/pohon-2.webp?v=1',
+          html: renderWorkflowScene({
+            img: 'images/workflow-scenes/pohon-2.webp?v=1',
+            alt: 'Verifikator ULIN memeriksa peta jalan dan menugaskan tim PUPR',
+            fx: 'verify',
+            kb: 'pan',
+            calloutPos: 'right',
+            calloutTone: 'verified',
+            icon: 'check',
+            headline: 'Tim PUPR Ditugaskan',
+            subline: 'Akses segera dibuka',
+          }),
+        },
         {
           label: '3. Bersihkan',
           subtitle: 'Pohon Tumbang (3/4): Truk PUPR membersihkan puing dan unggah foto bukti.',
-          svg: `<svg viewBox="0 0 480 210" class="cartoon-svg"><rect width="480" height="210" fill="#f8efd9"/><rect x="0" y="148" width="480" height="62" fill="#3b2314"/><line x1="0" y1="179" x2="480" y2="179" stroke="#efe3c8" stroke-width="4" stroke-dasharray="20 16"/><g class="ct-truck"><rect x="30" y="110" width="90" height="42" rx="7" fill="#8a5314" stroke="#3b2314" stroke-width="2"/><rect x="118" y="120" width="40" height="32" rx="6" fill="#24140b"/><rect x="126" y="125" width="22" height="13" rx="3" fill="#e7eff3"/><rect x="128" y="112" width="12" height="8" rx="3" class="ct-siren"/><text x="75" y="135" text-anchor="middle" fill="#faf5e8" font-size="10.5" font-weight="900">PUPR</text><g class="ct-wheel"><circle cx="62" cy="154" r="12" fill="#180f0a"/><circle cx="62" cy="154" r="4" fill="#d9c7a3"/></g><g class="ct-wheel"><circle cx="136" cy="154" r="12" fill="#180f0a"/><circle cx="136" cy="154" r="4" fill="#d9c7a3"/></g></g><g transform="translate(306,42)"><rect x="0" y="10" width="52" height="34" rx="8" fill="#3b2314"/><circle cx="26" cy="27" r="10" fill="#e7eff3" stroke="#faf5e8" stroke-width="2.5"/><circle cx="44" cy="12" r="14" fill="#f8efd9" class="ct-flash"/></g><text x="332" y="104" text-anchor="middle" fill="#3b2314" font-size="11.5" font-weight="800">Bukti Bersih</text></svg>`,
+          img: 'images/workflow-scenes/pohon-3.webp?v=1',
+          html: renderWorkflowScene({
+            img: 'images/workflow-scenes/pohon-3.webp?v=1',
+            alt: 'Petugas dan truk utilitas PUPR membersihkan dahan pohon serta mengambil foto bukti bersih',
+            fx: 'clear',
+            kb: 'pan',
+            calloutPos: 'top-right',
+            calloutTone: 'cream',
+            icon: 'camera',
+            headline: 'Bukti Bersih',
+          }),
         },
         {
           label: '4. Selesai',
           subtitle: 'Pohon Tumbang (4/4): Jalan kembali lancar, tiket resmi ditutup.',
-          svg: `<svg viewBox="0 0 480 210" class="cartoon-svg"><rect width="480" height="210" fill="#e6efe8"/><rect x="0" y="148" width="480" height="62" fill="#3b2314"/><line x1="0" y1="179" x2="480" y2="179" stroke="#efe3c8" stroke-width="4" stroke-dasharray="20 16"/><g class="ct-pop"><circle cx="240" cy="68" r="34" fill="#295939" stroke="#faf5e8" stroke-width="5"/><path d="M224 68 L235 79 L258 55" fill="none" stroke="#faf5e8" stroke-width="6" stroke-linecap="round"/></g><text x="240" y="128" text-anchor="middle" fill="#295939" font-size="15" font-weight="900">Jalan Bersih &amp; Lancar</text><polygon points="90,50 93,58 102,58 95,63 97,71 90,66 83,71 85,63 78,58 87,58" fill="#b8763a" class="ct-star"/><polygon points="390,52 393,60 402,60 395,65 397,73 390,68 383,73 385,65 378,60 387,60" fill="#6e421b" class="ct-star s2"/></svg>`,
+          img: 'images/workflow-scenes/pohon-4.webp?v=1',
+          html: renderWorkflowScene({
+            img: 'images/workflow-scenes/pohon-4.webp?v=1',
+            alt: 'Jalan aspal kembali bersih dan lalu lintas lancar di lingkungan Palaran',
+            fx: 'done',
+            kb: 'out',
+            calloutPos: 'top-center',
+            calloutTone: 'verified',
+            icon: 'check',
+            headline: 'Jalan Bersih & Lancar',
+          }),
         },
       ],
     },
@@ -1049,10 +1201,20 @@
   }
 
   /* ---------- PROMO / CARTOON PANEL (ESPRESSO & KREM) ---------- */
+  function preloadNextPromoScene(scenes, idx) {
+    if (!Array.isArray(scenes) || !scenes.length) return;
+    const next = scenes[(idx + 1) % scenes.length];
+    if (next && next.img) {
+      const pre = new Image();
+      pre.src = next.img;
+    }
+  }
+
   function renderPromoPanel() {
     const c = PROMO_CASES[state.promoIndex] || PROMO_CASES[0];
     const scenes = c.scenes;
     const sc = scenes[state.cartoonScene] || scenes[0];
+    preloadNextPromoScene(scenes, state.cartoonScene);
     const activeStep = SCENE_TO_STEP[state.cartoonScene] ?? 0;
     const pct = Math.round(((activeStep + 1) / PROMO_FLOW_LABELS.length) * 100);
     const bars = scenes.map((_, i) => {
@@ -1083,9 +1245,9 @@
             <div class="promo-tabs" role="tablist" aria-label="Pilih skenario ULIN">
               ${PROMO_CASES.map((item, idx) => `<button type="button" role="tab" aria-selected="${idx === state.promoIndex}" class="promo-tab ${idx === state.promoIndex ? 'active' : ''}" data-promo-idx="${idx}">${esc(item.tab)}</button>`).join('')}
             </div>
-            <div class="cartoon-player">
+            <div class="cartoon-player ${state.cartoonPlaying ? '' : 'is-paused'}" id="cartoon-player">
               <div class="cartoon-bars" id="cartoon-bars">${bars}</div>
-              <div class="cartoon-viewport" id="cartoon-viewport">${sc.svg}</div>
+              <div class="cartoon-viewport" id="cartoon-viewport">${sc.html || sc.svg}</div>
               <div class="cartoon-subtitle" id="cartoon-subtitle">${esc(sc.subtitle)}</div>
               <div class="cartoon-controls">
                 <button type="button" class="btn btn-primary btn-sm" id="btn-ct-play" style="display:inline-flex;align-items:center;gap:6px">${state.cartoonPlaying ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>Jeda</span>' : '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6,4 20,12 6,20"/></svg><span>Putar</span>'}</button>
@@ -1117,13 +1279,16 @@
     const c = PROMO_CASES[state.promoIndex] || PROMO_CASES[0];
     const scenes = c.scenes;
     const sc = scenes[state.cartoonScene] || scenes[0];
+    preloadNextPromoScene(scenes, state.cartoonScene);
     const activeStep = SCENE_TO_STEP[state.cartoonScene] ?? 0;
 
+    const player = document.getElementById('cartoon-player');
+    if (player) player.classList.toggle('is-paused', !state.cartoonPlaying);
     const vp = document.getElementById('cartoon-viewport');
     const sub = document.getElementById('cartoon-subtitle');
     const barsEl = document.getElementById('cartoon-bars');
     const fill = document.getElementById('promo-progress-fill');
-    if (vp) vp.innerHTML = sc.svg;
+    if (vp) vp.innerHTML = sc.html || sc.svg;
     if (sub) sub.textContent = sc.subtitle;
     if (fill) fill.style.width = `${Math.round(((activeStep + 1) / PROMO_FLOW_LABELS.length) * 100)}%`;
     document.querySelectorAll('[data-promo-node]').forEach((el) => {
@@ -1842,7 +2007,20 @@
 
     // Cartoon / Promo Panel
     const ctPlay = document.getElementById('btn-ct-play');
-    if (ctPlay) ctPlay.addEventListener('click', () => { state.cartoonPlaying = !state.cartoonPlaying; renderView(); });
+    if (ctPlay) ctPlay.addEventListener('click', () => {
+      state.cartoonPlaying = !state.cartoonPlaying;
+      const player = document.getElementById('cartoon-player');
+      if (player) player.classList.toggle('is-paused', !state.cartoonPlaying);
+      const livePill = document.querySelector('#resili-promo-card .promo-live-pill');
+      if (livePill) livePill.innerHTML = `<i class="promo-live-dot"></i> ${state.cartoonPlaying ? 'Sedang Diputar' : 'Dijeda'}`;
+      ctPlay.innerHTML = state.cartoonPlaying
+        ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>Jeda</span>'
+        : '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6,4 20,12 6,20"/></svg><span>Putar</span>';
+      document.querySelectorAll('#cartoon-bars .cartoon-bar').forEach((b, i) => {
+        b.classList.toggle('done', i < state.cartoonScene);
+        if (i === state.cartoonScene && state.cartoonPlaying) b.classList.add('active');
+      });
+    });
     document.querySelectorAll('[data-ct-scene]').forEach((b) => b.addEventListener('click', () => {
       state.cartoonScene = Number(b.getAttribute('data-ct-scene')) || 0;
       swapCartoonScene();
@@ -2113,6 +2291,8 @@
       if (e.detail?.reduceMotion && state.cartoonPlaying) {
         state.cartoonPlaying = false;
         if (state.view === 'dashboard') {
+          const player = document.getElementById('cartoon-player');
+          if (player) player.classList.add('is-paused');
           const livePill = document.querySelector('#resili-promo-card .promo-live-pill');
           if (livePill) livePill.innerHTML = '<i class="promo-live-dot"></i> Dijeda';
           const playBtn = document.getElementById('btn-ct-play');
