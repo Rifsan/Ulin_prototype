@@ -27,14 +27,14 @@
   };
 
   const ASSETS = {
-    rigJson:   'images/mascot/rig/sari-mesh-rig.json?v=4',
-    texLight:  'images/mascot/rig/sari-atlas-light.png?v=4',
-    texDark:   'images/mascot/rig/sari-atlas-dark.png?v=4',
-    hairBangs: 'images/mascot/rig/hair-bangs.png?v=4',
-    handLRel:  'images/mascot/rig/hand-L-relaxed.png?v=4',
-    handRRel:  'images/mascot/rig/hand-R-relaxed.png?v=4',
-    miniLight: 'images/mascot/sari-mini-light.png?v=4',
-    miniDark:  'images/mascot/sari-mini-dark.png?v=4',
+    rigJson:   'images/mascot/rig/sari-mesh-rig.json?v=6',
+    texLight:  'images/mascot/rig/sari-atlas-light.png?v=6',
+    texDark:   'images/mascot/rig/sari-atlas-dark.png?v=6',
+    hairBangs: 'images/mascot/rig/hair-bangs.png?v=6',
+    handLRel:  'images/mascot/rig/hand-L-relaxed.png?v=6',
+    handRRel:  'images/mascot/rig/hand-R-relaxed.png?v=6',
+    miniLight: 'images/mascot/sari-mini-light.png?v=6',
+    miniDark:  'images/mascot/sari-mini-dark.png?v=6',
   };
 
   const STATE_LABELS = {
@@ -452,10 +452,10 @@
     localMats[idx.Hair_Bangs] = matPivot(bones[idx.Hair_Bangs].x, bones[idx.Hair_Bangs].y, 0, 0, h1 * 0.35, 1, 1);
     if (idx.UpperArm_L !== undefined) localMats[idx.UpperArm_L] = matPivot(bones[idx.UpperArm_L].x, bones[idx.UpperArm_L].y, 0, 0, uaL, 1, 1);
     if (idx.Forearm_L  !== undefined) localMats[idx.Forearm_L]  = matPivot(bones[idx.Forearm_L].x,  bones[idx.Forearm_L].y,  0, 0, faL, 1, faScaleL);
-    if (idx.Hand_L     !== undefined) localMats[idx.Hand_L]     = matPivot(bones[idx.Hand_L].x,     bones[idx.Hand_L].y,     0, 0, hdL, 1, 1 / Math.max(0.75, faScaleL));
+    if (idx.Hand_L     !== undefined) localMats[idx.Hand_L]     = matPivot(bones[idx.Hand_L].x,     bones[idx.Hand_L].y,     0, 0, hdL, 1, 1);
     if (idx.UpperArm_R !== undefined) localMats[idx.UpperArm_R] = matPivot(bones[idx.UpperArm_R].x, bones[idx.UpperArm_R].y, 0, 0, uaR, 1, 1);
     if (idx.Forearm_R  !== undefined) localMats[idx.Forearm_R]  = matPivot(bones[idx.Forearm_R].x,  bones[idx.Forearm_R].y,  0, 0, faR, 1, faScaleR);
-    if (idx.Hand_R     !== undefined) localMats[idx.Hand_R]     = matPivot(bones[idx.Hand_R].x,     bones[idx.Hand_R].y,     0, 0, hdR, 1, 1 / Math.max(0.75, faScaleR));
+    if (idx.Hand_R     !== undefined) localMats[idx.Hand_R]     = matPivot(bones[idx.Hand_R].x,     bones[idx.Hand_R].y,     0, 0, hdR, 1, 1);
 
     const worldMats = new Array(bones.length);
     for (let i = 0; i < bones.length; i++) {
@@ -748,7 +748,7 @@
   }
 
   // =========================================================================
-  // ANATOMICAL CEL-SHADED HANDS (Locked Rigidly to Blender Hand_L / Hand_R!)
+  // UNIFIED-CONTOUR ANIME HANDS (Zero internal capsule seams!)
   // Local origin (0,0) = wrist pivot, +Y = outward along fingers away from cuff
   // Inner thumb sign (palm facing viewer): side==='L' => +1, side==='R' => -1
   // =========================================================================
@@ -768,167 +768,258 @@
     }
 
     const skin = '#e9ba93';
-    const shade = '#d2986d';
+    const shade = '#cf9468';
     const ink = '#2b180e';
-    // Flip horizontally so palm-facing thumb always sits on the INNER side (toward Sari's face/body)!
-    const ts = side === 'L' ? 1 : -1;
-    ctx.scale(ts, 1);
+    const crease = 'rgba(92, 46, 26, 0.58)';
+    // Flip horizontally so palm-facing thumb always sits on the INNER side (toward Sari's face/body)
+    ctx.scale(side === 'L' ? 1 : -1, 1);
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
-    ctx.strokeStyle = ink;
-    ctx.lineWidth = 1.65;
 
-    const finger = (x0, y0, x1, y1, w) => {
-      const dx = x1 - x0;
-      const dy = y1 - y0;
-      const len = Math.hypot(dx, dy) || 1;
-      const nx = (-dy / len) * (w * 0.5);
-      const ny = (dx / len) * (w * 0.5);
-      ctx.beginPath();
-      ctx.moveTo(x0 + nx, y0 + ny);
-      ctx.lineTo(x1 + nx * 0.85, y1 + ny * 0.85);
-      ctx.arc(x1, y1, w * 0.42, Math.atan2(ny, nx), Math.atan2(-ny, -nx), false);
-      ctx.lineTo(x0 - nx, y0 - ny);
-      ctx.closePath();
+    // Note: ctx.save()/restore() does NOT save the active Canvas path, so we pass buildPathFn
+    // and re-trace the silhouette before ctx.stroke() to ensure the outer ink outline is never overwritten!
+    const finishSilhouette = (buildPathFn, drawShadeFn, drawLinesFn) => {
+      buildPathFn();
       ctx.fillStyle = skin;
       ctx.fill();
+      if (drawShadeFn) {
+        ctx.save();
+        ctx.clip();
+        drawShadeFn();
+        ctx.restore();
+      }
+      buildPathFn();
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.6;
       ctx.stroke();
+      if (drawLinesFn) {
+        ctx.strokeStyle = crease;
+        ctx.lineWidth = 1.15;
+        drawLinesFn();
+      }
     };
 
     if (pose === 'open_palm') {
-      // Open greeting palm facing viewer (waving!): thumb inner (+x), natural finger cascade
-      ctx.beginPath();
-      ctx.moveTo(-10, -2);
-      ctx.quadraticCurveTo(-13, 12, -12, 26);
-      ctx.quadraticCurveTo(-6, 33, 6, 32);
-      ctx.quadraticCurveTo(14, 28, 13, 14);
-      ctx.quadraticCurveTo(13, 4, 10, -2);
-      ctx.closePath();
-      ctx.fillStyle = skin;
-      ctx.fill();
-      ctx.stroke();
-      // Subtle palm warmth shading
-      ctx.fillStyle = shade;
-      ctx.globalAlpha = 0.28;
-      ctx.beginPath();
-      ctx.ellipse(2, 18, 8, 9, 0.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.globalAlpha = 1;
-      // 4 softly spread upright fingers (pinky -> ring -> middle -> index)
-      finger(-10.5, 25, -16, 48, 6.2); // Pinky
-      finger(-4.0,  28, -5.5, 58, 7.0); // Ring
-      finger(3.0,   29, 3.8, 62, 7.2);  // Middle
-      finger(9.5,   26, 13.5, 55, 7.0); // Index
-      // Opposing thumb on inner side (+x)
-      finger(11.0, 11, 24.5, 26, 8.2);
-      // Clean anime palm crease line
-      ctx.strokeStyle = 'rgba(130, 74, 48, 0.45)';
-      ctx.lineWidth = 1.1;
-      ctx.beginPath();
-      ctx.moveTo(8, 22);
-      ctx.quadraticCurveTo(0, 26, -8, 24);
-      ctx.stroke();
+      finishSilhouette(
+        () => {
+          ctx.beginPath();
+          ctx.moveTo(-8.5, -4);
+          ctx.quadraticCurveTo(-11.5, 10, -11.5, 22);
+          ctx.quadraticCurveTo(-14.0, 34, -15.5, 42.5);
+          ctx.bezierCurveTo(-15.8, 45.2, -12.0, 45.6, -11.0, 42.5);
+          ctx.quadraticCurveTo(-9.5, 34, -8.2, 27);
+          ctx.quadraticCurveTo(-7.5, 40, -7.2, 52.0);
+          ctx.bezierCurveTo(-7.0, 55.0, -3.0, 55.2, -2.5, 52.0);
+          ctx.quadraticCurveTo(-2.0, 39, -1.6, 28);
+          ctx.quadraticCurveTo(-0.5, 42, 0.4, 55.5);
+          ctx.bezierCurveTo(0.8, 58.5, 4.8, 58.5, 5.2, 55.2);
+          ctx.quadraticCurveTo(5.6, 41, 5.6, 27.5);
+          ctx.quadraticCurveTo(8.0, 39, 10.2, 50.5);
+          ctx.bezierCurveTo(10.8, 53.5, 14.4, 52.8, 14.2, 49.6);
+          ctx.quadraticCurveTo(13.2, 36, 11.8, 23);
+          ctx.quadraticCurveTo(15.5, 24.5, 22.8, 25.2);
+          ctx.bezierCurveTo(25.6, 25.2, 26.0, 21.5, 23.0, 19.6);
+          ctx.quadraticCurveTo(16.2, 15.2, 12.2, 9.5);
+          ctx.quadraticCurveTo(10.8, 3, 8.5, -4);
+          ctx.closePath();
+        },
+        () => {
+          ctx.fillStyle = shade;
+          ctx.globalAlpha = 0.50;
+          ctx.fillRect(-16, -5, 32, 7.5);
+          ctx.beginPath();
+          ctx.ellipse(9.5, 16.5, 5.5, 9.0, -0.35, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        },
+        () => {
+          ctx.beginPath();
+          ctx.moveTo(8.5, 20.5);
+          ctx.quadraticCurveTo(1.5, 24.0, -7.5, 22.5);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(11.8, 23.0);
+          ctx.quadraticCurveTo(7.0, 17.5, 8.2, 10.5);
+          ctx.stroke();
+        }
+      );
     } else if (pose === 'speaking_open') {
-      // Soft 3/4 conversational open-cupped gesture hand
-      ctx.beginPath();
-      ctx.moveTo(-9, -2);
-      ctx.quadraticCurveTo(-11, 14, -9, 27);
-      ctx.quadraticCurveTo(0, 32, 9, 29);
-      ctx.quadraticCurveTo(12, 15, 9, -2);
-      ctx.closePath();
-      ctx.fillStyle = skin;
-      ctx.fill();
-      ctx.stroke();
-      finger(-7.5, 25, -10.5, 46, 5.8);
-      finger(-2.0, 27, -2.5, 52, 6.4);
-      finger(3.8,  27, 4.8, 54, 6.6);
-      finger(8.5,  24, 11.2, 47, 6.4);
-      finger(9.0,  10, 18.5, 24, 7.6);
+      finishSilhouette(
+        () => {
+          ctx.beginPath();
+          ctx.moveTo(-8.5, -4);
+          ctx.quadraticCurveTo(-11.0, 12, -10.5, 25);
+          ctx.quadraticCurveTo(-11.5, 37, -10.2, 43.0);
+          ctx.bezierCurveTo(-9.5, 45.8, -6.2, 46.0, -5.5, 43.5);
+          ctx.quadraticCurveTo(-4.8, 49.0, -3.5, 50.5);
+          ctx.bezierCurveTo(-2.5, 52.8, 0.8, 52.8, 1.5, 50.2);
+          ctx.quadraticCurveTo(2.4, 52.2, 4.2, 52.2);
+          ctx.bezierCurveTo(6.2, 52.2, 7.2, 49.5, 7.6, 45.0);
+          ctx.quadraticCurveTo(9.2, 47.0, 11.2, 45.5);
+          ctx.bezierCurveTo(12.8, 44.0, 12.6, 36.0, 11.4, 24.0);
+          ctx.quadraticCurveTo(15.2, 23.0, 18.8, 21.5);
+          ctx.bezierCurveTo(20.6, 20.6, 20.4, 17.6, 18.0, 15.8);
+          ctx.quadraticCurveTo(13.8, 12.2, 11.0, 7.0);
+          ctx.lineTo(8.5, -4);
+          ctx.closePath();
+        },
+        () => {
+          ctx.fillStyle = shade;
+          ctx.globalAlpha = 0.45;
+          ctx.fillRect(-14, -5, 28, 7);
+          ctx.beginPath();
+          ctx.ellipse(5, 24, 5.5, 11, 0.1, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        },
+        () => {
+          for (const [x0, y0, x1, y1] of [[-5.5, 43.5, -5.2, 28], [1.5, 50.2, 1.4, 29], [7.6, 45.0, 7.0, 28]]) {
+            ctx.beginPath();
+            ctx.moveTo(x0, y0);
+            ctx.lineTo(x1, y1);
+            ctx.stroke();
+          }
+          ctx.beginPath();
+          ctx.moveTo(11.4, 24.0);
+          ctx.quadraticCurveTo(7.5, 18.0, 8.2, 11.0);
+          ctx.stroke();
+        }
+      );
     } else if (pose === 'fist') {
-      // Crisp clenched anime fist (hands-on-hips angry / alert off-hand)
-      ctx.beginPath();
-      ctx.moveTo(-10, -2);
-      ctx.quadraticCurveTo(-13, 10, -12, 22);
-      ctx.quadraticCurveTo(-10, 32, 2, 32);
-      ctx.quadraticCurveTo(13, 30, 13, 17);
-      ctx.quadraticCurveTo(13, 6, 10, -2);
-      ctx.closePath();
-      ctx.fillStyle = skin;
-      ctx.fill();
-      ctx.stroke();
-      // Curled knuckle bands
-      ctx.fillStyle = shade;
-      ctx.globalAlpha = 0.35;
-      ctx.beginPath();
-      ctx.roundRect(-10, 16, 20, 10, 4);
-      ctx.fill();
-      ctx.globalAlpha = 1;
-      for (const kx of [-6, -1, 4, 9]) {
-        ctx.beginPath();
-        ctx.moveTo(kx, 18);
-        ctx.lineTo(kx, 29);
-        ctx.strokeStyle = 'rgba(72, 40, 24, 0.55)';
-        ctx.lineWidth = 1.25;
-        ctx.stroke();
-      }
-      // Thumb tucked firmly across front
-      ctx.strokeStyle = ink;
-      ctx.lineWidth = 1.6;
-      finger(10.5, 11, -1.5, 17, 7.8);
+      finishSilhouette(
+        () => {
+          ctx.beginPath();
+          ctx.moveTo(-8.5, -4);
+          ctx.quadraticCurveTo(-11.8, 9, -11.2, 21);
+          ctx.quadraticCurveTo(-10.0, 29.5, 0.5, 30.0);
+          ctx.quadraticCurveTo(11.5, 29.0, 12.0, 16.5);
+          ctx.quadraticCurveTo(12.2, 6, 8.5, -4);
+          ctx.closePath();
+        },
+        () => {
+          ctx.fillStyle = shade;
+          ctx.globalAlpha = 0.55;
+          ctx.fillRect(-14, -5, 28, 7);
+          ctx.beginPath();
+          ctx.roundRect(-10, 17.5, 20, 11, 4);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        },
+        () => {
+          for (const kx of [-5.2, 0.0, 5.2]) {
+            ctx.beginPath();
+            ctx.moveTo(kx, 18.5);
+            ctx.lineTo(kx, 28.5);
+            ctx.stroke();
+          }
+          ctx.beginPath();
+          ctx.moveTo(10.5, 10.5);
+          ctx.quadraticCurveTo(5.5, 17.5, -1.5, 16.5);
+          ctx.quadraticCurveTo(-4.0, 16.0, -3.0, 13.0);
+          ctx.stroke();
+        }
+      );
     } else if (pose === 'chin_think') {
-      // Contemplative chin-touch hand: extended relaxed index finger + softly curled fingers
-      ctx.beginPath();
-      ctx.moveTo(-9, -2);
-      ctx.quadraticCurveTo(-11, 14, -10, 25);
-      ctx.quadraticCurveTo(0, 30, 10, 26);
-      ctx.quadraticCurveTo(12, 14, 9, -2);
-      ctx.closePath();
-      ctx.fillStyle = skin;
-      ctx.fill();
-      ctx.stroke();
-      // Curled back fingers
-      ctx.fillStyle = shade;
-      for (const [fx, fy, fr] of [[-7, 25, 4.8], [-1.5, 27, 5.2], [4, 26, 5.2]]) {
-        ctx.beginPath();
-        ctx.arc(fx, fy, fr, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-      }
-      // Gently extended thoughtful index finger
-      finger(8.0, 22, 13.0, 50, 6.8);
-      // Relaxed thumb cradling chin line
-      finger(9.5, 11, 19.5, 23, 7.2);
+      finishSilhouette(
+        () => {
+          ctx.beginPath();
+          ctx.moveTo(-8.5, -4);
+          ctx.quadraticCurveTo(-11.0, 12, -10.5, 24.5);
+          ctx.quadraticCurveTo(-8.5, 30.5, 5.5, 29.0);
+          ctx.quadraticCurveTo(8.5, 39.5, 10.2, 48.5);
+          ctx.bezierCurveTo(10.8, 51.2, 14.2, 50.8, 14.0, 47.5);
+          ctx.quadraticCurveTo(13.2, 35.0, 12.0, 22.0);
+          ctx.quadraticCurveTo(16.0, 22.5, 19.5, 21.0);
+          ctx.bezierCurveTo(21.2, 20.0, 21.0, 17.2, 18.5, 15.6);
+          ctx.quadraticCurveTo(13.5, 12.0, 11.0, 6.5);
+          ctx.lineTo(8.5, -4);
+          ctx.closePath();
+        },
+        () => {
+          ctx.fillStyle = shade;
+          ctx.globalAlpha = 0.52;
+          ctx.fillRect(-14, -5, 28, 7);
+          ctx.beginPath();
+          ctx.roundRect(-10, 19.5, 16.5, 9.5, 4);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        },
+        () => {
+          for (const kx of [-5.2, 0.2]) {
+            ctx.beginPath();
+            ctx.moveTo(kx, 20.5);
+            ctx.lineTo(kx, 28.5);
+            ctx.stroke();
+          }
+          ctx.beginPath();
+          ctx.moveTo(11.8, 22.0);
+          ctx.quadraticCurveTo(7.0, 17.5, 8.2, 11.0);
+          ctx.stroke();
+        }
+      );
     } else if (pose === 'shy_curl') {
-      // Timid softly cupped fingers tucked inward
-      ctx.beginPath();
-      ctx.moveTo(-9, -2);
-      ctx.quadraticCurveTo(-11, 13, -9, 26);
-      ctx.quadraticCurveTo(0, 31, 9, 26);
-      ctx.quadraticCurveTo(11, 13, 9, -2);
-      ctx.closePath();
-      ctx.fillStyle = skin;
-      ctx.fill();
-      ctx.stroke();
-      finger(-6.5, 24, -4.0, 41, 6.0);
-      finger(-1.5, 26, 1.5, 44, 6.2);
-      finger(3.5,  25, 6.5, 42, 6.2);
-      finger(8.0,  22, 10.5, 36, 5.8);
-      finger(8.5,  10, 14.5, 23, 6.8);
+      finishSilhouette(
+        () => {
+          ctx.beginPath();
+          ctx.moveTo(-8.5, -4);
+          ctx.quadraticCurveTo(-10.8, 12, -9.8, 25);
+          ctx.quadraticCurveTo(-7.5, 38, -4.5, 41.0);
+          ctx.bezierCurveTo(-2.5, 43.2, 2.5, 43.5, 5.5, 40.5);
+          ctx.quadraticCurveTo(8.8, 37.0, 10.5, 24.5);
+          ctx.quadraticCurveTo(14.5, 23.0, 15.8, 19.5);
+          ctx.bezierCurveTo(16.2, 17.2, 13.5, 13.5, 10.8, 8.0);
+          ctx.lineTo(8.5, -4);
+          ctx.closePath();
+        },
+        () => {
+          ctx.fillStyle = shade;
+          ctx.globalAlpha = 0.45;
+          ctx.fillRect(-14, -5, 28, 7);
+          ctx.beginPath();
+          ctx.ellipse(0, 31, 7, 8, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        },
+        () => {
+          for (const [x0, y0, x1, y1] of [[-4.2, 39.5, -4.5, 26], [0.5, 41.5, 0.2, 26], [5.2, 39.0, 5.0, 26]]) {
+            ctx.beginPath();
+            ctx.moveTo(x0, y0);
+            ctx.lineTo(x1, y1);
+            ctx.stroke();
+          }
+        }
+      );
     } else {
-      // 'ht_grip': compact gripping fingers pressing shoulder HT radio PTT
-      ctx.beginPath();
-      ctx.moveTo(-9, -2);
-      ctx.quadraticCurveTo(-12, 11, -10, 24);
-      ctx.quadraticCurveTo(0, 29, 10, 25);
-      ctx.quadraticCurveTo(12, 12, 9, -2);
-      ctx.closePath();
-      ctx.fillStyle = skin;
-      ctx.fill();
-      ctx.stroke();
-      finger(-6, 22, -2, 34, 6.2);
-      finger(0,  23, 4,  36, 6.4);
-      finger(6,  22, 9,  33, 6.2);
-      finger(9,  10, 16, 19, 7.2);
+      finishSilhouette(
+        () => {
+          ctx.beginPath();
+          ctx.moveTo(-8.5, -4);
+          ctx.quadraticCurveTo(-11.2, 10, -10.2, 23.5);
+          ctx.quadraticCurveTo(-7.5, 34, 0.5, 34.5);
+          ctx.quadraticCurveTo(9.0, 33.5, 10.8, 22.0);
+          ctx.quadraticCurveTo(14.5, 20.5, 16.2, 17.5);
+          ctx.bezierCurveTo(16.8, 15.0, 14.0, 11.5, 10.5, 7.0);
+          ctx.lineTo(8.5, -4);
+          ctx.closePath();
+        },
+        () => {
+          ctx.fillStyle = shade;
+          ctx.globalAlpha = 0.50;
+          ctx.fillRect(-14, -5, 28, 7);
+          ctx.beginPath();
+          ctx.roundRect(-9, 21, 18, 12, 4);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        },
+        () => {
+          for (const kx of [-4.2, 1.0, 5.8]) {
+            ctx.beginPath();
+            ctx.moveTo(kx, 22.5);
+            ctx.lineTo(kx, 33.0);
+            ctx.stroke();
+          }
+        }
+      );
     }
     ctx.restore();
   }
