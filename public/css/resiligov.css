@@ -11,7 +11,7 @@
 
 :root {
   --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
-  --font-serif: Georgia, 'Times New Roman', Cambria, serif;
+  --font-serif: 'DM Serif Display', Georgia, 'Times New Roman', serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --plum-950: #24140b;
@@ -34,9 +34,18 @@
   --border-strong: #c2aa7c;
 
   --text-primary: #3b2314;
-  --text-secondary: #5c3d28;
-  --text-muted: #785942;
+  --text-secondary: #5e3e29;
+  --text-muted: #6b4e3b;
   --text-on-plum: #faf5e8;
+
+  --logo-bg: #3b2314;
+  --logo-fg: #efe3c8;
+  --logo-ring: #6e421b;
+  --logo-inv-bg: #efe3c8;
+  --logo-inv-fg: #3b2314;
+  --logo-inv-ring: #d9c7a3;
+  --logo-mark-fg: #efe3c8;
+  --logo-mark-accent: rgba(239, 227, 200, 0.25);
 
   --danger: #9f2d20;
   --danger-bg: #f9ebe8;
@@ -47,9 +56,9 @@
   --info: #2d4f63;
   --info-bg: #e7eff3;
   --info-border: #b7cad4;
-  --success: #295939;
-  --success-bg: #e6efe8;
-  --success-border: #aac7b2;
+  --success: #50694d;
+  --success-bg: #e9efe7;
+  --success-border: #b4c7b0;
 
   --radius-sm: 10px;
   --radius-md: 14px;
@@ -89,6 +98,15 @@
   --text-primary: #f5ead4;
   --text-secondary: #d7c4a5;
   --text-muted: #b09876;
+
+  --logo-bg: #f5ead4;
+  --logo-fg: #1c120c;
+  --logo-ring: #b8763a;
+  --logo-inv-bg: #b8763a;
+  --logo-inv-fg: #160e09;
+  --logo-inv-ring: #f5ead4;
+  --logo-mark-fg: #f5ead4;
+  --logo-mark-accent: #b8763a;
 
   --danger: #f08a7e;
   --danger-bg: rgba(159, 45, 32, 0.24);
@@ -426,11 +444,30 @@ body {
 .mobile-menu-btn { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: var(--radius-sm); border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.1); color: #faf5e8; cursor: pointer; }
 .mobile-role-chip { padding: 3px 9px; border-radius: var(--radius-full); background: var(--terra-500); color: #faf5e8; font-size: 11.5px; font-weight: 800; }
 
+/* Adaptive Light / Dark ULIN Logo */
+.ulin-logo-svg { flex-shrink: 0; border-radius: 23%; transition: filter 220ms ease, transform 220ms ease; }
+.ulin-logo-svg .ulin-logo-bg { fill: var(--logo-bg); transition: fill 220ms ease; }
+.ulin-logo-svg .ulin-logo-fg { fill: var(--logo-fg); transition: fill 220ms ease; }
+.ulin-logo-svg .ulin-logo-ring { stroke: var(--logo-ring); transition: stroke 220ms ease; }
+.ulin-logo-svg.ulin-logo-sidebar .ulin-logo-bg { fill: var(--logo-inv-bg); }
+.ulin-logo-svg.ulin-logo-sidebar .ulin-logo-fg { fill: var(--logo-inv-fg); }
+.ulin-logo-svg.ulin-logo-sidebar .ulin-logo-ring { stroke: var(--logo-inv-ring); }
+.ulin-logo-large .ulin-mark-fg { fill: var(--logo-mark-fg); stroke: var(--logo-mark-accent); stroke-width: 2; transition: fill 220ms ease, stroke 220ms ease; }
+:root[data-theme="dark"] .ulin-logo-svg { filter: drop-shadow(0 0 8px rgba(184, 118, 58, 0.32)); }
+:root[data-theme="dark"] .ulin-logo-large { filter: drop-shadow(0 0 18px rgba(184, 118, 58, 0.28)); }
+
 .page-banner {
+  position: relative;
   display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
   padding: 20px 24px; border-radius: var(--radius-lg);
   background: linear-gradient(115deg, #3b2314 0%, #4b2d18 65%, #6e421b 100%);
   color: #faf5e8; box-shadow: var(--shadow-sm);
+}
+.page-banner.is-dashboard { justify-content: center; text-align: center; padding: 24px 190px; }
+.page-banner.is-dashboard .banner-right { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); }
+@media (max-width: 900px) {
+  .page-banner.is-dashboard { justify-content: space-between; text-align: left; padding: 20px 24px; }
+  .page-banner.is-dashboard .banner-right { position: static; transform: none; }
 }
 .banner-copy { min-width: 0; }
 .banner-kicker { font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(239, 227, 200, 0.78); margin-bottom: 3px; }
@@ -486,6 +523,7 @@ body {
 
 /* ULIN Approval Step Card (Dashboard Right & Queue) */
 .ulin-approval-card { display: grid; gap: 12px; }
+.ulin-approval-card .btn { border-radius: var(--radius-full); }
 .ulin-meta-chip {
   display: inline-block; padding: 4px 10px; border-radius: var(--radius-sm);
   background: var(--bg-subtle); border: 1px solid var(--border-subtle);

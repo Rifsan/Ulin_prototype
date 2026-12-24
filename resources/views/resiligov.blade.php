@@ -5,7 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="ULIN - Siaga Saat Dibutuhkan. Platform Tata Kelola Layanan Darurat Publik Kota Samarinda.">
   <title>ULIN - Siaga Saat Dibutuhkan | Kota Samarinda</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link id="ulin-favicon" rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="/css/resiligov.css?v={{ filemtime(public_path('css/resiligov.css')) }}">
 </head>
 <body>
@@ -72,15 +75,16 @@
         <aside id="figma-sidebar" class="figma-sidebar" aria-label="Navigasi utama ULIN">
           <div class="sidebar-brand">
             <button type="button" class="brand-btn" data-view="landing" aria-label="Kembali ke Beranda publik">
-              <svg class="ulin-badge-logo" width="34" height="34" viewBox="0 0 48 48" aria-hidden="true">
-                <rect width="48" height="48" rx="11" fill="#EFE3C8"/>
-                <path d="M11 10H19V18L15 21L11 18V10Z" fill="#3B2314"/>
-                <path d="M11 19L15 22L19 19V25L15 28L11 25V19Z" fill="#3B2314"/>
-                <path d="M11 26L15 29L19 26V33L15 36.5L11 33V26Z" fill="#3B2314"/>
-                <path d="M29 10H37V18L33 21L29 18V10Z" fill="#3B2314"/>
-                <path d="M29 19L33 22L37 19V25L33 28L29 25V19Z" fill="#3B2314"/>
-                <path d="M29 26L33 29L37 26V33L33 36.5L29 33V26Z" fill="#3B2314"/>
-                <path d="M20 27H28V35.5L24 39.5L20 35.5V27Z" fill="#3B2314"/>
+              <svg class="ulin-badge-logo ulin-logo-svg ulin-logo-sidebar" width="34" height="34" viewBox="0 0 48 48" aria-hidden="true">
+                <rect class="ulin-logo-bg" width="48" height="48" rx="11"/>
+                <rect class="ulin-logo-ring" x="1.5" y="1.5" width="45" height="45" rx="9.5" fill="none" stroke-width="1.5"/>
+                <path class="ulin-logo-fg" d="M11 10H19V18L15 21L11 18V10Z"/>
+                <path class="ulin-logo-fg" d="M11 19L15 22L19 19V25L15 28L11 25V19Z"/>
+                <path class="ulin-logo-fg" d="M11 26L15 29L19 26V33L15 36.5L11 33V26Z"/>
+                <path class="ulin-logo-fg" d="M29 10H37V18L33 21L29 18V10Z"/>
+                <path class="ulin-logo-fg" d="M29 19L33 22L37 19V25L33 28L29 25V19Z"/>
+                <path class="ulin-logo-fg" d="M29 26L33 29L37 26V33L33 36.5L29 33V26Z"/>
+                <path class="ulin-logo-fg" d="M20 27H28V35.5L24 39.5L20 35.5V27Z"/>
               </svg>
               <span class="brand-name-side">ULIN</span>
             </button>

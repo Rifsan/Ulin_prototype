@@ -112,29 +112,29 @@
   const SCENE_TO_STEP = [0, 2, 3, 4];
 
   function ulinLogoSvg(size = 28, variant = 'dark') {
-    const bg = variant === 'light' ? '#EFE3C8' : '#3B2314';
-    const fg = variant === 'light' ? '#3B2314' : '#EFE3C8';
-    return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" aria-hidden="true">
-      <rect width="48" height="48" rx="11" fill="${bg}"></rect>
-      <path d="M11 10H19V18L15 21L11 18V10Z" fill="${fg}"></path>
-      <path d="M11 19L15 22L19 19V25L15 28L11 25V19Z" fill="${fg}"></path>
-      <path d="M11 26L15 29L19 26V33L15 36.5L11 33V26Z" fill="${fg}"></path>
-      <path d="M29 10H37V18L33 21L29 18V10Z" fill="${fg}"></path>
-      <path d="M29 19L33 22L37 19V25L33 28L29 25V19Z" fill="${fg}"></path>
-      <path d="M29 26L33 29L37 26V33L33 36.5L29 33V26Z" fill="${fg}"></path>
-      <path d="M20 27H28V35.5L24 39.5L20 35.5V27Z" fill="${fg}"></path>
+    const cls = variant === 'light' ? 'ulin-logo-svg ulin-logo-sidebar' : 'ulin-logo-svg';
+    return `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 48 48" aria-hidden="true">
+      <rect class="ulin-logo-bg" width="48" height="48" rx="11"></rect>
+      <rect class="ulin-logo-ring" x="1.5" y="1.5" width="45" height="45" rx="9.5" fill="none" stroke-width="1.5"></rect>
+      <path class="ulin-logo-fg" d="M11 10H19V18L15 21L11 18V10Z"></path>
+      <path class="ulin-logo-fg" d="M11 19L15 22L19 19V25L15 28L11 25V19Z"></path>
+      <path class="ulin-logo-fg" d="M11 26L15 29L19 26V33L15 36.5L11 33V26Z"></path>
+      <path class="ulin-logo-fg" d="M29 10H37V18L33 21L29 18V10Z"></path>
+      <path class="ulin-logo-fg" d="M29 19L33 22L37 19V25L33 28L29 25V19Z"></path>
+      <path class="ulin-logo-fg" d="M29 26L33 29L37 26V33L33 36.5L29 33V26Z"></path>
+      <path class="ulin-logo-fg" d="M20 27H28V35.5L24 39.5L20 35.5V27Z"></path>
     </svg>`;
   }
 
   function ulinMarkLargeSvg() {
-    return `<svg width="260" height="290" viewBox="0 0 260 290" aria-hidden="true">
-      <path d="M22 18H90V86L56 112L22 86V18Z" fill="#EFE3C8"></path>
-      <path d="M22 98L56 124L90 98V158L56 184L22 158V98Z" fill="#EFE3C8"></path>
-      <path d="M22 170L56 196L90 170V232L56 260L22 232V170Z" fill="#EFE3C8"></path>
-      <path d="M170 18H238V86L204 112L170 86V18Z" fill="#EFE3C8"></path>
-      <path d="M170 98L204 124L238 98V158L204 184L170 158V98Z" fill="#EFE3C8"></path>
-      <path d="M170 170L204 196L238 170V232L204 260L170 232V170Z" fill="#EFE3C8"></path>
-      <path d="M96 178H164V242L130 274L96 242V178Z" fill="#EFE3C8"></path>
+    return `<svg class="ulin-logo-large" width="260" height="290" viewBox="0 0 260 290" aria-hidden="true">
+      <path class="ulin-mark-fg" d="M22 18H90V86L56 112L22 86V18Z"></path>
+      <path class="ulin-mark-fg" d="M22 98L56 124L90 98V158L56 184L22 158V98Z"></path>
+      <path class="ulin-mark-fg" d="M22 170L56 196L90 170V232L56 260L22 232V170Z"></path>
+      <path class="ulin-mark-fg" d="M170 18H238V86L204 112L170 86V18Z"></path>
+      <path class="ulin-mark-fg" d="M170 98L204 124L238 98V158L204 184L170 158V98Z"></path>
+      <path class="ulin-mark-fg" d="M170 170L204 196L238 170V232L204 260L170 232V170Z"></path>
+      <path class="ulin-mark-fg" d="M96 178H164V242L130 274L96 242V178Z"></path>
     </svg>`;
   }
 
@@ -411,8 +411,20 @@
     }
   }
 
+  function updateFavicon(theme) {
+    const link = document.getElementById('ulin-favicon');
+    if (!link) return;
+    const isDark = theme === 'dark';
+    const bg = isDark ? '#f5ead4' : '#3b2314';
+    const fg = isDark ? '#1c120c' : '#efe3c8';
+    const ring = isDark ? '#b8763a' : '#6e421b';
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="${bg}"/><rect x="1.5" y="1.5" width="45" height="45" rx="10.5" fill="none" stroke="${ring}" stroke-width="2"/><path d="M11 10H19V18L15 21L11 18V10ZM11 19L15 22L19 19V25L15 28L11 25V19ZM11 26L15 29L19 26V33L15 36.5L11 33V26ZM29 10H37V18L33 21L29 18V10ZM29 19L33 22L37 19V25L33 28L29 25V19ZM29 26L33 29L37 26V33L33 36.5L29 33V26ZM20 27H28V35.5L24 39.5L20 35.5V27Z" fill="${fg}"/></svg>`;
+    link.setAttribute('href', `data:image/svg+xml,${encodeURIComponent(svg)}`);
+  }
+
   function applyPrefs() {
     document.documentElement.setAttribute('data-theme', state.theme);
+    updateFavicon(state.theme);
     document.getElementById('theme-label').textContent = state.theme === 'dark' ? 'Terang' : 'Gelap';
     document.getElementById('theme-icon-moon').hidden = state.theme === 'dark';
     document.getElementById('theme-icon-sun').hidden = state.theme !== 'dark';
@@ -550,6 +562,8 @@
 
     if (!full) {
       const info = VIEW_BANNERS[state.view] || VIEW_BANNERS.dashboard;
+      const bannerEl = document.querySelector('.page-banner');
+      if (bannerEl) bannerEl.classList.toggle('is-dashboard', state.view === 'dashboard');
       const kickerEl = document.getElementById('banner-kicker');
       const titleEl = document.getElementById('banner-title');
       const subEl = document.getElementById('banner-sub');
@@ -827,7 +841,7 @@
             <div>
               <div class="fig-pill-tag"><span class="pill-dot" aria-hidden="true"></span>Platform Tata Kelola Darurat</div>
               <h1 class="fig-hero-title">Siaga Saat<br><em>Dibutuhkan.</em></h1>
-              <p class="fig-hero-desc">ULIN membantu organisasi mengelola permohonan, mengoordinasikan respons di Kota Samarinda, dan melacak setiap tindakan secara transparan saat situasi genting.</p>
+              <p class="fig-hero-desc">ULIN membantu organisasi mengelola permohonan, mengoordinasikan respons, dan melacak setiap tindakan secara transparan, juga saat situasi genting.</p>
               <div class="fig-hero-cta">
                 <button type="button" class="btn btn-primary btn-lg" data-go="submit">Jelajahi Platform</button>
                 <button type="button" class="fig-demo-link" data-go="dashboard">Lihat Demo <span aria-hidden="true"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg></span></button>
@@ -844,9 +858,9 @@
               </div>
               <div class="fig-mock-main">
                 <div class="fig-mock-kpis">
-                  <div class="fig-mock-kpi"><strong>${active.length}</strong><small>Permohonan Aktif</small></div>
+                  <div class="fig-mock-kpi"><strong>${active.length}</strong><small>Permohonan Mendesak</small></div>
                   <div class="fig-mock-kpi"><strong>${total}</strong><small>Total Pengajuan</small></div>
-                  <div class="fig-mock-kpi"><strong>${pct}%</strong><small>Penyelesaian</small></div>
+                  <div class="fig-mock-kpi"><strong>${pct}%</strong><small>Tingkat Penyelesaian</small></div>
                 </div>
                 <div class="fig-mock-body">
                   <div class="fig-mock-map">Samarinda · ${active.length} titik aktif</div>
