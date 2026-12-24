@@ -195,34 +195,38 @@
         </div>
       </div>
 
-      <!-- Floating Asisten ULIN -->
+      <!-- Floating Meja Bantu ULIN -->
       <div id="chat-widget" class="chat-widget">
         <div id="chat-panel" class="chat-panel" hidden>
           <div class="chat-header">
-            <div>
-              <strong>Sari · Asisten ULIN</strong>
-              <span class="chat-sub" id="chat-source-label">Data Terkini</span>
+            <div class="chat-header-title-group">
+              <strong class="chat-header-title">Meja Bantu ULIN</strong>
+              <span class="chat-sub" id="chat-source-label">Sari · Posko Samarinda</span>
             </div>
             <div class="chat-header-actions">
               <button type="button" class="av-hdr-btn" id="btn-avatar-voice" aria-pressed="false" title="Aktifkan suara balasan">Suara</button>
-              <button type="button" class="av-hdr-btn" id="btn-avatar-collapse" title="Ringkas atau luaskan panggung avatar">Ringkas</button>
-              <button type="button" class="icon-close-btn" id="btn-close-chat" aria-label="Tutup Asisten ULIN">&times;</button>
+              <button type="button" class="av-hdr-btn" id="btn-avatar-collapse" title="Ringkas atau luaskan panggung ilustrasi">Ringkas</button>
+              <button type="button" class="icon-close-btn" id="btn-close-chat" aria-label="Tutup Meja Bantu ULIN">&times;</button>
             </div>
           </div>
+          <div class="chat-tajong-strip" aria-hidden="true"></div>
           <div id="avatar-stage" class="avatar-stage state-idle">
-            <div class="avatar-hud-top">
-              <span id="avatar-status-pill" class="avatar-status-pill">
-                <i class="avatar-status-dot" aria-hidden="true"></i>
-                <span id="avatar-status-text">Siaga</span>
-              </span>
+            <div class="avatar-stage-viewport">
+              <div class="avatar-hud-top">
+                <span class="avatar-nameplate">SARI · POSKO SIAGA</span>
+                <span id="avatar-status-pill" class="avatar-status-pill">
+                  <i class="avatar-status-dot" aria-hidden="true"></i>
+                  <span id="avatar-status-text">Siaga</span>
+                </span>
+              </div>
+              <div id="avatar-stage-canvas" class="avatar-stage-canvas" role="button" tabindex="0" aria-label="Sapa Sari petugas Meja Bantu ULIN"></div>
             </div>
-            <div id="avatar-stage-canvas" class="avatar-stage-canvas" role="button" tabindex="0" aria-label="Sapa Sari Asisten ULIN"></div>
             <div class="avatar-caption-bar">
-              <span id="avatar-caption" class="avatar-caption">Klik saya atau ketik pertanyaan di bawah.</span>
+              <span id="avatar-caption" class="avatar-caption">Posko Samarinda siap. Pilih topik atau ketik kode tiket.</span>
               <button type="button" class="avatar-mini-btn" id="btn-avatar-wave">Sapa</button>
             </div>
           </div>
-          <div id="a11y-transcript-banner" class="a11y-transcript-banner" hidden aria-label="Transkrip visual Asisten Sari">
+          <div id="a11y-transcript-banner" class="a11y-transcript-banner" hidden aria-label="Transkrip visual Meja Bantu Sari">
             <div class="a11y-transcript-head">
               <span class="a11y-transcript-tag" id="a11y-transcript-tag">TRANSKRIP VISUAL · SARI</span>
               <span class="a11y-transcript-state" id="a11y-transcript-state">Siaga</span>
@@ -230,25 +234,28 @@
             <p class="a11y-transcript-text" id="a11y-transcript-text">Setiap balasan Sari ditampilkan penuh sebagai teks di sini tanpa bergantung pada audio.</p>
           </div>
           <div id="chat-messages" class="chat-messages"></div>
-          <div class="chat-quick" id="chat-quick">
-            <button type="button" class="chip-btn" data-chat-prompt="Cek tiket ULIN-0151">ULIN-0151</button>
-            <button type="button" class="chip-btn" data-chat-prompt="Apa yang paling kritis sekarang?">Kritis</button>
-            <button type="button" class="chip-btn" data-chat-prompt="Bagaimana kondisi stok logistik?">Stok Posko</button>
-            <button type="button" class="chip-btn" data-chat-prompt="Bagaimana alur persetujuan di ULIN?">Alur ULIN</button>
+          <div class="chat-quick" id="chat-quick" aria-label="Pilihan pertanyaan cepat">
+            <button type="button" class="chip-btn vn-choice" data-chat-prompt="Cek tiket ULIN-0151">Periksa tiket ULIN-0151</button>
+            <button type="button" class="chip-btn vn-choice" data-chat-prompt="Apa yang paling kritis sekarang?">Laporan kritis aktif</button>
+            <button type="button" class="chip-btn vn-choice" data-chat-prompt="Bagaimana kondisi stok logistik?">Cek stok posko</button>
+            <button type="button" class="chip-btn vn-choice" data-chat-prompt="Bagaimana alur persetujuan di ULIN?">Alur 6 peran ULIN</button>
           </div>
           <div id="chat-mic-status" class="chat-mic-status" hidden></div>
           <form id="chat-form" class="chat-form">
-            <input type="text" id="chat-input" class="input" placeholder="Tanya tiket, stok, atau alur..." autocomplete="off">
-            <button type="button" class="mic-btn chat-mic-btn" data-mic-target="chat-input" aria-label="Dikte suara untuk pesan Asisten ULIN" aria-pressed="false" title="Input suara Bahasa Indonesia (id-ID)">
+            <input type="text" id="chat-input" class="input" placeholder="Ketik tiket atau tanya..." autocomplete="off">
+            <button type="button" class="mic-btn chat-mic-btn" data-mic-target="chat-input" aria-label="Dikte suara untuk pesan Meja Bantu ULIN" aria-pressed="false" title="Input suara Bahasa Indonesia (id-ID)">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
               <span class="mic-label">Dikte</span>
             </button>
             <button type="submit" class="btn btn-primary btn-sm">Kirim</button>
           </form>
         </div>
-        <button type="button" id="btn-open-chat" class="chat-fab" aria-label="Buka Asisten ULIN">
+        <button type="button" id="btn-open-chat" class="chat-fab" aria-label="Buka Meja Bantu ULIN bersama Sari">
           <span id="chat-fab-avatar" class="chat-fab-avatar" aria-hidden="true"></span>
-          <span>Asisten ULIN</span>
+          <span class="chat-fab-copy">
+            <strong>Tanya Sari</strong>
+            <small>Meja Bantu ULIN</small>
+          </span>
         </button>
       </div>
 

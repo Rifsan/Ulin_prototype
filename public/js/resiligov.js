@@ -286,7 +286,7 @@
     cartoonPlaying: true,
     promoCollapsed: loadPref('ulin_profile_collapsed', '0', ['0', '1']) === '1',
     submit: { category: 'EVAKUASI', disasterType: 'Kabut Asap', severity: 'darurat', affectedCount: 15, vulnerableGroups: [], district: DISTRICTS[0].name, leadAgency: AGENCIES[0], supportingAgencies: 'Dinkes Samarinda, Dishub Samarinda' },
-    chatMessages: [{ who: 'bot', text: 'Ketik kode tiket (contoh: ULIN-0151), cek stok logistik posko Samarinda, atau tulis kondisi darurat yang perlu ditangani.', source: 'Data ULIN', actions: [] }],
+    chatMessages: [{ who: 'bot', text: 'Selamat datang di Meja Bantu ULIN Kota Samarinda. Tulis kode tiket (contoh: ULIN-0151), tanyakan stok logistik posko, atau pilih topik cepat di bawah.', source: 'Catatan Posko ULIN', actions: [] }],
   };
 
   function esc(val) {
@@ -1987,10 +1987,10 @@
         const attr = a.openTicketId ? `data-chat-ticket="${esc(a.openTicketId)}"` : a.navigate ? `data-chat-nav="${esc(a.navigate)}"` : `data-chat-prompt="${esc(a.prompt || '')}"`;
         return `<button type="button" class="chip-btn" ${attr}>${esc(a.label)}</button>`;
       }).join('');
-      return `<div class="chat-row-bot"><div class="chat-mini-av" aria-hidden="true">${miniAv}</div><div class="chat-msg bot">${formatChatText(m.text)}${actions ? `<div class="chat-actions-row">${actions}</div>` : ''}${m.source ? `<span class="chat-src">${esc(m.source)}</span>` : ''}</div></div>`;
+      return `<div class="chat-row-bot"><div class="chat-mini-av" aria-hidden="true">${miniAv}</div><div class="chat-msg bot"><span class="chat-bot-meta">Sari · Meja Bantu</span>${formatChatText(m.text)}${actions ? `<div class="chat-actions-row">${actions}</div>` : ''}${m.source ? `<span class="chat-src">${esc(m.source)}</span>` : ''}</div></div>`;
     });
     if (state.chatLoading) {
-      rows.push(`<div class="chat-row-bot"><div class="chat-mini-av" aria-hidden="true">${miniAv}</div><div class="chat-msg bot"><div class="typing-dots" aria-label="Mengetik"><span></span><span></span><span></span></div></div></div>`);
+      rows.push(`<div class="chat-row-bot"><div class="chat-mini-av" aria-hidden="true">${miniAv}</div><div class="chat-msg bot"><span class="chat-bot-meta">Sari · Meja Bantu</span><div class="chat-loading-note" aria-label="Memeriksa berkas posko">Sari sedang membuka berkas posko...</div></div></div>`);
     }
     box.innerHTML = rows.join('');
     box.scrollTop = box.scrollHeight;
