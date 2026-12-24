@@ -675,35 +675,16 @@ body {
 .timeline small { display: block; color: var(--text-muted); }
 .icon-close-btn { width: 30px; height: 30px; border-radius: var(--radius-sm); border: 1px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.14); color: #fff; cursor: pointer; font-weight: 700; }
 
-/* Editorial Meja Bantu ULIN & Full-Body Unclipped Live2D-Lite Standee */
-.chat-widget { position: fixed; right: 18px; bottom: 16px; z-index: 60; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none; }
-.chat-widget > *, .chat-workspace-wrap > * { pointer-events: auto; }
-.chat-workspace-wrap {
-  display: flex; align-items: flex-end; gap: 0; overflow: visible;
-  pointer-events: none;
+/* Editorial Meja Bantu ULIN & Live2D-Lite 60fps Sari (Docked Inside Top Stage) */
+.chat-widget { position: fixed; right: 18px; bottom: 16px; z-index: 60; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.sari-rig-canvas,
+.sari-face-canvas {
+  position: absolute; inset: 0; z-index: 1; display: block; width: 100%; height: 100%;
 }
-.sari-fullbody-dock {
-  position: relative; width: 268px; height: 472px; flex-shrink: 0;
-  margin-right: -24px; margin-bottom: -4px; z-index: 2;
-  overflow: visible; cursor: pointer; background: transparent;
-  transition: opacity 200ms ease, transform 220ms ease;
-}
-.sari-fullbody-dock[hidden], .sari-fullbody-dock.is-compact { display: none !important; }
-.sari-rig-canvas {
-  display: block; width: 100%; height: 100%;
-  filter: drop-shadow(0 6px 14px rgba(36, 20, 11, 0.22));
-}
+.sari-rig-canvas { filter: drop-shadow(0 2px 5px rgba(36, 20, 11, 0.16)); }
+.sari-face-canvas { z-index: 2; pointer-events: none; }
 :root[data-theme="dark"] .sari-rig-canvas {
-  filter: drop-shadow(0 0 1px rgba(239, 227, 200, 0.65)) drop-shadow(0 8px 18px rgba(0, 0, 0, 0.48));
-}
-.sari-dock-shadow {
-  position: absolute; left: 50%; bottom: 4px; width: 120px; height: 12px;
-  transform: translateX(-50%); border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(43, 24, 14, 0.30) 0%, rgba(43, 24, 14, 0) 72%);
-  pointer-events: none; z-index: -1;
-}
-:root[data-theme="dark"] .sari-dock-shadow {
-  background: radial-gradient(ellipse at center, rgba(224, 161, 58, 0.20) 0%, rgba(0, 0, 0, 0) 74%);
+  filter: drop-shadow(0 0 1px rgba(239, 227, 200, 0.65)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.42));
 }
 .chat-fab {
   display: inline-flex; align-items: center; gap: 10px; padding: 6px 14px 6px 6px;
@@ -768,7 +749,7 @@ body {
   border-bottom: 1px solid rgba(43, 24, 14, 0.28);
 }
 
-/* Compact Status & Anime Expression Bar on Desktop (Full-Body Standee sits beside panel!) */
+/* Docked Top Stage with Waist-Up Live2D-Lite 60fps Sari + Expression Picker */
 .avatar-stage {
   display: flex; flex-direction: column; flex-shrink: 0; overflow: hidden;
   background: #efe3c8;
@@ -776,15 +757,10 @@ body {
 }
 :root[data-theme="dark"] .avatar-stage { background: #22140c; }
 .avatar-stage-viewport {
-  position: relative; height: 38px; overflow: hidden;
-  background: linear-gradient(90deg, #e8d8b7 0%, #f5ecd9 100%);
-  border-bottom: 1px solid rgba(138, 106, 66, 0.25);
+  position: relative; height: 214px; overflow: hidden;
+  transition: height 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-:root[data-theme="dark"] .avatar-stage-viewport {
-  background: linear-gradient(90deg, #2b1a10 0%, #3a2417 100%);
-  border-bottom-color: rgba(201, 138, 46, 0.28);
-}
-.avatar-stage-canvas { display: none; position: relative; width: 100%; height: 100%; cursor: pointer; }
+.avatar-stage-canvas { display: block; position: relative; width: 100%; height: 100%; cursor: pointer; }
 .avatar-stage.is-compact .avatar-stage-viewport,
 .avatar-stage.is-compact .av-expr-bar { display: none; }
 
@@ -944,18 +920,11 @@ html[data-a11y-contrast="aaa"] .av-sprite {
 .chip-btn:hover { border-color: var(--terra-500); background: var(--peach-100); color: var(--terra-600); }
 .chat-form { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--border-subtle); background: var(--bg-surface); }
 
-@media (max-width: 767px) {
-  .sari-fullbody-dock { display: none !important; }
-  .avatar-stage-viewport { height: 224px; }
-  .avatar-stage-canvas { display: block; }
-  .avatar-stage.is-compact .avatar-stage-viewport { height: 0; display: none; }
-}
 @media (max-width: 600px) {
   .chat-widget { left: 8px; right: 8px; bottom: 8px; align-items: stretch; }
-  .chat-workspace-wrap { width: 100%; justify-content: flex-end; }
   .chat-fab { align-self: flex-end; }
-  .chat-panel { width: 100%; max-width: 100%; height: min(600px, calc(100dvh - 78px)); }
-  .avatar-stage-viewport { height: 210px; }
+  .chat-panel { width: 100%; max-width: 100%; height: min(610px, calc(100dvh - 78px)); }
+  .avatar-stage-viewport { height: 190px; }
   .av-expr-bar { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .av-expr-btn { flex: 0 0 auto; white-space: nowrap; }
   .chat-fab-copy strong { font-size: 13.5px; }
