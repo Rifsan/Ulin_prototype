@@ -16,7 +16,7 @@ Get-ChildItem -Path $public | Where-Object { $_.Name -notin @('index.php', '.hta
 
 $ts = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
 $html = Get-Content -Path $blade -Raw -Encoding UTF8
-$html = [regex]::Replace($html, '\{\{\s*filemtime\([^)]+\)\s*\}\}', "$ts")
+$html = [regex]::Replace($html, '\{\{\s*filemtime\(.*?\)\s*\}\}', "$ts")
 $html = $html.Replace('href="/favicon.svg"', 'href="./favicon.svg"')
 $html = $html.Replace('href="/css/', 'href="./css/')
 $html = $html.Replace('src="/js/', 'src="./js/')
