@@ -449,6 +449,7 @@
   function applyPrefs() {
     document.documentElement.setAttribute('data-theme', state.theme);
     updateFavicon(state.theme);
+    window.UlinAvatar?.syncTheme?.();
     document.getElementById('theme-label').textContent = state.theme === 'dark' ? 'Terang' : 'Gelap';
     document.getElementById('theme-icon-moon').hidden = state.theme === 'dark';
     document.getElementById('theme-icon-sun').hidden = state.theme !== 'dark';
@@ -2014,13 +2015,14 @@
       state.chatMessages.push({ who: 'bot', text: reply, source: res.source || 'Data ULIN', actions: res.actions || [] });
       if (res.source) document.getElementById('chat-source-label').textContent = res.source;
       const isAlert = /kritis|menipis|lewat sla/i.test(reply);
+      let reactExpr = 'idle';
+      if (isAlert) reactExpr = 'alert';
+      else if (/\b(makasih|terima kasih|keren|cantik|hebat|mantap|bagus|lucu|suka|sayang)\b/i.test(msg)) reactExpr = 'shy';
+      else if (/\b(marah|kesal|lambat|lama banget|parah|buruk|payah|telat|bohong)\b/i.test(msg)) reactExpr = 'angry';
+      else if (/\b(sedih|korban|bencana|banjir|kasihan|rusak|meninggal|duka|terdampak)\b/i.test(msg)) reactExpr = 'sad';
+      else if (/\b(halo|hai|selamat|pagi|siang|sore|malam|sapa|senang)\b/i.test(msg)) reactExpr = 'happy';
       window.UlinA11y?.updateTranscript?.(reply, isAlert ? 'Prioritas' : 'Sari menjawab');
-      if (isAlert) {
-        window.UlinAvatar?.setState('alert', { caption: 'Ada informasi prioritas atau stok menipis.', autoRevertMs: 2600 });
-        setTimeout(() => window.UlinAvatar?.speak(reply), 450);
-      } else {
-        window.UlinAvatar?.speak(reply);
-      }
+      window.UlinAvatar?.speak(reply, { baseExpr: reactExpr });
     } catch (err) {
       state.chatLoading = false;
       state.chatMessages.push({ who: 'bot', text: `Error: ${err.message}`, source: 'Error' });
