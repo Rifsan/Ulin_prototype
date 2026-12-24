@@ -1898,15 +1898,29 @@
     });
   }
 
+  function formatChatText(text) {
+    return esc(text)
+      .replace(/`([^`]+)`/g, '<code>$1</code>')
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+  }
   function renderChat() {
     const box = document.getElementById('chat-messages');
-    box.innerHTML = state.chatMessages.map((m) => {
+    const miniAv = window.UlinAvatar ? window.UlinAvatar.renderMiniPortrait() : '';
+    const rows = state.chatMessages.map((m) => {
+      if (m.who === 'user') {
+        return `<div class="chat-msg user">${formatChatText(m.text)}</div>`;
+      }
       const actions = (m.actions || []).map((a) => {
         const attr = a.openTicketId ? `data-chat-ticket="${esc(a.openTicketId)}"` : a.navigate ? `data-chat-nav="${esc(a.navigate)}"` : `data-chat-prompt="${esc(a.prompt || '')}"`;
         return `<button type="button" class="chip-btn" ${attr}>${esc(a.label)}</button>`;
       }).join('');
-      return `<div class="chat-msg ${m.who}">${esc(m.text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')}${actions ? `<div class="chat-actions-row">${actions}</div>` : ''}${m.source ? `<span class="chat-src">${esc(m.source)}</span>` : ''}</div>`;
-    }).join('');
+      return `<div class="chat-row-bot"><div class="chat-mini-av" aria-hidden="true">${miniAv}</div><div class="chat-msg bot">${formatChatText(m.text)}${actions ? `<div class="chat-actions-row">${actions}</div>` : ''}${m.source ? `<span class="chat-src">${esc(m.source)}</span>` : ''}</div></div>`;
+    });
+    if (state.chatLoading) {
+      rows.push(`<div class="chat-row-bot"><div class="chat-mini-av" aria-hidden="true">${miniAv}</div><div class="chat-msg bot"><div class="typing-dots" aria-label="Mengetik"><span></span><span></span><span></span></div></div></div>`);
+    }
+    box.innerHTML = rows.join('');
     box.scrollTop = box.scrollHeight;
     box.querySelectorAll('[data-chat-ticket]').forEach((b) => b.addEventListener('click', () => { navigate('dashboard'); openTicket(b.getAttribute('data-chat-ticket')); }));
     box.querySelectorAll('[data-chat-nav]').forEach((b) => b.addEventListener('click', () => {
@@ -1917,16 +1931,33 @@
   }
   async function sendChat(text) {
     const msg = String(text || '').trim(); if (!msg) return;
-    state.chatMessages.push({ who: 'user', text: msg }); renderChat();
+    state.chatMessages.push({ who: 'user', text: msg });
+    state.chatLoading = true;
+    window.UlinAvatar?.setState('thinking');
+    renderChat();
     try {
       const res = await api('/api/chat', { method: 'POST', body: JSON.stringify({ message: msg, activeRole: state.role }) });
-      state.chatMessages.push({ who: 'bot', text: res.reply || 'Tidak ada balasan.', source: res.source || 'Data ULIN', actions: res.actions || [] });
+      const reply = res.reply || 'Tidak ada balasan.';
+      state.chatLoading = false;
+      state.chatMessages.push({ who: 'bot', text: reply, source: res.source || 'Data ULIN', actions: res.actions || [] });
       if (res.source) document.getElementById('chat-source-label').textContent = res.source;
-    } catch (err) { state.chatMessages.push({ who: 'bot', text: `Error: ${err.message}`, source: 'Error' }); }
+      const isAlert = /kritis|menipis|lewat sla/i.test(reply);
+      if (isAlert) {
+        window.UlinAvatar?.setState('alert', { caption: 'Ada informasi prioritas atau stok menipis.', autoRevertMs: 2600 });
+        setTimeout(() => window.UlinAvatar?.speak(reply), 450);
+      } else {
+        window.UlinAvatar?.speak(reply);
+      }
+    } catch (err) {
+      state.chatLoading = false;
+      state.chatMessages.push({ who: 'bot', text: `Error: ${err.message}`, source: 'Error' });
+      window.UlinAvatar?.setState('alert', { caption: 'Koneksi sedang terganggu. Coba lagi sebentar.', autoRevertMs: 2800 });
+    }
     renderChat();
   }
 
   function init() {
+    window.UlinAvatar?.mount();
     applyPrefs(); renderChat();
     document.querySelectorAll('.utility-strip [data-view], .figma-sidebar [data-view]').forEach((b) => b.addEventListener('click', () => {
       const target = b.getAttribute('data-view');
@@ -1971,11 +2002,19 @@
       const finishChatTour = state.tourActive && state.onboardingStep === 4;
       if (finishChatTour) closeOnboarding();
       document.getElementById('btn-open-chat').classList.remove('spotlight');
-      document.getElementById('chat-panel').hidden = finishChatTour ? false : !document.getElementById('chat-panel').hidden;
-      if (!document.getElementById('chat-panel').hidden) document.getElementById('chat-input')?.focus();
+      const panel = document.getElementById('chat-panel');
+      panel.hidden = finishChatTour ? false : !panel.hidden;
+      window.UlinAvatar?.setOpen(!panel.hidden);
+      if (!panel.hidden) {
+        window.UlinAvatar?.setState('wave');
+        document.getElementById('chat-input')?.focus();
+      }
       if (finishChatTour) toast('Asisten siap digunakan. Silakan tulis pertanyaan Anda.', 'success');
     });
-    document.getElementById('btn-close-chat').addEventListener('click', () => { document.getElementById('chat-panel').hidden = true; });
+    document.getElementById('btn-close-chat').addEventListener('click', () => {
+      document.getElementById('chat-panel').hidden = true;
+      window.UlinAvatar?.setOpen(false);
+    });
     document.getElementById('btn-print-ticket').addEventListener('click', () => window.print());
     document.getElementById('btn-open-guide').addEventListener('click', () => {
       if (['landing', 'auth', 'register'].includes(state.view)) navigate('dashboard');
@@ -1988,12 +2027,26 @@
       if (state.onboardingStep >= TOUR_STEPS.length - 1) {
         closeOnboarding();
         document.getElementById('chat-panel').hidden = false;
+        window.UlinAvatar?.setOpen(true);
+        window.UlinAvatar?.setState('wave');
         document.getElementById('chat-input')?.focus();
         toast('Asisten siap digunakan. Silakan tulis pertanyaan Anda.', 'success');
       } else {
         showTourStep(state.onboardingStep + 1);
       }
     });
+    const chatInp = document.getElementById('chat-input');
+    if (chatInp) {
+      chatInp.addEventListener('focus', () => {
+        if (!['thinking', 'speaking'].includes(window.UlinAvatar?.getState())) window.UlinAvatar?.setState('listening');
+      });
+      chatInp.addEventListener('input', () => {
+        if (!['thinking', 'speaking'].includes(window.UlinAvatar?.getState())) window.UlinAvatar?.setState('listening');
+      });
+      chatInp.addEventListener('blur', () => {
+        if (window.UlinAvatar?.getState() === 'listening') window.UlinAvatar?.setState('idle');
+      });
+    }
     window.addEventListener('resize', positionTour);
     window.addEventListener('scroll', positionTour, { passive: true });
     document.querySelectorAll('#chat-quick [data-chat-prompt]').forEach((b) => b.addEventListener('click', () => sendChat(b.getAttribute('data-chat-prompt'))));
