@@ -1607,7 +1607,7 @@
           <p class="admin-sari-meta">Pemicu manual ekspresi dan gestur lengan 16 tulang disembunyikan dari chatbox warga agar tampilan tetap bersih. Gunakan panel khusus Admin ini untuk menguji animasi tangan, ekspresi wajah, dan sinkronisasi bibir Sari.</p>
           <div class="av-expr-bar" role="group" aria-label="Kontrol uji ekspresi dan gestur Sari">
             <button type="button" class="av-expr-btn" data-sari-expr="idle" aria-pressed="false">Siaga</button>
-            <button type="button" class="av-expr-btn" data-sari-expr="wave" aria-pressed="false">Senang &amp; Lambai</button>
+            <button type="button" class="av-expr-btn" data-sari-expr="wave" aria-pressed="false">Senang</button>
             <button type="button" class="av-expr-btn" data-sari-expr="shy" aria-pressed="false">Malu</button>
             <button type="button" class="av-expr-btn" data-sari-expr="angry" aria-pressed="false">Marah</button>
             <button type="button" class="av-expr-btn" data-sari-expr="sad" aria-pressed="false">Sedih</button>
