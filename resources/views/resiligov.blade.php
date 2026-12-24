@@ -222,17 +222,7 @@
               <div id="avatar-stage-canvas" class="avatar-stage-canvas" role="button" tabindex="0" aria-label="Sapa Sari petugas Meja Bantu ULIN"></div>
             </div>
             <div class="avatar-caption-bar">
-              <span id="avatar-caption" class="avatar-caption">Posko Samarinda siap. Pilih ekspresi atau tanya tiket di bawah.</span>
-              <button type="button" class="avatar-mini-btn" id="btn-avatar-wave">Sapa</button>
-            </div>
-            <div class="av-expr-bar" role="group" aria-label="Pilih ekspresi anime Sari">
-              <button type="button" class="av-expr-btn active" data-sari-expr="idle" aria-pressed="true">Siaga</button>
-              <button type="button" class="av-expr-btn" data-sari-expr="happy" aria-pressed="false">Senang</button>
-              <button type="button" class="av-expr-btn" data-sari-expr="shy" aria-pressed="false">Malu</button>
-              <button type="button" class="av-expr-btn" data-sari-expr="angry" aria-pressed="false">Marah</button>
-              <button type="button" class="av-expr-btn" data-sari-expr="sad" aria-pressed="false">Sedih</button>
-              <button type="button" class="av-expr-btn" data-sari-expr="thinking" aria-pressed="false">Berpikir</button>
-              <button type="button" class="av-expr-btn" data-sari-expr="alert" aria-pressed="false">Waspada</button>
+              <span id="avatar-caption" class="avatar-caption">Posko Samarinda siap. Tulis kode tiket atau tanyakan layanan di bawah.</span>
             </div>
           </div>
           <div id="a11y-transcript-banner" class="a11y-transcript-banner" hidden aria-label="Transkrip visual Meja Bantu Sari">

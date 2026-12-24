@@ -27,12 +27,12 @@
   };
 
   const ASSETS = {
-    rigJson:   'images/mascot/rig/sari-mesh-rig.json?v=2',
-    texLight:  'images/mascot/rig/sari-tex-light.png?v=2',
-    texDark:   'images/mascot/rig/sari-tex-dark.png?v=2',
-    hairBangs: 'images/mascot/rig/hair-bangs.png?v=2',
-    miniLight: 'images/mascot/sari-mini-light.png?v=2',
-    miniDark:  'images/mascot/sari-mini-dark.png?v=2',
+    rigJson:   'images/mascot/rig/sari-mesh-rig.json?v=3',
+    texLight:  'images/mascot/rig/sari-atlas-light.png?v=3',
+    texDark:   'images/mascot/rig/sari-atlas-dark.png?v=3',
+    hairBangs: 'images/mascot/rig/hair-bangs.png?v=3',
+    miniLight: 'images/mascot/sari-mini-light.png?v=3',
+    miniDark:  'images/mascot/sari-mini-dark.png?v=3',
   };
 
   const STATE_LABELS = {
@@ -49,7 +49,7 @@
   };
 
   const DEFAULT_CAPTIONS = {
-    idle: 'Posko Samarinda siap. Pilih ekspresi atau tanya tiket di bawah.',
+    idle: 'Posko Samarinda siap. Tulis kode tiket atau tanyakan layanan di bawah.',
     wave: 'Halo! Senang bisa membantu di Meja Bantu ULIN hari ini.',
     happy: 'Siap! Semuanya berjalan lancar dan tercatat rapi.',
     shy: 'E-eh, terima kasih banyak... saya hanya menjalankan tugas posko.',
@@ -61,16 +61,17 @@
     alert: 'Perhatian! Ada tiket prioritas tinggi atau stok posko menipis.',
   };
 
+  // Articulated 3-bone arm/hand channels (ua=UpperArm, fa=Forearm, hd=Hand; rad in 2D screen coords, +=CW, -=CCW)
   const EXPR_PARAMS = {
-    idle:      { browLY: 0,    browLAng: 0,     browRY: 0,    browRAng: 0,     browCurve: 0,    eyeOpen: 1.0,  happyArc: 0, pupilScale: 1.0,  gazeX: 0,    gazeY: 0,    headTilt: 0,     neckTilt: 0,     headY: 0,   mouthSmile: 0.45, mouthOpen: 0,    mouthW: 1.0,  blush: 0.14, blushLines: 0, tears: 0, angerVein: 0, sparkles: 0 },
-    happy:     { browLY: -3,   browLAng: -0.1,  browRY: -3,   browRAng: 0.1,   browCurve: 2.2,  eyeOpen: 0.1,  happyArc: 1, pupilScale: 1.0,  gazeX: 0,    gazeY: 0,    headTilt: -0.05, neckTilt: -0.03, headY: -2.5, mouthSmile: 1.0,  mouthOpen: 0.56, mouthW: 1.15, blush: 0.48, blushLines: 0, tears: 0, angerVein: 0, sparkles: 1 },
-    wave:      { browLY: -3,   browLAng: -0.1,  browRY: -3,   browRAng: 0.1,   browCurve: 2.2,  eyeOpen: 0.1,  happyArc: 1, pupilScale: 1.0,  gazeX: 0,    gazeY: 0,    headTilt: -0.06, neckTilt: -0.03, headY: -2.5, mouthSmile: 1.0,  mouthOpen: 0.52, mouthW: 1.12, blush: 0.46, blushLines: 0, tears: 0, angerVein: 0, sparkles: 1 },
-    shy:       { browLY: -1.5, browLAng: -0.22, browRY: -1.5, browRAng: 0.22,  browCurve: 1.0,  eyeOpen: 0.88, happyArc: 0, pupilScale: 1.04, gazeX: -3.2, gazeY: 1.2,  headTilt: 0.08,  neckTilt: 0.05,  headY: 2.2,  mouthSmile: 0.35, mouthOpen: 0.08, mouthW: 0.72, blush: 0.82, blushLines: 1, tears: 0, angerVein: 0, sparkles: 0 },
-    angry:     { browLY: 4.0,  browLAng: 0.40,  browRY: 4.0,  browRAng: -0.40, browCurve: -1.2, eyeOpen: 0.76, happyArc: 0, pupilScale: 0.82, gazeX: 0,    gazeY: 0.4,  headTilt: -0.03, neckTilt: -0.02, headY: 2.0,  mouthSmile: -0.9, mouthOpen: 0.42, mouthW: 0.92, blush: 0.28, blushLines: 0, tears: 0, angerVein: 1, sparkles: 0 },
-    sad:       { browLY: -0.5, browLAng: -0.34, browRY: -0.5, browRAng: 0.34,  browCurve: -0.5, eyeOpen: 0.74, happyArc: 0, pupilScale: 1.08, gazeX: 0.2,  gazeY: 2.2,  headTilt: 0.05,  neckTilt: 0.04,  headY: 4.8,  mouthSmile: -0.78, mouthOpen: 0.05, mouthW: 0.78, blush: 0.20, blushLines: 0, tears: 1, angerVein: 0, sparkles: 0 },
-    thinking:  { browLY: -2.2, browLAng: -0.14, browRY: 1.0,  browRAng: 0.08,  browCurve: 1.0,  eyeOpen: 0.94, happyArc: 0, pupilScale: 0.95, gazeX: 3.1,  gazeY: -2.0, headTilt: -0.07, neckTilt: -0.04, headY: -1.0, mouthSmile: 0.05, mouthOpen: 0.02, mouthW: 0.68, blush: 0.12, blushLines: 0, tears: 0, angerVein: 0, sparkles: 0 },
-    listening: { browLY: -1.2, browLAng: -0.06, browRY: -1.2, browRAng: 0.06,  browCurve: 1.2,  eyeOpen: 1.04, happyArc: 0, pupilScale: 1.04, gazeX: 0,    gazeY: 0.6,  headTilt: 0.04,  neckTilt: 0.02,  headY: 1.0,  mouthSmile: 0.30, mouthOpen: 0.0,  mouthW: 0.88, blush: 0.18, blushLines: 0, tears: 0, angerVein: 0, sparkles: 0 },
-    alert:     { browLY: -3.5, browLAng: 0.18,  browRY: -3.5, browRAng: -0.18, browCurve: 0.5,  eyeOpen: 1.18, happyArc: 0, pupilScale: 0.78, gazeX: 0,    gazeY: 0,    headTilt: 0,     neckTilt: 0,     headY: -1.5, mouthSmile: -0.35, mouthOpen: 0.22, mouthW: 0.76, blush: 0.10, blushLines: 0, tears: 0, angerVein: 0, sparkles: 0 },
+    idle:      { browLY: 0,    browLAng: 0,     browRY: 0,    browRAng: 0,     browCurve: 0,    eyeOpen: 1.0,  happyArc: 0, pupilScale: 1.0,  gazeX: 0,    gazeY: 0,    headTilt: 0,     neckTilt: 0,     headY: 0,    mouthSmile: 0.45, mouthOpen: 0,    mouthW: 1.0,  blush: 0.14, blushLines: 0, tears: 0, angerVein: 0, sparkles: 0, uaL:  0.03, faL: -0.05, hdL:  0.02, uaR: -0.03, faR:  0.05, hdR: -0.02 },
+    happy:     { browLY: -3,   browLAng: -0.1,  browRY: -3,   browRAng: 0.1,   browCurve: 2.2,  eyeOpen: 0.1,  happyArc: 1, pupilScale: 1.0,  gazeX: 0,    gazeY: 0,    headTilt: -0.05, neckTilt: -0.03, headY: -2.5, mouthSmile: 1.0,  mouthOpen: 0.56, mouthW: 1.15, blush: 0.48, blushLines: 0, tears: 0, angerVein: 0, sparkles: 1, uaL:  0.12, faL: -0.16, hdL:  0.05, uaR: -0.34, faR: -1.62, hdR: -0.10 },
+    wave:      { browLY: -3,   browLAng: -0.1,  browRY: -3,   browRAng: 0.1,   browCurve: 2.2,  eyeOpen: 0.1,  happyArc: 1, pupilScale: 1.0,  gazeX: 0,    gazeY: 0,    headTilt: -0.06, neckTilt: -0.03, headY: -2.5, mouthSmile: 1.0,  mouthOpen: 0.52, mouthW: 1.12, blush: 0.46, blushLines: 0, tears: 0, angerVein: 0, sparkles: 1, uaL:  0.14, faL: -0.18, hdL:  0.06, uaR: -0.36, faR: -1.66, hdR: -0.10 },
+    shy:       { browLY: -1.5, browLAng: -0.22, browRY: -1.5, browRAng: 0.22,  browCurve: 1.0,  eyeOpen: 0.88, happyArc: 0, pupilScale: 1.04, gazeX: -3.2, gazeY: 1.2,  headTilt: 0.08,  neckTilt: 0.05,  headY: 2.2,  mouthSmile: 0.35, mouthOpen: 0.08, mouthW: 0.72, blush: 0.82, blushLines: 1, tears: 0, angerVein: 0, sparkles: 0, uaL: -0.04, faL: -0.36, hdL: -0.10, uaR:  0.04, faR:  0.36, hdR:  0.10 },
+    angry:     { browLY: 4.0,  browLAng: 0.40,  browRY: 4.0,  browRAng: -0.40, browCurve: -1.2, eyeOpen: 0.76, happyArc: 0, pupilScale: 0.82, gazeX: 0,    gazeY: 0.4,  headTilt: -0.03, neckTilt: -0.02, headY: 2.0,  mouthSmile: -0.9, mouthOpen: 0.42, mouthW: 0.92, blush: 0.28, blushLines: 0, tears: 0, angerVein: 1, sparkles: 0, uaL:  0.28, faL: -0.58, hdL: -0.08, uaR: -0.28, faR:  0.58, hdR:  0.08 },
+    sad:       { browLY: -0.5, browLAng: -0.34, browRY: -0.5, browRAng: 0.34,  browCurve: -0.5, eyeOpen: 0.74, happyArc: 0, pupilScale: 1.08, gazeX: 0.2,  gazeY: 2.2,  headTilt: 0.05,  neckTilt: 0.04,  headY: 4.8,  mouthSmile: -0.78,mouthOpen: 0.05, mouthW: 0.78, blush: 0.20, blushLines: 0, tears: 1, angerVein: 0, sparkles: 0, uaL: -0.02, faL: -0.12, hdL:  0.09, uaR:  0.02, faR:  0.12, hdR: -0.09 },
+    thinking:  { browLY: -2.2, browLAng: -0.14, browRY: 1.0,  browRAng: 0.08,  browCurve: 1.0,  eyeOpen: 0.94, happyArc: 0, pupilScale: 0.95, gazeX: 3.1,  gazeY: -2.0, headTilt: -0.07, neckTilt: -0.04, headY: -1.0, mouthSmile: 0.05, mouthOpen: 0.02, mouthW: 0.68, blush: 0.12, blushLines: 0, tears: 0, angerVein: 0, sparkles: 0, uaL:  0.06, faL: -0.10, hdL:  0.02, uaR: -0.22, faR: -1.28, hdR:  0.20 },
+    listening: { browLY: -1.2, browLAng: -0.06, browRY: -1.2, browRAng: 0.06,  browCurve: 1.2,  eyeOpen: 1.04, happyArc: 0, pupilScale: 1.04, gazeX: 0,    gazeY: 0.6,  headTilt: 0.04,  neckTilt: 0.02,  headY: 1.0,  mouthSmile: 0.30, mouthOpen: 0.0,  mouthW: 0.88, blush: 0.18, blushLines: 0, tears: 0, angerVein: 0, sparkles: 0, uaL:  0.09, faL: -0.18, hdL:  0.04, uaR: -0.09, faR: -0.20, hdR: -0.04 },
+    alert:     { browLY: -3.5, browLAng: 0.18,  browRY: -3.5, browRAng: -0.18, browCurve: 0.5,  eyeOpen: 1.18, happyArc: 0, pupilScale: 0.78, gazeX: 0,    gazeY: 0,    headTilt: 0,     neckTilt: 0,     headY: -1.5, mouthSmile: -0.35,mouthOpen: 0.22, mouthW: 0.76, blush: 0.10, blushLines: 0, tears: 0, angerVein: 0, sparkles: 0, uaL:  0.16, faL: -0.26, hdL: -0.06, uaR: -0.28, faR: -1.52, hdR:  0.12 },
   };
 
   function getTheme() {
@@ -143,6 +144,7 @@
     doubleBlinkPending: false,
     nextBlinkAt: performance.now() + 2100,
     cur: { ...EXPR_PARAMS.idle },
+    lastArmAngles: { uaL: 0, faL: 0, hdL: 0, uaR: 0, faR: 0, hdR: 0 },
     mouthOpenLive: 0,
     mouthWidthLive: 1,
     revertTimer: null,
@@ -195,7 +197,7 @@
   }
 
   function syncExprButtons() {
-    const active = rig.baseExpr === 'wave' ? 'happy' : rig.baseExpr;
+    const active = rig.baseExpr === 'happy' ? 'wave' : rig.baseExpr;
     document.querySelectorAll('[data-sari-expr]').forEach((btn) => {
       const on = btn.getAttribute('data-sari-expr') === active;
       btn.classList.toggle('active', on);
@@ -386,7 +388,35 @@
     const breeze = reduced ? 0 : Math.sin(t * 1.55) * 0.032;
     const h1 = reduced ? 0 : (rig.hair1Angle + breeze);
     const h2 = reduced ? 0 : (rig.hair2Angle + Math.sin(t * 1.55 - 0.8) * 0.052);
-    const armSwing = reduced ? 0 : Math.sin(t * 1.65) * 0.022;
+
+    // Articulated 3-bone arms & hands (natural breathing lag + lively waving + speaking gestures!)
+    const isWaving = rig.baseExpr === 'wave' || rig.baseExpr === 'happy';
+    const isShy = rig.baseExpr === 'shy';
+    const isSpeaking = rig.speaking || performance.now() < rig.speakUntil;
+
+    const breathUa = reduced ? 0 : Math.sin(t * 1.65) * 0.024;
+    const breathFa = reduced ? 0 : Math.sin(t * 1.65 - 0.65) * 0.032;
+    const breathHd = reduced ? 0 : Math.sin(t * 1.65 - 1.15) * 0.036;
+
+    const waveFa = (isWaving && !reduced) ? Math.sin(t * 4.75) * 0.10 : 0;
+    const waveHd = (isWaving && !reduced) ? Math.sin(t * 9.5) * 0.28 : 0;
+    const shyFidget = (isShy && !reduced) ? Math.sin(t * 4.1) * 0.05 : 0;
+
+    // Asymmetric conversational hand gestures synced with speech cadence
+    const speakUaL = (isSpeaking && !reduced) ? Math.sin(t * 3.1) * 0.08 + 0.09 : 0;
+    const speakFaL = (isSpeaking && !reduced) ? -0.26 - Math.max(0, Math.sin(t * 3.8 + 0.4)) * 0.22 : 0;
+    const speakHdL = (isSpeaking && !reduced) ? Math.sin(t * 5.2) * 0.14 : 0;
+    const speakUaR = (isSpeaking && !reduced && !isWaving) ? -0.10 - Math.sin(t * 2.9 + 1.1) * 0.09 : 0;
+    const speakFaR = (isSpeaking && !reduced && !isWaving) ? -0.34 - Math.max(0, Math.sin(t * 3.6 + 1.4)) * 0.26 : 0;
+    const speakHdR = (isSpeaking && !reduced && !isWaving) ? Math.sin(t * 4.8 + 0.8) * 0.18 : 0;
+
+    const uaL = p.uaL + breathUa + speakUaL;
+    const faL = p.faL + breathFa + shyFidget + speakFaL;
+    const hdL = p.hdL + breathHd + speakHdL;
+    const uaR = p.uaR - breathUa + speakUaR;
+    const faR = p.faR - breathFa - shyFidget + waveFa + speakFaR;
+    const hdR = p.hdR - breathHd + waveHd + speakHdR;
+    rig.lastArmAngles = { uaL, faL, hdL, uaR, faR, hdR };
 
     const localMats = bones.map((b) => matPivot(b.x, b.y, 0, 0, 0, 1, 1));
     localMats[idx.Root]  = matPivot(bones[idx.Root].x, bones[idx.Root].y, angryShake, 0, swayRot * 0.35, 1, 1);
@@ -399,8 +429,12 @@
     localMats[idx.Hair_R_1] = matPivot(bones[idx.Hair_R_1].x, bones[idx.Hair_R_1].y, 0, 0, h1 * 0.85, 1, 1);
     localMats[idx.Hair_R_2] = matPivot(bones[idx.Hair_R_2].x, bones[idx.Hair_R_2].y, 0, 0, h2 * 1.15, 1, 1);
     localMats[idx.Hair_Bangs] = matPivot(bones[idx.Hair_Bangs].x, bones[idx.Hair_Bangs].y, 0, 0, h1 * 0.35, 1, 1);
-    localMats[idx.Arm_L] = matPivot(bones[idx.Arm_L].x, bones[idx.Arm_L].y, 0, 0, armSwing, 1, 1);
-    localMats[idx.Arm_R] = matPivot(bones[idx.Arm_R].x, bones[idx.Arm_R].y, 0, 0, -armSwing, 1, 1);
+    if (idx.UpperArm_L !== undefined) localMats[idx.UpperArm_L] = matPivot(bones[idx.UpperArm_L].x, bones[idx.UpperArm_L].y, 0, 0, uaL, 1, 1);
+    if (idx.Forearm_L  !== undefined) localMats[idx.Forearm_L]  = matPivot(bones[idx.Forearm_L].x,  bones[idx.Forearm_L].y,  0, 0, faL, 1, 1);
+    if (idx.Hand_L     !== undefined) localMats[idx.Hand_L]     = matPivot(bones[idx.Hand_L].x,     bones[idx.Hand_L].y,     0, 0, hdL, 1, 1);
+    if (idx.UpperArm_R !== undefined) localMats[idx.UpperArm_R] = matPivot(bones[idx.UpperArm_R].x, bones[idx.UpperArm_R].y, 0, 0, uaR, 1, 1);
+    if (idx.Forearm_R  !== undefined) localMats[idx.Forearm_R]  = matPivot(bones[idx.Forearm_R].x,  bones[idx.Forearm_R].y,  0, 0, faR, 1, 1);
+    if (idx.Hand_R     !== undefined) localMats[idx.Hand_R]     = matPivot(bones[idx.Hand_R].x,     bones[idx.Hand_R].y,     0, 0, hdR, 1, 1);
 
     const worldMats = new Array(bones.length);
     for (let i = 0; i < bones.length; i++) {
@@ -709,11 +743,11 @@
       rig.faceCanvas.height = ph;
     }
 
-    // Crisp waist-up framing inside the top stage box (head -> jacket/belt!)
-    const visibleH = 385;
-    const fitScale = Math.min(rect.width / 320, rect.height / visibleH);
+    // Crisp hip-up framing inside the top stage box so both forearms & hands show clearly!
+    const visibleH = 482;
+    const fitScale = Math.min(rect.width / 380, rect.height / visibleH);
     const drawX = (rect.width - RIG.w * fitScale) / 2;
-    const drawY = Math.round(4 - 22 * fitScale);
+    const drawY = Math.round(4 - 18 * fitScale);
 
     const worldMats = solveBones(t);
     const headMat = worldMats[rig.boneIdxByName.Head];
@@ -761,7 +795,7 @@
     ctx.save();
     ctx.translate(drawX, drawY);
     ctx.scale(fitScale, fitScale);
-    if (!rig.gl && fallbackTex) ctx.drawImage(fallbackTex, 0, 0);
+    if (!rig.gl && fallbackTex) ctx.drawImage(fallbackTex, 0, 0, 480, 820, 0, 0, 480, 820);
 
     // Lock face overlay to exact Head bone world matrix => 0.0px drift!
     ctx.transform(headMat[0], headMat[3], headMat[1], headMat[4], headMat[2], headMat[5]);
@@ -1047,12 +1081,12 @@
     rig.themeObserver = new MutationObserver(() => syncTheme());
     rig.themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
-    const greetCycle = ['happy', 'shy', 'thinking', 'idle'];
+    const greetCycle = ['wave', 'happy', 'listening'];
     let greetIdx = 0;
     const onInteract = () => {
       const expr = greetCycle[greetIdx % greetCycle.length];
       greetIdx += 1;
-      setExpression(expr, { autoRevertMs: expr === 'idle' ? 0 : 2800 });
+      setState(expr, { autoRevertMs: 2600 });
     };
     if (rig.els.canvasSlot) {
       rig.els.canvasSlot.addEventListener('click', onInteract);
@@ -1060,12 +1094,6 @@
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onInteract(); }
       });
     }
-    const waveBtn = document.getElementById('btn-avatar-wave');
-    if (waveBtn) waveBtn.addEventListener('click', () => setExpression('happy', { autoRevertMs: 2600 }));
-
-    document.querySelectorAll('[data-sari-expr]').forEach((btn) => {
-      btn.addEventListener('click', () => setExpression(btn.getAttribute('data-sari-expr')));
-    });
 
     if (rig.els.voiceBtn) rig.els.voiceBtn.addEventListener('click', toggleVoice);
     if (rig.els.collapseBtn) rig.els.collapseBtn.addEventListener('click', toggleCompact);
@@ -1082,6 +1110,7 @@
     setOpen,
     setState,
     setExpression,
+    syncExprButtons,
     syncTheme,
     speak,
     stopSpeech,
@@ -1096,6 +1125,7 @@
     getState: () => rig.state,
     getExpression: () => rig.baseExpr,
     getBlinkAmount: () => rig.blinkAmount,
+    getArmAngles: () => ({ ...rig.lastArmAngles }),
     isWebGLActive: () => Boolean(rig.gl),
   };
 })();

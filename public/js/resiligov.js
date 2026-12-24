@@ -1601,6 +1601,23 @@
               <button type="submit" class="btn btn-primary" style="width:100%">+ Tambah Pengguna</button>
             </form>
           </aside>
+        </div>
+        <div class="card admin-sari-panel" id="admin-sari-controls">
+          <h2 class="card-title" style="font-family:var(--font-serif)">Kontrol &amp; Uji Rig Asisten Sari (Khusus Admin)</h2>
+          <p class="admin-sari-meta">Pemicu manual ekspresi dan gestur lengan 16 tulang disembunyikan dari chatbox warga agar tampilan tetap bersih. Gunakan panel khusus Admin ini untuk menguji animasi tangan, ekspresi wajah, dan sinkronisasi bibir Sari.</p>
+          <div class="av-expr-bar" role="group" aria-label="Kontrol uji ekspresi dan gestur Sari">
+            <button type="button" class="av-expr-btn" data-sari-expr="idle" aria-pressed="false">Siaga</button>
+            <button type="button" class="av-expr-btn" data-sari-expr="wave" aria-pressed="false">Senang &amp; Lambai</button>
+            <button type="button" class="av-expr-btn" data-sari-expr="shy" aria-pressed="false">Malu</button>
+            <button type="button" class="av-expr-btn" data-sari-expr="angry" aria-pressed="false">Marah</button>
+            <button type="button" class="av-expr-btn" data-sari-expr="sad" aria-pressed="false">Sedih</button>
+            <button type="button" class="av-expr-btn" data-sari-expr="thinking" aria-pressed="false">Berpikir</button>
+            <button type="button" class="av-expr-btn" data-sari-expr="alert" aria-pressed="false">Waspada</button>
+          </div>
+          <div class="admin-sari-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-admin-sari-speak">Uji Gestur Bicara</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-admin-sari-open">Buka / Tutup Panel Sari</button>
+          </div>
         </div>`;
     }
 
@@ -1946,6 +1963,31 @@
     });
     const swAdmin = document.getElementById('btn-switch-admin');
     if (swAdmin) swAdmin.addEventListener('click', async () => { state.role = 'admin_ulin'; state.settingsTab = 'admin'; await loadAll(); });
+    const adminSariBox = document.getElementById('admin-sari-controls');
+    if (adminSariBox) {
+      window.UlinAvatar?.syncExprButtons?.();
+      adminSariBox.querySelectorAll('[data-sari-expr]').forEach((btn) => btn.addEventListener('click', () => {
+        const panel = document.getElementById('chat-panel');
+        if (panel && panel.hidden) { panel.hidden = false; window.UlinAvatar?.setOpen(true); }
+        const expr = btn.getAttribute('data-sari-expr') || 'idle';
+        window.UlinAvatar?.setState(expr);
+        window.UlinAvatar?.syncExprButtons?.();
+      }));
+      const speakTest = document.getElementById('btn-admin-sari-speak');
+      if (speakTest) speakTest.addEventListener('click', () => {
+        const panel = document.getElementById('chat-panel');
+        if (panel && panel.hidden) { panel.hidden = false; window.UlinAvatar?.setOpen(true); }
+        window.UlinAvatar?.speak('Selamat bertugas dari Posko Samarinda. Gestur tangan dan sinkronisasi bibir aktif normal.', { baseExpr: 'happy' });
+      });
+      const toggleSari = document.getElementById('btn-admin-sari-open');
+      if (toggleSari) toggleSari.addEventListener('click', () => {
+        const panel = document.getElementById('chat-panel');
+        if (!panel) return;
+        panel.hidden = !panel.hidden;
+        window.UlinAvatar?.setOpen(!panel.hidden);
+        if (!panel.hidden) window.UlinAvatar?.setState('wave', { autoRevertMs: 2600 });
+      });
+    }
     document.querySelectorAll('[data-user-role]').forEach((sel) => sel.addEventListener('change', async () => {
       try { await api(`/api/admin/users/${sel.getAttribute('data-user-role')}`, { method: 'PATCH', body: JSON.stringify({ roleId: state.role, role: sel.value }) }); toast('Peran pengguna diperbarui.', 'success'); await loadAdminData(); renderView(); } catch (err) { toast(err.message, 'error'); }
     }));
