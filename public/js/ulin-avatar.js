@@ -136,12 +136,32 @@
 
   const osReducedMotion = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
+  const VALID_TTS_PRESETS = ['ono_anna', 'teto_vibe', 'remaja_ceria', 'tegas', 'aksesibilitas'];
+  function readSavedVoicePreset() {
+    try {
+      const saved = window.localStorage?.getItem('ulin_sari_voice_preset') || 'ono_anna';
+      return VALID_TTS_PRESETS.includes(saved) ? saved : 'ono_anna';
+    } catch {
+      return 'ono_anna';
+    }
+  }
+
   const rig = {
     mounted: false,
     loaded: false,
     open: false,
     compact: false,
     voiceEnabled: false,
+    ttsPreset: readSavedVoicePreset(),
+    audioEl: null,
+    audioCtx: null,
+    analyser: null,
+    audioSource: null,
+    timeData: null,
+    freqData: null,
+    audioUrl: null,
+    ttsAbort: null,
+    audioLipActive: false,
     userReducedMotion: false,
     theme: getTheme(),
     state: 'idle',
@@ -1217,8 +1237,30 @@
       }
     }
 
-    // Zero-flash 60fps vowel lip-sync
-    if (rig.speaking || now < rig.speakUntil) {
+    // Zero-flash 60fps lip-sync (real-time Web Audio API RMS + vowel formant band ratio, with syllable fallback)
+    if (rig.audioLipActive && rig.analyser && rig.audioEl && !rig.audioEl.paused && rig.timeData && rig.freqData) {
+      rig.analyser.getByteTimeDomainData(rig.timeData);
+      let sumSq = 0;
+      for (let i = 0; i < rig.timeData.length; i += 1) {
+        const v = (rig.timeData[i] - 128) / 128;
+        sumSq += v * v;
+      }
+      const rms = Math.sqrt(sumSq / rig.timeData.length);
+      const targetOpen = rms < 0.022 ? 0 : Math.min(1, Math.pow(Math.max(0, rms - 0.018) * 5.0, 0.85));
+
+      rig.analyser.getByteFrequencyData(rig.freqData);
+      let lowE = 0;
+      let highE = 0;
+      const nLow = Math.min(10, rig.freqData.length);
+      const nMidEnd = Math.min(48, rig.freqData.length);
+      for (let i = 2; i < nLow; i += 1) lowE += rig.freqData[i];
+      for (let i = nLow; i < nMidEnd; i += 1) highE += rig.freqData[i];
+      const ratio = (highE + 1) / (lowE + highE + 2);
+      const targetWidth = targetOpen < 0.05 ? rig.cur.mouthW : Math.max(0.70, Math.min(1.18, 0.72 + ratio * 0.62));
+
+      rig.mouthOpenLive = lerp(rig.mouthOpenLive, targetOpen, 1 - Math.exp(-26 * dt));
+      rig.mouthWidthLive = lerp(rig.mouthWidthLive, targetWidth, 1 - Math.exp(-16 * dt));
+    } else if (rig.speaking || now < rig.speakUntil) {
       const syllable = Math.max(0, Math.sin(t * 14.5) * 0.58 + Math.sin(t * 8.2) * 0.36 + 0.16);
       rig.mouthOpenLive = lerp(rig.mouthOpenLive, Math.min(1, syllable), 1 - Math.exp(-18 * dt));
       rig.mouthWidthLive = lerp(rig.mouthWidthLive, 0.85 + Math.sin(t * 6.5) * 0.22, 1 - Math.exp(-14 * dt));
@@ -1279,19 +1321,73 @@
     return rig.voiceEnabled;
   }
 
+  function setVoicePreset(preset) {
+    const next = VALID_TTS_PRESETS.includes(preset) ? preset : 'ono_anna';
+    rig.ttsPreset = next;
+    try { window.localStorage?.setItem('ulin_sari_voice_preset', next); } catch { /* ignore */ }
+    return rig.ttsPreset;
+  }
+
+  function getVoicePreset() {
+    return rig.ttsPreset;
+  }
+
+  function ensureAudioAnalyser() {
+    if (!rig.audioEl) {
+      rig.audioEl = new Audio();
+      rig.audioEl.preload = 'auto';
+      rig.audioEl.crossOrigin = 'anonymous';
+    }
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!rig.audioCtx) {
+      rig.audioCtx = new AudioCtx();
+    }
+    if (!rig.analyser) {
+      rig.analyser = rig.audioCtx.createAnalyser();
+      rig.analyser.fftSize = 256;
+      rig.analyser.smoothingTimeConstant = 0.42;
+      rig.timeData = new Uint8Array(rig.analyser.fftSize);
+      rig.freqData = new Uint8Array(rig.analyser.frequencyBinCount);
+    }
+    if (!rig.audioSource) {
+      rig.audioSource = rig.audioCtx.createMediaElementSource(rig.audioEl);
+      rig.audioSource.connect(rig.analyser);
+      rig.analyser.connect(rig.audioCtx.destination);
+    }
+    return rig.analyser;
+  }
+
   function stopSpeech() {
+    if (rig.ttsAbort) {
+      try { rig.ttsAbort.abort(); } catch { /* ignore */ }
+      rig.ttsAbort = null;
+    }
+    rig.audioLipActive = false;
+    if (rig.audioEl) {
+      try {
+        rig.audioEl.onplaying = null;
+        rig.audioEl.onended = null;
+        rig.audioEl.onerror = null;
+        rig.audioEl.pause();
+        rig.audioEl.currentTime = 0;
+        rig.audioEl.removeAttribute('src');
+        rig.audioEl.load();
+      } catch { /* ignore */ }
+    }
+    if (rig.audioUrl) {
+      try { URL.revokeObjectURL(rig.audioUrl); } catch { /* ignore */ }
+      rig.audioUrl = null;
+    }
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch { /* ignore */ }
   }
 
-  function speak(rawText, opts = {}) {
-    const clean = String(rawText || '').replace(/\*\*/g, '').replace(/\*/g, '').replace(/`/g, '').replace(/•/g, '').replace(/\s+/g, ' ').trim().slice(0, 320);
-    const estMs = Math.min(5400, Math.max(1900, clean.length * 42));
+  function fallbackBrowserSpeak(clean, estMs, opts = {}) {
     if (rig.voiceEnabled && !isDeafVisual() && window.speechSynthesis && clean) {
       try {
-        stopSpeech();
         const u = new SpeechSynthesisUtterance(clean);
         u.lang = 'id-ID';
-        u.rate = 1.02;
+        u.rate = rig.ttsPreset === 'aksesibilitas' ? 0.9 : 1.04;
         u.onstart = () => setState('speaking', { keepSpeaking: true, baseExpr: opts.baseExpr });
         u.onend = () => {
           rig.speaking = false;
@@ -1305,6 +1401,85 @@
       } catch { /* fallback */ }
     }
     setState('speaking', { durationMs: estMs, baseExpr: opts.baseExpr });
+  }
+
+  async function speak(rawText, opts = {}) {
+    const clean = String(rawText || '').replace(/\*\*/g, '').replace(/\*/g, '').replace(/`/g, '').replace(/•/g, '').replace(/\s+/g, ' ').trim().slice(0, 320);
+    const estMs = Math.min(5400, Math.max(1900, clean.length * 42));
+    if (!rig.voiceEnabled || isDeafVisual() || !clean) {
+      setState('speaking', { durationMs: estMs, baseExpr: opts.baseExpr });
+      return;
+    }
+
+    stopSpeech();
+    const ctrl = new AbortController();
+    rig.ttsAbort = ctrl;
+    const timeoutId = setTimeout(() => ctrl.abort(), 9000);
+
+    try {
+      const resp = await fetch('/api/tts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'audio/mpeg, audio/wav, application/json' },
+        body: JSON.stringify({
+          text: clean,
+          preset: opts.preset || rig.ttsPreset,
+          mood: opts.baseExpr || rig.baseExpr,
+        }),
+        signal: ctrl.signal,
+      });
+      clearTimeout(timeoutId);
+      if (rig.ttsAbort !== ctrl) return;
+      rig.ttsAbort = null;
+
+      const ctype = (resp.headers.get('content-type') || '').toLowerCase();
+      if (!resp.ok || !ctype.startsWith('audio/')) {
+        fallbackBrowserSpeak(clean, estMs, opts);
+        return;
+      }
+
+      const blob = await resp.blob();
+      if (!blob || blob.size <= 1024) {
+        fallbackBrowserSpeak(clean, estMs, opts);
+        return;
+      }
+
+      const url = URL.createObjectURL(blob);
+      rig.audioUrl = url;
+      ensureAudioAnalyser();
+      if (rig.audioCtx && rig.audioCtx.state === 'suspended') {
+        try { await rig.audioCtx.resume(); } catch { /* autoplay policy */ }
+      }
+
+      const finishAudio = () => {
+        if (rig.audioUrl !== url) return;
+        rig.audioLipActive = false;
+        rig.speaking = false;
+        rig.state = rig.baseExpr;
+        applyStateVisuals();
+        try { URL.revokeObjectURL(url); } catch { /* ignore */ }
+        rig.audioUrl = null;
+        if (isMotionReduced()) drawFrame((performance.now() - rig.startTime) / 1000);
+      };
+
+      rig.audioEl.src = url;
+      rig.audioEl.onplaying = () => {
+        if (rig.audioUrl !== url) return;
+        rig.audioLipActive = Boolean(rig.analyser);
+        setState('speaking', { keepSpeaking: true, baseExpr: opts.baseExpr });
+      };
+      rig.audioEl.onended = finishAudio;
+      rig.audioEl.onerror = () => {
+        finishAudio();
+        fallbackBrowserSpeak(clean, estMs, opts);
+      };
+
+      await rig.audioEl.play();
+    } catch {
+      clearTimeout(timeoutId);
+      if (rig.ttsAbort === ctrl) rig.ttsAbort = null;
+      if (ctrl.signal.aborted && !rig.open) return;
+      fallbackBrowserSpeak(clean, estMs, opts);
+    }
   }
 
   function toggleVoice() {
@@ -1459,6 +1634,8 @@
     stopSpeech,
     toggleVoice,
     setVoiceEnabled,
+    setVoicePreset,
+    getVoicePreset,
     syncVoiceButton,
     setReducedMotion,
     isMotionReduced,

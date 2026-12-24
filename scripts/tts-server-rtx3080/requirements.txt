@@ -1,0 +1,18 @@
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+pydantic>=2.9.0
+soundfile>=0.12.1
+huggingface_hub>=0.26.0
+safetensors>=0.4.5
+numpy>=1.26.0
+
+# Pasang PyTorch CUDA sesuai versi driver NVIDIA PC kampus (contoh CUDA 12.4):
+# pip install torch torchaudio --index-url https://download.pytorch.org/whl/cu124
+
+# Pilih SALAH SATU backend TTS lokal di bawah sesuai ULIN_TTS_BACKEND:
+# 1) qwen3_indo (ringan <2 GB VRAM, default):
+# pip install qwen-tts
+# 2) chatterbox_indo (~3.5 GB VRAM, terbaik untuk kloning 5-10 dtk suara Aira/Teto):
+# pip install chatterbox-tts
+# 3) f5_indo (~4 GB VRAM, Eempostor/F5-TTS-INDO-FINETUNE-V2):
+# pip install f5-tts

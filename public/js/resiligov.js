@@ -1614,8 +1614,19 @@
             <button type="button" class="av-expr-btn" data-sari-expr="thinking" aria-pressed="false">Berpikir</button>
             <button type="button" class="av-expr-btn" data-sari-expr="alert" aria-pressed="false">Waspada</button>
           </div>
+          <div class="form-group" style="max-width:340px;margin:12px 0 8px">
+            <label class="form-label" for="admin-sari-voice-preset">Karakter Suara AI Sari (/api/tts)</label>
+            <select id="admin-sari-voice-preset" class="select">
+              <option value="ono_anna">Sari — Karakter Anime (Ono_anna · Qwen3-TTS)</option>
+              <option value="teto_vibe">Sari — Vibe Anime / Teto (Remaja)</option>
+              <option value="remaja_ceria">Sari — Remaja Ceria Kampus</option>
+              <option value="tegas">Sari — Tenang &amp; Tegas (Waspada)</option>
+              <option value="aksesibilitas">Sari — Mode Aksesibilitas (Pelan)</option>
+            </select>
+            <span id="admin-sari-tts-status" class="admin-sari-meta" style="display:block;margin-top:6px">Memeriksa status mesin suara...</span>
+          </div>
           <div class="admin-sari-actions">
-            <button type="button" class="btn btn-primary btn-sm" id="btn-admin-sari-speak">Uji Gestur Bicara</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-admin-sari-speak">Uji Suara &amp; Lip-Sync</button>
             <button type="button" class="btn btn-secondary btn-sm" id="btn-admin-sari-open">Buka / Tutup Panel Sari</button>
           </div>
         </div>`;
@@ -1973,11 +1984,31 @@
         window.UlinAvatar?.setState(expr);
         window.UlinAvatar?.syncExprButtons?.();
       }));
+      const voiceSel = document.getElementById('admin-sari-voice-preset');
+      if (voiceSel) {
+        voiceSel.value = window.UlinAvatar?.getVoicePreset?.() || 'ono_anna';
+        voiceSel.addEventListener('change', () => {
+          window.UlinAvatar?.setVoicePreset?.(voiceSel.value);
+          toast('Karakter suara Sari diperbarui.', 'success');
+        });
+      }
+      const ttsStatusEl = document.getElementById('admin-sari-tts-status');
+      if (ttsStatusEl) {
+        api('/api/tts/status').then((st) => {
+          const label = st?.localGpuReady
+            ? 'Mesin aktif: GPU Lokal RTX 3080'
+            : 'Mesin aktif: Edge Neural Fallback (0 GB VRAM)';
+          ttsStatusEl.textContent = label;
+        }).catch(() => {
+          ttsStatusEl.textContent = 'Mesin aktif: Mode Demo / Fallback Browser';
+        });
+      }
       const speakTest = document.getElementById('btn-admin-sari-speak');
       if (speakTest) speakTest.addEventListener('click', () => {
         const panel = document.getElementById('chat-panel');
         if (panel && panel.hidden) { panel.hidden = false; window.UlinAvatar?.setOpen(true); }
-        window.UlinAvatar?.speak('Selamat bertugas dari Posko Samarinda. Gestur tangan dan sinkronisasi bibir aktif normal.', { baseExpr: 'happy' });
+        window.UlinAvatar?.setVoiceEnabled?.(true, { silent: true });
+        window.UlinAvatar?.speak('Halo! Aku Sari dari Posko Siaga ULIN Samarinda. Suara neural dan sinkronisasi bibir sudah aktif.', { baseExpr: 'happy' });
       });
       const toggleSari = document.getElementById('btn-admin-sari-open');
       if (toggleSari) toggleSari.addEventListener('click', () => {

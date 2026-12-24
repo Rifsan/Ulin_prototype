@@ -13,8 +13,9 @@ use Illuminate\Support\Facades\Log;
 
 /**
  * Asisten ULIN (Kota Samarinda):
- * - Jika NINEROUTER_API_KEY diisi di .env, gunakan API 9Router dengan konteks data live ULIN.
- * - Jika belum diisi atau gagal/timeout, otomatis fallback ke rule engine.
+ * - Prioritas 1: Jika NINEROUTER_API_KEY diisi di .env, gunakan API 9Router.
+ * - Prioritas 2: Jika OLLAMA_ENABLED=true, gunakan Ollama lokal (OpenAI-compatible /v1).
+ * - Prioritas 3: Fallback otomatis ke rule engine berbasis data SQLite live.
  */
 class ChatController extends Controller
 {
@@ -33,8 +34,14 @@ class ChatController extends Controller
     {
         $raw = trim((string) $request->input('message', ''));
         $role = (string) $request->input('activeRole', 'warga');
+        $hasNineRouter = (string) config('services.nine_router.api_key', '') !== '';
+        $ollamaEnabled = (bool) config('services.ollama.enabled', false);
 
         if ($raw === '') {
+            $defaultSource = $hasNineRouter
+                ? 'Asisten ULIN'
+                : ($ollamaEnabled ? 'Asisten ULIN (Ollama)' : 'Data ULIN');
+
             return response()->json([
                 'reply' => 'Masukkan kode tiket (misalnya `ULIN-0151`), tanyakan kondisi darurat paling kritis, cek stok logistik posko Samarinda, atau jelaskan keluhan Anda.',
                 'actions' => [
@@ -42,31 +49,61 @@ class ChatController extends Controller
                     ['label' => 'Cek Stok Posko', 'prompt' => 'Bagaimana kondisi stok logistik?'],
                     ['label' => 'Cek ULIN-0151', 'prompt' => 'Cek tiket ULIN-0151'],
                 ],
-                'source' => config('services.nine_router.api_key') ? 'Asisten ULIN' : 'Data ULIN',
+                'source' => $defaultSource,
             ]);
         }
 
-        $apiKey = (string) config('services.nine_router.api_key', '');
-        if ($apiKey !== '') {
-            $aiResponse = $this->tryNineRouter($raw, $role, $apiKey);
+        if ($hasNineRouter) {
+            $aiResponse = $this->tryOpenAiCompatible(
+                (string) config('services.nine_router.base_url', 'http://127.0.0.1:20128/v1'),
+                (string) config('services.nine_router.model', 'tier-mid'),
+                $raw,
+                $role,
+                (string) config('services.nine_router.api_key', ''),
+                max(5, (int) config('services.nine_router.timeout', 25)),
+                'Asisten ULIN',
+                false
+            );
             if ($aiResponse !== null) {
                 return response()->json($aiResponse);
+            }
+        }
+
+        if ($ollamaEnabled) {
+            $ollamaResponse = $this->tryOpenAiCompatible(
+                (string) config('services.ollama.base_url', 'http://127.0.0.1:11434/v1'),
+                (string) config('services.ollama.model', 'qwen3:4b-instruct'),
+                $raw,
+                $role,
+                null,
+                max(5, (int) config('services.ollama.timeout', 25)),
+                'Asisten ULIN (Ollama)',
+                true
+            );
+            if ($ollamaResponse !== null) {
+                return response()->json($ollamaResponse);
             }
         }
 
         return response()->json($this->ruleBasedReply($raw, $role));
     }
 
-    private function tryNineRouter(string $message, string $role, string $apiKey): ?array
-    {
-        $baseUrl = rtrim((string) config('services.nine_router.base_url', 'http://127.0.0.1:20128/v1'), '/');
-        $model = (string) config('services.nine_router.model', 'tier-mid');
-        $timeout = max(5, (int) config('services.nine_router.timeout', 25));
-
+    private function tryOpenAiCompatible(
+        string $baseUrl,
+        string $model,
+        string $message,
+        string $role,
+        ?string $apiKey,
+        int $timeout,
+        string $sourceLabel,
+        bool $isOllama = false
+    ): ?array {
+        $baseUrl = rtrim($baseUrl, '/');
         $context = $this->buildLiveContext($message, $role);
         $systemPrompt = implode("\n", [
-            'Kamu adalah Asisten ULIN untuk koordinasi layanan darurat publik Kota Samarinda.',
-            'Gunakan bahasa Indonesia yang lugas, jelas, tanpa basa-basi berlebihan, tanpa tanda seru berlebihan, dan tanpa emoji atau emotikon.',
+            'Kamu adalah Sari, asisten Meja Bantu ULIN untuk koordinasi layanan darurat publik Kota Samarinda.',
+            'Jawab dengan bahasa Indonesia yang hangat, ramah, natural, dan ringkas (2 sampai 4 kalimat agar nyaman dibacakan dengan suara).',
+            'Hindari gaya bahasa kaku atau AI slop, hindari tanda seru berlebihan, dan jangan pernah memakai emoji atau emotikon.',
             'Gunakan HANYA data ULIN di bawah untuk status tiket, instansi utama, instansi pendukung, stok, dan SLA. Jangan mengarang kode tiket atau angka stok.',
             'ULIN tidak menggantikan BPBD, Damkar, kepolisian, rumah sakit, PLN, atau PDAM.',
             'Jangan pernah membocorkan nama atau nomor telepon asli pelapor yang disamarkan.',
@@ -75,27 +112,33 @@ class ChatController extends Controller
             $context,
         ]);
 
+        $userContent = $isOllama ? "/no_think\n{$message}" : $message;
+
         try {
-            $resp = Http::withToken($apiKey)
-                ->timeout($timeout)
-                ->acceptJson()
-                ->post("{$baseUrl}/chat/completions", [
-                    'model' => $model,
-                    'messages' => [
-                        ['role' => 'system', 'content' => $systemPrompt],
-                        ['role' => 'user', 'content' => $message],
-                    ],
-                    'temperature' => 0.3,
-                    'max_tokens' => 450,
-                ]);
+            $http = Http::timeout($timeout)->acceptJson();
+            if ($apiKey !== null && $apiKey !== '') {
+                $http = $http->withToken($apiKey);
+            }
+
+            $resp = $http->post("{$baseUrl}/chat/completions", [
+                'model' => $model,
+                'messages' => [
+                    ['role' => 'system', 'content' => $systemPrompt],
+                    ['role' => 'user', 'content' => $userContent],
+                ],
+                'temperature' => $isOllama ? 0.35 : 0.3,
+                'max_tokens' => $isOllama ? 260 : 450,
+            ]);
 
             if (!$resp->successful()) {
-                Log::warning('9Router chat non-2xx', ['status' => $resp->status()]);
+                Log::warning("{$sourceLabel} chat non-2xx", ['status' => $resp->status(), 'model' => $model]);
                 return null;
             }
 
             $data = $resp->json();
-            $reply = trim((string) data_get($data, 'choices.0.message.content', ''));
+            $reply = (string) data_get($data, 'choices.0.message.content', '');
+            $reply = preg_replace('/<think>[\s\S]*?<\/think>/i', '', $reply) ?? $reply;
+            $reply = trim($reply);
             if ($reply === '') {
                 return null;
             }
@@ -103,10 +146,10 @@ class ChatController extends Controller
             return [
                 'reply' => $reply,
                 'actions' => $this->suggestActions($message),
-                'source' => 'Asisten ULIN',
+                'source' => $sourceLabel,
             ];
         } catch (\Throwable $e) {
-            Log::warning('9Router chat error', ['error' => $e->getMessage()]);
+            Log::warning("{$sourceLabel} chat error", ['error' => $e->getMessage(), 'model' => $model]);
             return null;
         }
     }

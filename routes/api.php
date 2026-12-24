@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\EmergencyRequestController;
 use App\Http\Controllers\Api\ExportController;
 use App\Http\Controllers\Api\ResourceController;
 use App\Http\Controllers\Api\SystemController;
+use App\Http\Controllers\Api\TtsController;
 use Illuminate\Support\Facades\Route;
 
 // API ULIN (Kota Samarinda) - Native Laravel 13
@@ -14,6 +15,8 @@ Route::get('/health', [SystemController::class, 'health']);
 Route::get('/stats', [SystemController::class, 'stats']);
 Route::post('/reset', [SystemController::class, 'reset']);
 Route::post('/chat', ChatController::class);
+Route::get('/tts/status', [TtsController::class, 'status']);
+Route::post('/tts', [TtsController::class, 'synthesize']);
 
 // Autentikasi (Email/Username + Password, Register, Google/Facebook Quick Login)
 Route::prefix('auth')->group(function () {

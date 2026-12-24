@@ -29,3 +29,6 @@ Thumbs.db
 /frontend
 /dist
 /database/database.sqlite
+/storage/app/tts-cache
+/scripts/tts-server-rtx3080/.venv
+__pycache__/

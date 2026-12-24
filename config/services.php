@@ -42,4 +42,19 @@ return [
         'timeout' => (int) env('NINEROUTER_TIMEOUT', 25),
     ],
 
+    'ollama' => [
+        'enabled' => filter_var(env('OLLAMA_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
+        'base_url' => env('OLLAMA_BASE_URL', 'http://127.0.0.1:11434/v1'),
+        'model' => env('OLLAMA_MODEL', 'qwen3:4b-instruct'),
+        'timeout' => (int) env('OLLAMA_TIMEOUT', 25),
+    ],
+
+    'tts' => [
+        'local_url' => env('TTS_LOCAL_URL', 'http://127.0.0.1:8020/v1/tts'),
+        'default_preset' => env('TTS_DEFAULT_PRESET', 'ono_anna'),
+        'python_bin' => env('TTS_PYTHON_BIN', 'python'),
+        'timeout' => (int) env('TTS_TIMEOUT', 20),
+        'cache_enabled' => filter_var(env('TTS_CACHE_ENABLED', true), FILTER_VALIDATE_BOOLEAN),
+    ],
+
 ];
